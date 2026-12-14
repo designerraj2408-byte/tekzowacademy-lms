@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth/session";
+import { log } from "@/lib/log";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -205,7 +206,7 @@ export async function enrollFreeAction(formData: FormData) {
       .insert({ student_id: user.id, course_id: courseId, source: "free", expires_at: expiresAt });
     // 23505 = an active enrolment already exists (double submit) – fine.
     if (error && error.code !== "23505") {
-      console.error("free enrolment failed", { code: error.code });
+      log.error("learning.free_enrol_failed", { code: error.code });
       redirect(`/courses/${course.slug}?enrol=failed`);
     }
   }

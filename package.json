@@ -16,7 +16,8 @@
     "db:push": "supabase db push",
     "db:types": "supabase gen types typescript --linked --schema public > src/types/database.ts",
     "check": "npm run lint && npm run typecheck && npm test",
-    "test:sql": "node supabase/tests/pglite/run.mjs"
+    "test:sql": "node supabase/tests/pglite/run.mjs",
+    "check:bundle": "node scripts/check-client-bundle.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

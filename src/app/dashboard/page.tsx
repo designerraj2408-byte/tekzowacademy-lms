@@ -7,7 +7,7 @@ import { homePathForRoles } from "@/lib/permissions/roles";
 /** /dashboard: sends each user to the home of their highest role. */
 export default function DashboardRedirectPage() {
   return (
-    <main className="px-4 py-10">
+    <main id="main" className="px-4 py-10">
       <Suspense fallback={<PageLoading label="Opening your dashboard…" />}>
         <RoleRedirect />
       </Suspense>

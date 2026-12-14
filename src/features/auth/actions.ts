@@ -3,6 +3,9 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { publicEnv } from "@/lib/env";
+import { log } from "@/lib/log";
+import { AUTH_LIMITS } from "@/lib/security/rate-limit-keys";
+import { TOO_MANY, requestIp, withinLimits } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { safeRedirectPath } from "@/lib/validation/safe-redirect";
 import {
@@ -35,6 +38,11 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     return { status: "error", fieldErrors: fieldErrors(parsed.error), values };
   }
 
+  const ip = await requestIp();
+  if (!(await withinLimits([{ scope: "register:ip", subject: ip, ...AUTH_LIMITS.register.ip }]))) {
+    return { status: "error", message: TOO_MANY, values };
+  }
+
   const next = safeRedirectPath(str(formData, "next"));
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
@@ -56,7 +64,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     }
     // Do not reveal whether an email is already registered.
     if (error.code !== "user_already_exists") {
-      console.error("signUp failed", { code: error.code, status: error.status });
+      log.error("auth.sign_up_failed", { code: error.code, status: error.status });
       return { status: "error", message: GENERIC_ERROR, values };
     }
   }
@@ -73,6 +81,13 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
   if (!parsed.success) {
     return { status: "error", fieldErrors: fieldErrors(parsed.error), values };
   }
+
+  const ip = await requestIp();
+  const allowed = await withinLimits([
+    { scope: "login:ip", subject: ip, ...AUTH_LIMITS.login.ip },
+    { scope: "login:email", subject: parsed.data.email, ...AUTH_LIMITS.login.email },
+  ]);
+  if (!allowed) return { status: "error", message: TOO_MANY, values };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
@@ -101,6 +116,13 @@ export async function forgotPasswordAction(_prev: FormState, formData: FormData)
     return { status: "error", fieldErrors: fieldErrors(parsed.error), values };
   }
 
+  const ip = await requestIp();
+  const allowed = await withinLimits([
+    { scope: "forgot:ip", subject: ip, ...AUTH_LIMITS.forgot.ip },
+    { scope: "forgot:email", subject: parsed.data.email, ...AUTH_LIMITS.forgot.email },
+  ]);
+  if (!allowed) return { status: "error", message: TOO_MANY, values };
+
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: `${publicEnv().NEXT_PUBLIC_SITE_URL}/auth/confirm?next=/reset-password`,
@@ -108,7 +130,7 @@ export async function forgotPasswordAction(_prev: FormState, formData: FormData)
   if (error?.status === 429) {
     return { status: "error", message: "Too many requests. Please wait a few minutes and try again.", values };
   }
-  if (error) console.error("resetPasswordForEmail failed", { code: error.code, status: error.status });
+  if (error) log.error("auth.reset_email_failed", { code: error.code, status: error.status });
 
   // Same answer whether or not the account exists.
   return {
@@ -124,6 +146,11 @@ export async function resetPasswordAction(_prev: FormState, formData: FormData):
   });
   if (!parsed.success) {
     return { status: "error", fieldErrors: fieldErrors(parsed.error) };
+  }
+
+  const ip = await requestIp();
+  if (!(await withinLimits([{ scope: "reset:ip", subject: ip, ...AUTH_LIMITS.resetPassword.ip }]))) {
+    return { status: "error", message: TOO_MANY };
   }
 
   const supabase = await createClient();
@@ -145,7 +172,7 @@ export async function resetPasswordAction(_prev: FormState, formData: FormData):
     if (error.code === "weak_password") {
       return { status: "error", fieldErrors: { password: [error.message] } };
     }
-    console.error("updateUser(password) failed", { code: error.code, status: error.status });
+    log.error("auth.password_update_failed", { code: error.code, status: error.status });
     return { status: "error", message: GENERIC_ERROR };
   }
 

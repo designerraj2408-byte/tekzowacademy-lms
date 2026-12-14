@@ -14,7 +14,7 @@ Built in phases from the Tekzow Academy LMS Development Specification v1.0.
 | 5 Payments (Razorpay) | **Deferred**: paid courses show "Enroll now" but checkout is not live |
 | 6 Teacher portal (course builder, review workflow, roster, live classes) | Done |
 | 7 Admin portal (users, roles, enrolment grants, courses, categories, reports + CSV, announcements, audit log) | Done, except orders/coupons/refunds (with payments) and certificates |
-| 8 Hardening | Not started |
+| 8 Hardening (security headers, rate limits, error handling, health check, isolation tests, CI) | Done; see [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md) for owner tasks |
 
 Videos are YouTube (upload as **Unlisted**); the provider is abstracted in `src/features/learning/video.ts`.
 
@@ -76,6 +76,7 @@ Give `super_admin` only to trusted owners; it is the role that can create other 
 | `npm run check` | Lint + typecheck + unit tests |
 | `npm test` | Vitest unit tests (`tests/unit`) |
 | `npm run test:db` | pgTAP RLS tests (`supabase/tests/database`); needs the local Supabase stack (Docker) |
+| `npm run check:bundle` | After `npm run build`: fails if a secret or service-role token is in the browser bundle |
 | `npm run test:sql` | Runs all migrations in an in-memory Postgres (PGlite) and checks the access rules as student, teacher, admin and anonymous users; no Docker needed |
 | `npm run db:push` | Apply migrations to the linked project |
 | `npm run db:types` | Regenerate `src/types/database.ts` from the linked project |

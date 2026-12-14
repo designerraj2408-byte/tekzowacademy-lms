@@ -14,7 +14,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         </div>
         <p className="text-xs text-white/50">&copy; {"2026"} Tekzow Academy</p>
       </aside>
-      <main className="flex flex-col items-center justify-center px-4 py-10 sm:px-8">
+      <main id="main" className="flex flex-col items-center justify-center px-4 py-10 sm:px-8">
         <div className="mb-8 lg:hidden">
           <BrandMark />
         </div>

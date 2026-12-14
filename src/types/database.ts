@@ -603,6 +603,7 @@ export type Database = {
           completed_lessons: number; total_lessons: number; progress_percent: number; last_activity: string | null;
         }[];
       };
+      rate_limit_hit: { Args: { _key: string; _limit: number; _window_seconds: number }; Returns: boolean };
       admin_list_users: {
         Args: { _search?: string | null; _role?: Database["public"]["Enums"]["app_role"] | null; _status?: Database["public"]["Enums"]["profile_status"] | null; _limit?: number; _offset?: number };
         Returns: { id: string; email: string; full_name: string; status: Database["public"]["Enums"]["profile_status"]; roles: Database["public"]["Enums"]["app_role"][]; created_at: string; last_sign_in_at: string | null; total_count: number }[];
