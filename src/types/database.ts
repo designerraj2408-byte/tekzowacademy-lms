@@ -312,6 +312,102 @@ export type Database = {
           },
         ];
       };
+      enrollments: {
+        Row: {
+          id: string;
+          student_id: string;
+          course_id: string;
+          order_item_id: string | null;
+          status: Database["public"]["Enums"]["enrollment_status"];
+          source: "purchase" | "free" | "grant";
+          enrolled_at: string;
+          expires_at: string | null;
+          granted_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          student_id: string;
+          course_id: string;
+          order_item_id?: string | null;
+          status?: Database["public"]["Enums"]["enrollment_status"];
+          source?: "purchase" | "free" | "grant";
+          enrolled_at?: string;
+          expires_at?: string | null;
+          granted_by?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["enrollments"]["Insert"]>;
+        Relationships: [
+          {
+            foreignKeyName: "enrollments_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      lesson_progress: {
+        Row: {
+          id: string;
+          student_id: string;
+          lesson_id: string;
+          status: Database["public"]["Enums"]["progress_status"];
+          last_position_seconds: number;
+          started_at: string;
+          completed_at: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          lesson_id: string;
+          status?: Database["public"]["Enums"]["progress_status"];
+          last_position_seconds?: number;
+          completed_at?: string | null;
+        };
+        Update: {
+          status?: Database["public"]["Enums"]["progress_status"];
+          last_position_seconds?: number;
+          completed_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lesson_progress_lesson_id_fkey";
+            columns: ["lesson_id"];
+            isOneToOne: false;
+            referencedRelation: "lessons";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      bookmarks: {
+        Row: { id: string; student_id: string; lesson_id: string; created_at: string };
+        Insert: { lesson_id: string };
+        Update: Record<string, never>;
+        Relationships: [
+          {
+            foreignKeyName: "bookmarks_lesson_id_fkey";
+            columns: ["lesson_id"];
+            isOneToOne: false;
+            referencedRelation: "lessons";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      student_notes: {
+        Row: { id: string; student_id: string; lesson_id: string; note_body: string; created_at: string; updated_at: string };
+        Insert: { lesson_id: string; note_body?: string };
+        Update: { note_body?: string };
+        Relationships: [
+          {
+            foreignKeyName: "student_notes_lesson_id_fkey";
+            columns: ["lesson_id"];
+            isOneToOne: false;
+            referencedRelation: "lessons";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       course_catalog: {
@@ -345,6 +441,38 @@ export type Database = {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_course_published: { Args: { _course_id: string }; Returns: boolean };
       is_course_instructor: { Args: { _course_id: string }; Returns: boolean };
+      has_active_enrollment: { Args: { _course_id: string }; Returns: boolean };
+      can_access_lesson: { Args: { _lesson_id: string }; Returns: boolean };
+      get_lesson_content: {
+        Args: { _lesson_id: string };
+        Returns: {
+          lesson_id: string;
+          course_id: string;
+          title: string;
+          lesson_type: Database["public"]["Enums"]["lesson_type"];
+          content_json: Json;
+          video_provider: string | null;
+          video_asset_id: string | null;
+          duration_seconds: number | null;
+          is_preview: boolean;
+        }[];
+      };
+      get_course_curriculum: {
+        Args: { _course_id: string };
+        Returns: {
+          section_id: string;
+          section_title: string;
+          section_order: number;
+          lesson_id: string;
+          lesson_title: string;
+          lesson_type: Database["public"]["Enums"]["lesson_type"];
+          lesson_order: number;
+          duration_seconds: number | null;
+          is_preview: boolean;
+          is_required: boolean;
+          can_access: boolean;
+        }[];
+      };
       get_course_instructors: {
         Args: { _course_ids: string[] };
         Returns: {
@@ -366,6 +494,8 @@ export type Database = {
       lesson_type: "video" | "article" | "resource" | "quiz" | "assignment" | "live_class" | "embed";
       lesson_status: "draft" | "published";
       access_type: "lifetime" | "fixed_validity";
+      enrollment_status: "active" | "expired" | "revoked" | "refunded";
+      progress_status: "in_progress" | "completed";
     };
     CompositeTypes: { [_ in never]: never };
   };

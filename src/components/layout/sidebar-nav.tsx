@@ -1,25 +1,46 @@
 "use client";
 
 import Link from "next/link";
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import type { NavItem } from "./nav-config";
 
-export function SidebarNav({
-  items,
-  collapsed = false,
-  onNavigate,
-}: {
+type SidebarNavProps = {
   items: NavItem[];
   collapsed?: boolean;
   onNavigate?: () => void;
-}) {
+};
+
+/**
+ * usePathname() is request data on dynamic routes, so the active-state
+ * version streams in behind Suspense; the fallback renders the same links
+ * without highlighting.
+ */
+export function SidebarNav(props: SidebarNavProps) {
+  return (
+    <Suspense fallback={<SidebarNavList {...props} pathname={null} />}>
+      <SidebarNavWithPath {...props} />
+    </Suspense>
+  );
+}
+
+function SidebarNavWithPath(props: SidebarNavProps) {
   const pathname = usePathname();
+  return <SidebarNavList {...props} pathname={pathname} />;
+}
+
+function SidebarNavList({
+  items,
+  collapsed = false,
+  onNavigate,
+  pathname,
+}: SidebarNavProps & { pathname: string | null }) {
 
   return (
     <ul className="grid gap-1">
       {items.map((item) => {
-        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const active = pathname !== null && (pathname === item.href || pathname.startsWith(`${item.href}/`));
         const Icon = item.icon;
         const content = (
           <>

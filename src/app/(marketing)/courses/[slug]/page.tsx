@@ -3,13 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Check, ChevronRight, Clock, FileText, Globe, Layers, PlayCircle, Video } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
 import { CourseThumbnail, formatDuration } from "@/features/courses/components/course-card";
 import { PriceTag } from "@/features/courses/components/price-tag";
+import { EnrollCta, EnrollCtaFallback } from "@/features/learning/components/enroll-cta";
 import { FORMAT_LABEL, LEVEL_LABEL } from "@/features/courses/constants";
 import { getCourseBySlug, getPublishedCourseSlugs, type CourseDetail } from "@/features/courses/queries";
 import { publicStorageUrl } from "@/lib/storage";
-import { cn } from "@/lib/utils";
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -161,7 +160,16 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
                             ) : (
                               <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                             )}
-                            <span className="flex-1">{l.title}</span>
+                            {l.is_preview ? (
+                              <Link
+                                href={`/student/learn/${course.id}/${l.id}`}
+                                className="flex-1 font-medium text-brand-blue-deep hover:underline"
+                              >
+                                {l.title}
+                              </Link>
+                            ) : (
+                              <span className="flex-1">{l.title}</span>
+                            )}
                             {l.is_preview ? (
                               <span className="rounded-md bg-accent px-1.5 py-0.5 text-xs font-medium">Preview</span>
                             ) : null}
@@ -210,21 +218,19 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
                 saleMinor={course.pricing?.sale_price_minor}
                 currency={course.pricing?.currency}
               />
-              {course.pricing ? (
-                <Link href={`/checkout/${course.id}`} className={cn(buttonVariants({ size: "lg" }), "h-11 w-full")}>
-                  Enroll now
-                </Link>
-              ) : (
-                <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
-                  Enrolment for this course opens soon.
-                </p>
-              )}
+              <Suspense fallback={<EnrollCtaFallback />}>
+                <EnrollCta
+                  courseId={course.id}
+                  slug={course.slug}
+                  hasPricing={Boolean(course.pricing)}
+                  isFree={(course.pricing?.sale_price_minor ?? course.pricing?.price_minor) === 0}
+                />
+              </Suspense>
               {course.pricing ? (
                 <p className="text-xs text-muted-foreground">
                   {course.pricing.access_type === "lifetime"
                     ? "Lifetime access to course content."
-                    : `Access for ${course.pricing.validity_days} days from enrolment.`}{" "}
-                  Coupon codes can be applied at checkout.
+                    : `Access for ${course.pricing.validity_days} days from enrolment.`}
                 </p>
               ) : null}
             </div>
