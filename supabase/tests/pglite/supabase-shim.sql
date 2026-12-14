@@ -10,10 +10,10 @@ create table supabase_migrations.schema_migrations (version text primary key, na
 create table auth.users (
   id uuid primary key default gen_random_uuid(),
   email text, raw_user_meta_data jsonb default '{}'::jsonb, raw_app_meta_data jsonb default '{}'::jsonb,
-  aud text, role text, created_at timestamptz default now()
+  aud text, role text, created_at timestamptz default now(), last_sign_in_at timestamptz
 );
 create function auth.uid() returns uuid language sql stable as $$
-  select nullif(current_setting('request.jwt.claims', true)::jsonb ->> 'sub', '')::uuid
+  select nullif(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub', '')::uuid
 $$;
 create table storage.buckets (id text primary key, name text, public boolean default false, file_size_limit bigint, allowed_mime_types text[]);
 create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid, metadata jsonb);

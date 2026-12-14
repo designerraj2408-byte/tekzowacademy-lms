@@ -13,7 +13,7 @@ Built in phases from the Tekzow Academy LMS Development Specification v1.0.
 | 4 Assessments (assignments, quizzes, grading, notifications) | Done |
 | 5 Payments (Razorpay) | **Deferred**: paid courses show "Enroll now" but checkout is not live |
 | 6 Teacher portal (course builder, review workflow, roster, live classes) | Done |
-| 7 Admin portal | Partly: course review queue at `/admin/reviews` |
+| 7 Admin portal (users, roles, enrolment grants, courses, categories, reports + CSV, announcements, audit log) | Done, except orders/coupons/refunds (with payments) and certificates |
 | 8 Hardening | Not started |
 
 Videos are YouTube (upload as **Unlisted**); the provider is abstracted in `src/features/learning/video.ts`.
@@ -24,12 +24,17 @@ Teachers create drafts (`/teacher/courses/new`), build the curriculum and submit
 Only admins publish (`/admin/reviews`). The database enforces this: teachers cannot set a
 course to `published`, change the price of a published course, or edit courses they don't teach.
 
-To make someone a teacher:
+Admins make someone a teacher on **Admin → Users → (user) → Roles**, then assign them to a course
+on **Admin → Courses → (course) → Teachers**.
 
-```sql
-insert into public.user_roles (user_id, role)
-select id, 'teacher' from auth.users where email = 'teacher@example.com';
-```
+### Admin portal
+
+- Every admin change goes through a database function that re-checks the caller is an active admin.
+- **Admin** and **Super Admin** roles can only be granted or removed by a super admin, and nobody can
+  remove their own admin access or deactivate themselves.
+- Role, account status, enrolment, course status, teacher assignment, pricing and category changes
+  are written to `audit_logs` by database triggers. Admins can read the log; nobody can edit or delete it.
+- Reports (`/admin/reports`) use real data only; revenue and orders show "—" until payments are live.
 
 ## Setup
 
@@ -56,8 +61,12 @@ Roles can't be self-assigned. In the SQL editor (runs as owner):
 
 ```sql
 insert into public.user_roles (user_id, role)
-select id, 'admin' from auth.users where email = 'you@example.com';
+select id, r::public.app_role from auth.users, unnest(array['admin', 'super_admin']) r
+where email = 'you@example.com'
+on conflict do nothing;
 ```
+
+Give `super_admin` only to trusted owners; it is the role that can create other admins.
 
 ## Scripts
 

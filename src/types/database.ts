@@ -415,6 +415,12 @@ export type Database = {
           },
         ];
       };
+      audit_logs: {
+        Row: { id: string; actor_id: string | null; action: string; entity_type: string; entity_id: string | null; metadata_json: Json; created_at: string };
+        Insert: never;
+        Update: never;
+        Relationships: [{ foreignKeyName: "audit_logs_actor_id_fkey"; columns: ["actor_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }];
+      };
       notifications: {
         Row: { id: string; user_id: string; type: string; title: string; body: string | null; action_url: string | null; read_at: string | null; created_at: string };
         Insert: { user_id: string; type: string; title: string; body?: string | null; action_url?: string | null };
@@ -595,6 +601,43 @@ export type Database = {
         Returns: {
           student_id: string; full_name: string; enrollment_status: Database["public"]["Enums"]["enrollment_status"]; enrolled_at: string; expires_at: string | null;
           completed_lessons: number; total_lessons: number; progress_percent: number; last_activity: string | null;
+        }[];
+      };
+      admin_list_users: {
+        Args: { _search?: string | null; _role?: Database["public"]["Enums"]["app_role"] | null; _status?: Database["public"]["Enums"]["profile_status"] | null; _limit?: number; _offset?: number };
+        Returns: { id: string; email: string; full_name: string; status: Database["public"]["Enums"]["profile_status"]; roles: Database["public"]["Enums"]["app_role"][]; created_at: string; last_sign_in_at: string | null; total_count: number }[];
+      };
+      admin_get_user: {
+        Args: { _user_id: string };
+        Returns: { id: string; email: string; full_name: string; phone: string | null; timezone: string; status: Database["public"]["Enums"]["profile_status"]; roles: Database["public"]["Enums"]["app_role"][]; created_at: string; last_sign_in_at: string | null }[];
+      };
+      admin_set_role: { Args: { _user_id: string; _role: Database["public"]["Enums"]["app_role"]; _grant: boolean }; Returns: undefined };
+      admin_set_user_status: { Args: { _user_id: string; _status: Database["public"]["Enums"]["profile_status"] }; Returns: undefined };
+      admin_grant_enrollment: { Args: { _student_id: string; _course_id: string; _expires_at?: string | null }; Returns: string };
+      admin_set_enrollment_status: { Args: { _enrollment_id: string; _status: Database["public"]["Enums"]["enrollment_status"] }; Returns: undefined };
+      admin_set_course_status: { Args: { _course_id: string; _status: Database["public"]["Enums"]["course_status"] }; Returns: undefined };
+      admin_set_course_instructor: { Args: { _course_id: string; _user_id: string; _add: boolean }; Returns: undefined };
+      admin_send_announcement: { Args: { _title: string; _body: string; _audience?: Database["public"]["Enums"]["app_role"] | null }; Returns: number };
+      admin_course_report: {
+        Args: { _from?: string | null; _to?: string | null };
+        Returns: {
+          course_id: string; title: string; status: Database["public"]["Enums"]["course_status"]; instructors: string; new_enrollments: number; active_enrollments: number;
+          avg_progress: number; completions: number; quiz_attempts: number; avg_quiz_percent: number; quiz_pass_rate: number;
+          submissions: number; graded: number; pending_grading: number;
+        }[];
+      };
+      admin_teacher_report: {
+        Args: { _from?: string | null; _to?: string | null };
+        Returns: {
+          teacher_id: string; full_name: string; status: Database["public"]["Enums"]["profile_status"]; courses: number; published_courses: number;
+          active_students: number; graded: number; pending_grading: number; live_classes: number;
+        }[];
+      };
+      admin_get_stats: {
+        Args: { _from?: string | null; _to?: string | null };
+        Returns: {
+          total_users: number; students: number; teachers: number; deactivated: number; active_learners: number; total_courses: number;
+          published_courses: number; in_review: number; new_enrollments: number; active_enrollments: number; completion_rate: number;
         }[];
       };
       get_teacher_stats: {
