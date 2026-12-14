@@ -408,6 +408,71 @@ export type Database = {
           },
         ];
       };
+      notifications: {
+        Row: { id: string; user_id: string; type: string; title: string; body: string | null; action_url: string | null; read_at: string | null; created_at: string };
+        Insert: { user_id: string; type: string; title: string; body?: string | null; action_url?: string | null };
+        Update: { read_at?: string | null };
+        Relationships: [];
+      };
+      assignments: {
+        Row: {
+          id: string; course_id: string; section_id: string | null; lesson_id: string | null; title: string; instructions: string;
+          due_at: string | null; allow_late: boolean; max_score: number; allowed_file_types: string[]; max_file_size: number;
+          allow_text: boolean; allow_resubmission: boolean; is_published: boolean; created_by: string | null; created_at: string; updated_at: string;
+        };
+        Insert: {
+          id?: string; course_id: string; section_id?: string | null; lesson_id?: string | null; title: string; instructions?: string;
+          due_at?: string | null; allow_late?: boolean; max_score?: number; allowed_file_types?: string[]; max_file_size?: number;
+          allow_text?: boolean; allow_resubmission?: boolean; is_published?: boolean; created_by?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["assignments"]["Insert"]>;
+        Relationships: [{ foreignKeyName: "assignments_course_id_fkey"; columns: ["course_id"]; isOneToOne: false; referencedRelation: "courses"; referencedColumns: ["id"] }];
+      };
+      assignment_submissions: {
+        Row: {
+          id: string; assignment_id: string; student_id: string; text_answer: string | null; file_path: string | null; file_name: string | null;
+          file_size: number | null; status: Database["public"]["Enums"]["submission_status"]; is_late: boolean; submission_count: number; score: number | null;
+          feedback: string | null; submitted_at: string; graded_by: string | null; graded_at: string | null; created_at: string; updated_at: string;
+        };
+        Insert: { assignment_id: string; text_answer?: string | null; file_path?: string | null; file_name?: string | null; file_size?: number | null };
+        Update: { text_answer?: string | null; file_path?: string | null; file_name?: string | null; file_size?: number | null };
+        Relationships: [{ foreignKeyName: "assignment_submissions_assignment_id_fkey"; columns: ["assignment_id"]; isOneToOne: false; referencedRelation: "assignments"; referencedColumns: ["id"] }, { foreignKeyName: "assignment_submissions_student_id_fkey"; columns: ["student_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }];
+      };
+      quizzes: {
+        Row: {
+          id: string; course_id: string; lesson_id: string | null; title: string; instructions: string; time_limit_seconds: number | null;
+          pass_percentage: number; max_attempts: number | null; shuffle_questions: boolean; is_published: boolean; created_by: string | null;
+          created_at: string; updated_at: string;
+        };
+        Insert: {
+          id?: string; course_id: string; lesson_id?: string | null; title: string; instructions?: string; time_limit_seconds?: number | null;
+          pass_percentage?: number; max_attempts?: number | null; shuffle_questions?: boolean; is_published?: boolean; created_by?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["quizzes"]["Insert"]>;
+        Relationships: [{ foreignKeyName: "quizzes_course_id_fkey"; columns: ["course_id"]; isOneToOne: false; referencedRelation: "courses"; referencedColumns: ["id"] }];
+      };
+      quiz_questions: {
+        Row: {
+          id: string; quiz_id: string; question_type: Database["public"]["Enums"]["question_type"]; prompt: string; options_json: Json; correct_answer_json: Json;
+          explanation: string | null; points: number; sort_order: number; created_at: string; updated_at: string;
+        };
+        Insert: {
+          id?: string; quiz_id: string; question_type?: Database["public"]["Enums"]["question_type"]; prompt: string; options_json?: Json; correct_answer_json?: Json;
+          explanation?: string | null; points?: number; sort_order?: number;
+        };
+        Update: Partial<Database["public"]["Tables"]["quiz_questions"]["Insert"]>;
+        Relationships: [{ foreignKeyName: "quiz_questions_quiz_id_fkey"; columns: ["quiz_id"]; isOneToOne: false; referencedRelation: "quizzes"; referencedColumns: ["id"] }];
+      };
+      quiz_attempts: {
+        Row: {
+          id: string; quiz_id: string; student_id: string; attempt_number: number; answers_json: Json; score: number | null;
+          max_score: number | null; percentage: number | null; passed: boolean | null; started_at: string; expires_at: string | null;
+          submitted_at: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [{ foreignKeyName: "quiz_attempts_quiz_id_fkey"; columns: ["quiz_id"]; isOneToOne: false; referencedRelation: "quizzes"; referencedColumns: ["id"] }, { foreignKeyName: "quiz_attempts_student_id_fkey"; columns: ["student_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }];
+      };
     };
     Views: {
       course_catalog: {
@@ -473,6 +538,30 @@ export type Database = {
           can_access: boolean;
         }[];
       };
+      grade_submission: { Args: { _submission_id: string; _score: number; _feedback: string }; Returns: undefined };
+      can_access_quiz: { Args: { _quiz_id: string }; Returns: boolean };
+      start_quiz_attempt: {
+        Args: { _quiz_id: string };
+        Returns: { attempt_id: string; attempt_number: number; expires_at: string | null; questions: Json; title: string; instructions: string }[];
+      };
+      submit_quiz_attempt: {
+        Args: { _attempt_id: string; _answers: Json };
+        Returns: { score: number; max_score: number; percentage: number; passed: boolean }[];
+      };
+      save_quiz_answers: { Args: { _attempt_id: string; _answers: Json }; Returns: undefined };
+      get_open_attempt: {
+        Args: { _attempt_id: string };
+        Returns: {
+          attempt_id: string; quiz_id: string; attempt_number: number; expires_at: string | null; questions: Json; answers: Json;
+          title: string; instructions: string; submitted: boolean;
+        }[];
+      };
+      get_attempt_review: {
+        Args: { _attempt_id: string };
+        Returns: {
+          quiz_id: string; questions: Json; answers: Json; score: number; max_score: number; percentage: number; passed: boolean; submitted_at: string;
+        }[];
+      };
       get_course_instructors: {
         Args: { _course_ids: string[] };
         Returns: {
@@ -496,6 +585,8 @@ export type Database = {
       access_type: "lifetime" | "fixed_validity";
       enrollment_status: "active" | "expired" | "revoked" | "refunded";
       progress_status: "in_progress" | "completed";
+      submission_status: "submitted" | "graded";
+      question_type: "single" | "multiple" | "true_false";
     };
     CompositeTypes: { [_ in never]: never };
   };

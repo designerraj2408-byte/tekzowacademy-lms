@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState, useTransition } from "react";
 import { Download, ExternalLink, FileText, Link2, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,7 @@ type Tab = "notes" | "resources" | "assignments" | "discussion";
 const TABS: { id: Tab; label: string }[] = [
   { id: "notes", label: "Notes" },
   { id: "resources", label: "Resources" },
-  { id: "assignments", label: "Assignments" },
+  { id: "assignments", label: "Assignments & quizzes" },
   { id: "discussion", label: "Discussion" },
 ];
 
@@ -21,7 +22,9 @@ export function LessonTabs({
   note,
   noteUpdatedAt,
   resources,
+  assessments,
 }: {
+  assessments: { assignments: { id: string; title: string }[]; quizzes: { id: string; title: string }[] };
   lessonId: string;
   canTrack: boolean;
   note: string;
@@ -64,9 +67,7 @@ export function LessonTabs({
           )
         ) : null}
         {tab === "resources" ? <ResourcesPanel resources={resources} /> : null}
-        {tab === "assignments" ? (
-          <p className="text-sm text-muted-foreground">Assignments for this lesson will appear here.</p>
-        ) : null}
+        {tab === "assignments" ? <AssessmentsPanel assessments={assessments} /> : null}
         {tab === "discussion" ? (
           <p className="text-sm text-muted-foreground">Course discussions are coming soon.</p>
         ) : null}
@@ -184,5 +185,25 @@ function ResourcesPanel({ resources }: { resources: PlayerData["resources"] }) {
         ))}
       </ul>
     </div>
+  );
+}
+
+function AssessmentsPanel({ assessments }: { assessments: { assignments: { id: string; title: string }[]; quizzes: { id: string; title: string }[] } }) {
+  const items = [
+    ...assessments.assignments.map((a) => ({ id: a.id, title: a.title, kind: "Assignment", href: `/student/assignments/${a.id}` })),
+    ...assessments.quizzes.map((q) => ({ id: q.id, title: q.title, kind: "Quiz", href: `/student/quizzes/${q.id}` })),
+  ];
+  if (items.length === 0) return <p className="text-sm text-muted-foreground">No assignments or quizzes for this lesson.</p>;
+  return (
+    <ul className="grid gap-2">
+      {items.map((i) => (
+        <li key={i.id}>
+          <Link href={i.href} className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm hover:bg-muted/50">
+            <span className="font-medium">{i.title}</span>
+            <span className="text-xs text-muted-foreground">{i.kind}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

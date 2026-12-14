@@ -11,6 +11,7 @@ import { CurriculumNav, ProgressBar } from "@/features/learning/components/curri
 import { LessonActions, LessonVideo } from "@/features/learning/components/lesson-actions";
 import { LessonTabs } from "@/features/learning/components/lesson-tabs";
 import { getPlayerData } from "@/features/learning/queries";
+import { getLessonAssessments } from "@/features/assessments/queries";
 import { requirePortal } from "@/lib/auth/session";
 import { cn } from "@/lib/utils";
 
@@ -33,7 +34,7 @@ async function LessonPlayer({ params }: { params: Params }) {
   const access = await requirePortal("student", `/student/learn/${courseId}/${lessonId}`);
   if (!access.ok) return null;
 
-  const data = await getPlayerData(courseId, lessonId);
+  const [data, assessments] = await Promise.all([getPlayerData(courseId, lessonId), getLessonAssessments(lessonId)]);
   if (!data) return <NoAccess courseId={courseId} />;
 
   const { course, lesson } = data;
@@ -108,6 +109,7 @@ async function LessonPlayer({ params }: { params: Params }) {
             note={data.note}
             noteUpdatedAt={data.noteUpdatedAt}
             resources={data.resources}
+            assessments={assessments}
           />
         </div>
       </div>
