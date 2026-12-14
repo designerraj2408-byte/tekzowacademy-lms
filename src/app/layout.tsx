@@ -1,0 +1,32 @@
+import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
+import { resolveSiteUrl } from "@/lib/env";
+import "./globals.css";
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(resolveSiteUrl() ?? "http://localhost:3000"),
+  title: {
+    default: "Tekzow Academy",
+    template: "%s | Tekzow Academy",
+  },
+  description:
+    "Tekzow Academy learning platform: structured courses, projects and mentoring.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#111E46",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">{children}</body>
+    </html>
+  );
+}
