@@ -3,13 +3,33 @@
 Next.js (App Router, TypeScript strict) + Supabase (Postgres, Auth, Storage, RLS).
 Built in phases from the Tekzow Academy LMS Development Specification v1.0.
 
-## Status: Phase 1 – Foundation
+## Status
 
-- Next.js 16 app (Cache Components on), Tailwind v4, shadcn/ui (Base UI), Tekzow brand tokens
-- Supabase browser/server/service-role clients, session-refresh `src/proxy.ts`
-- Migration: `profiles`, `user_roles`, `categories`, role helpers, signup trigger, RLS
-- Auth: register, email confirmation, login, forgot/reset password, sign out
-- Role routing: `/dashboard` → highest-role home; `/student`, `/teacher`, `/admin` guarded server-side
+| Phase | State |
+| --- | --- |
+| 1 Foundation (auth, roles, RLS) | Done |
+| 2 Public site and catalogue | Done |
+| 3 Student learning (enrolment, player, progress, notes, bookmarks) | Done |
+| 4 Assessments (assignments, quizzes, grading, notifications) | Done |
+| 5 Payments (Razorpay) | **Deferred**: paid courses show "Enroll now" but checkout is not live |
+| 6 Teacher portal (course builder, review workflow, roster, live classes) | Done |
+| 7 Admin portal | Partly: course review queue at `/admin/reviews` |
+| 8 Hardening | Not started |
+
+Videos are YouTube (upload as **Unlisted**); the provider is abstracted in `src/features/learning/video.ts`.
+
+### Course publishing workflow
+
+Teachers create drafts (`/teacher/courses/new`), build the curriculum and submit for review.
+Only admins publish (`/admin/reviews`). The database enforces this: teachers cannot set a
+course to `published`, change the price of a published course, or edit courses they don't teach.
+
+To make someone a teacher:
+
+```sql
+insert into public.user_roles (user_id, role)
+select id, 'teacher' from auth.users where email = 'teacher@example.com';
+```
 
 ## Setup
 
@@ -47,6 +67,7 @@ select id, 'admin' from auth.users where email = 'you@example.com';
 | `npm run check` | Lint + typecheck + unit tests |
 | `npm test` | Vitest unit tests (`tests/unit`) |
 | `npm run test:db` | pgTAP RLS tests (`supabase/tests/database`); needs the local Supabase stack (Docker) |
+| `npm run test:sql` | Runs all migrations in an in-memory Postgres (PGlite) and checks the access rules as student, teacher, admin and anonymous users; no Docker needed |
 | `npm run db:push` | Apply migrations to the linked project |
 | `npm run db:types` | Regenerate `src/types/database.ts` from the linked project |
 

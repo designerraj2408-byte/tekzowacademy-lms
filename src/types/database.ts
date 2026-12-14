@@ -169,6 +169,13 @@ export type Database = {
             referencedRelation: "courses";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "course_instructors_instructor_id_fkey";
+            columns: ["instructor_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
         ];
       };
       course_pricing: {
@@ -473,6 +480,23 @@ export type Database = {
         Update: never;
         Relationships: [{ foreignKeyName: "quiz_attempts_quiz_id_fkey"; columns: ["quiz_id"]; isOneToOne: false; referencedRelation: "quizzes"; referencedColumns: ["id"] }, { foreignKeyName: "quiz_attempts_student_id_fkey"; columns: ["student_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }];
       };
+      live_classes: {
+        Row: {
+          id: string; course_id: string; instructor_id: string; title: string; description: string; starts_at: string; ends_at: string;
+          timezone: string; meeting_provider: string; meeting_url: string; status: Database["public"]["Enums"]["live_class_status"]; created_at: string; updated_at: string;
+        };
+        Insert: {
+          course_id: string; title: string; description?: string; starts_at: string; ends_at: string; timezone?: string;
+          meeting_provider?: string; meeting_url: string; status?: Database["public"]["Enums"]["live_class_status"];
+        };
+        Update: {
+          title?: string; description?: string; starts_at?: string; ends_at?: string; timezone?: string; meeting_provider?: string;
+          meeting_url?: string; status?: Database["public"]["Enums"]["live_class_status"];
+        };
+        Relationships: [
+          { foreignKeyName: "live_classes_course_id_fkey"; columns: ["course_id"]; isOneToOne: false; referencedRelation: "courses"; referencedColumns: ["id"] },
+        ];
+      };
     };
     Views: {
       course_catalog: {
@@ -562,6 +586,21 @@ export type Database = {
           quiz_id: string; questions: Json; answers: Json; score: number; max_score: number; percentage: number; passed: boolean; submitted_at: string;
         }[];
       };
+      create_course_draft: { Args: { _title: string; _category_id: string }; Returns: string };
+      course_readiness: { Args: { _course_id: string }; Returns: string[] };
+      submit_course_for_review: { Args: { _course_id: string }; Returns: undefined };
+      review_course: { Args: { _course_id: string; _approve: boolean; _note: string }; Returns: undefined };
+      get_course_roster: {
+        Args: { _course_id: string };
+        Returns: {
+          student_id: string; full_name: string; enrollment_status: Database["public"]["Enums"]["enrollment_status"]; enrolled_at: string; expires_at: string | null;
+          completed_lessons: number; total_lessons: number; progress_percent: number; last_activity: string | null;
+        }[];
+      };
+      get_teacher_stats: {
+        Args: Record<string, never>;
+        Returns: { course_count: number; student_count: number; avg_completion: number | null; to_grade: number }[];
+      };
       get_course_instructors: {
         Args: { _course_ids: string[] };
         Returns: {
@@ -587,6 +626,7 @@ export type Database = {
       progress_status: "in_progress" | "completed";
       submission_status: "submitted" | "graded";
       question_type: "single" | "multiple" | "true_false";
+      live_class_status: "scheduled" | "cancelled" | "completed";
     };
     CompositeTypes: { [_ in never]: never };
   };

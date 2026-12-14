@@ -36,7 +36,7 @@ export const PORTAL_NAV: Record<Portal, { title: string; items: NavItem[] }> = {
     items: [
       { label: "Dashboard", href: "/student/dashboard", icon: LayoutDashboard },
       { label: "My Courses", href: "/student/courses", icon: BookOpen },
-      { label: "Live Classes", href: "/student/live-classes", icon: Video, comingSoon: true },
+      { label: "Live Classes", href: "/student/live-classes", icon: Video },
       { label: "Assignments", href: "/student/assignments", icon: ClipboardList },
       { label: "Quizzes", href: "/student/quizzes", icon: FileQuestion },
       { label: "Certificates", href: "/student/certificates", icon: Award, comingSoon: true },
@@ -50,10 +50,10 @@ export const PORTAL_NAV: Record<Portal, { title: string; items: NavItem[] }> = {
     title: "Teacher",
     items: [
       { label: "Dashboard", href: "/teacher/dashboard", icon: LayoutDashboard },
-      { label: "Courses", href: "/teacher/courses", icon: FolderKanban, comingSoon: true },
-      { label: "Students", href: "/teacher/students", icon: Users, comingSoon: true },
+      { label: "Courses", href: "/teacher/courses", icon: FolderKanban },
+      { label: "Students", href: "/teacher/students", icon: Users },
       { label: "Submissions", href: "/teacher/submissions", icon: ClipboardCheck },
-      { label: "Live Classes", href: "/teacher/live-classes", icon: Video, comingSoon: true },
+      { label: "Live Classes", href: "/teacher/live-classes", icon: Video },
     ],
   },
   admin: {
@@ -61,6 +61,7 @@ export const PORTAL_NAV: Record<Portal, { title: string; items: NavItem[] }> = {
     items: [
       { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
       { label: "Users", href: "/admin/users", icon: Users, comingSoon: true },
+      { label: "Course reviews", href: "/admin/reviews", icon: ClipboardCheck },
       { label: "Courses", href: "/admin/courses", icon: BookOpen, comingSoon: true },
       { label: "Categories", href: "/admin/categories", icon: Tags, comingSoon: true },
       { label: "Orders", href: "/admin/orders", icon: ShoppingCart, comingSoon: true },

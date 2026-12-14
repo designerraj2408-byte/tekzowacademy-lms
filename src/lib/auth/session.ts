@@ -16,6 +16,8 @@ export type CurrentUser = {
   fullName: string;
   status: "active" | "deactivated";
   roles: AppRole[];
+  /** IANA time zone from the profile (default Asia/Kolkata). */
+  timezone: string;
 };
 
 /**
@@ -32,7 +34,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (error || !user) return null;
 
   const [{ data: profile }, { data: roleRows }] = await Promise.all([
-    supabase.from("profiles").select("full_name, status").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("full_name, status, timezone").eq("id", user.id).maybeSingle(),
     supabase.from("user_roles").select("role").eq("user_id", user.id),
   ]);
 
@@ -41,6 +43,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     email: user.email ?? "",
     fullName: profile?.full_name ?? "",
     status: profile?.status ?? "active",
+    timezone: profile?.timezone || "Asia/Kolkata",
     // Roles come only from the database; never from client input or user_metadata.
     roles: normalizeRoles((roleRows ?? []).map((r) => r.role)),
   };

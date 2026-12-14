@@ -7,6 +7,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { EmptyState, PageLoading } from "@/components/states/states";
 import { MyCourseCard } from "@/features/learning/components/my-course-card";
 import { getMyCourses } from "@/features/learning/queries";
+import { listStudentLiveClasses } from "@/features/teaching/queries";
+import { LocalTime } from "@/components/states/local-time";
+import { requestNow } from "@/lib/time";
 import { requirePortal } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -23,7 +26,9 @@ async function StudentDashboard() {
   const access = await requirePortal("student", "/student/dashboard");
   if (!access.ok) return null; // PortalGate renders the denial state.
   const firstName = access.user.fullName.split(" ")[0] || "there";
-  const courses = await getMyCourses(access.user.id);
+  const [courses, classes] = await Promise.all([getMyCourses(access.user.id), listStudentLiveClasses()]);
+  const now = requestNow();
+  const upcoming = classes.filter((c) => c.status === "scheduled" && new Date(c.ends_at).getTime() >= now).slice(0, 3);
 
   const totalRequired = courses.reduce((n, c) => n + c.progress.total, 0);
   const totalDone = courses.reduce((n, c) => n + c.progress.completed, 0);
@@ -83,7 +88,25 @@ async function StudentDashboard() {
           <h2 id="upcoming-classes" className="mb-3 text-base font-semibold">
             Upcoming classes
           </h2>
-          <EmptyState icon={Video} title="No live classes scheduled" />
+          {upcoming.length === 0 ? (
+            <EmptyState icon={Video} title="No live classes scheduled" />
+          ) : (
+            <ul className="grid gap-2">
+              {upcoming.map((c) => (
+                <li key={c.id} className="rounded-xl border bg-card p-4 text-sm">
+                  <p className="font-medium">{c.title}</p>
+                  <p className="text-muted-foreground">
+                    {c.courses.title} · <LocalTime iso={c.starts_at} />
+                  </p>
+                </li>
+              ))}
+              <li>
+                <Link href="/student/live-classes" className="text-sm font-medium text-brand-blue-deep hover:underline">
+                  All live classes →
+                </Link>
+              </li>
+            </ul>
+          )}
         </section>
       </div>
     </>
