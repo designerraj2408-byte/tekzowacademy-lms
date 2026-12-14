@@ -23,7 +23,8 @@ export function makeHelpers(db) {
   let pass = 0;
   let fail = 0;
   const ok = (cond, label, extra = "") => {
-    cond ? pass++ : fail++;
+    if (cond) pass++;
+    else fail++;
     console.log(cond ? "  PASS" : "  FAIL", label, cond ? "" : extra);
   };
   async function as(uid, fn) {
