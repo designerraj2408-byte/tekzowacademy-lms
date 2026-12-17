@@ -36,6 +36,16 @@ on **Admin → Courses → (course) → Teachers**.
   are written to `audit_logs` by database triggers. Admins can read the log; nobody can edit or delete it.
 - Reports (`/admin/reports`) use real data only; revenue and orders show "—" until payments are live.
 
+### Installable app (PWA)
+
+The site can be installed on phones and desktops ("Add to Home Screen" / the install icon in the
+address bar). `src/app/manifest.ts` describes the app; `public/sw.js` is a deliberately small service
+worker: it caches only build assets and icons, **never pages** (they contain private learner data),
+and shows `/offline` when there is no connection. It registers in production builds only.
+Icons in `public/icons` are placeholders from the "T" mark: replace them with the official logo by
+editing and re-running `node scripts/generate-pwa-icons.mjs`. After changing `public/sw.js`, bump its
+`VERSION` so browsers drop old caches.
+
 ## Setup
 
 1. Create a Supabase project for development.

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import { resolveSiteUrl } from "@/lib/env";
 import "./globals.css";
 
@@ -17,6 +18,12 @@ export const metadata: Metadata = {
   },
   description:
     "Tekzow Academy learning platform: structured courses, projects and mentoring.",
+  applicationName: "Tekzow Academy",
+  appleWebApp: { capable: true, title: "Tekzow", statusBarStyle: "default" },
+  icons: {
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
@@ -34,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to main content
         </a>
         {children}
+        <ServiceWorkerRegister />
       </body>
     </html>
   );
