@@ -9,11 +9,11 @@
  *  - API routes, auth, server actions, Supabase and YouTube are untouched.
  * Bump VERSION to drop old caches after changing this file.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `tekzow-static-${VERSION}`;
 const OFFLINE_CACHE = `tekzow-offline-${VERSION}`;
 const OFFLINE_URL = "/offline";
-const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png"];
+const PRECACHE = [OFFLINE_URL, "/brand/illustrations/offline.webp", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -56,6 +56,12 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request).catch(async () => (await caches.match(OFFLINE_URL)) || Response.error()),
     );
+    return;
+  }
+
+  // Offline illustration: served from the offline cache when the network fails.
+  if (url.origin === self.location.origin && url.pathname === "/brand/illustrations/offline.webp") {
+    event.respondWith(fetch(request).catch(async () => (await caches.match(request)) || Response.error()));
     return;
   }
 

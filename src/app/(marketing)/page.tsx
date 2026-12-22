@@ -84,6 +84,12 @@ function SectionHeading({ eyebrow, title, description, align = "left", id }: { e
   );
 }
 
+const EXPERIENCE = [
+  { title: "Live classes with mentors", body: "Join scheduled sessions from your dashboard, ask questions and learn alongside your batch.", image: "/brand/home/live-class.webp", alt: "Laptop showing a live online class with a mentor and students" },
+  { title: "Learn at your own pace", body: "Video lessons that resume where you stopped, with notes, bookmarks and downloadable resources.", image: "/brand/home/study-flatlay.webp", alt: "Study desk with a laptop playing a lesson, notes and a phone showing progress" },
+  { title: "Earn a verifiable certificate", body: "Finish every lesson and get a certificate anyone can verify online with its ID.", image: "/brand/home/certificate.webp", alt: "Graduate holding a framed certificate" },
+];
+
 export default function HomePage() {
   return (
     <>
@@ -123,12 +129,15 @@ export default function HomePage() {
             </dl>
           </div>
           <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
-            <div className="relative overflow-hidden rounded-2xl bg-brand-navy shadow-elevated">
+            <div className="animate-in-up relative overflow-hidden rounded-2xl bg-brand-navy shadow-elevated">
               <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_75%_20%,rgba(26,199,251,0.35),transparent_55%)]" />
-              <div className="relative grid grid-cols-2 items-end gap-2 px-6 pt-8">
-                <Image src="/brand/hero-1.png" alt="Smiling Tekzow Academy student holding books" width={400} height={486} priority className="h-auto w-full" sizes="(min-width: 1024px) 280px, 45vw" />
-                <Image src="/brand/hero-2.png" alt="Tekzow Academy learner pointing to courses" width={400} height={486} priority className="h-auto w-full" sizes="(min-width: 1024px) 280px, 45vw" />
+              <div aria-hidden="true" className="absolute -right-16 -bottom-16 size-72 rounded-full border-[28px] border-brand-cyan/15" />
+              <div className="relative flex justify-center px-6 pt-8">
+                <Image src="/brand/home/hero-students.webp" alt="Two smiling Tekzow Academy students holding a laptop and notebooks" width={900} height={1050} priority className="h-auto w-[78%] max-w-sm" sizes="(min-width: 1024px) 400px, 70vw" />
               </div>
+            </div>
+            <div className="animate-float absolute top-1/3 -left-4 hidden size-28 overflow-hidden rounded-full border-4 border-white bg-[#e6f7fe] shadow-elevated sm:block lg:-left-10 lg:size-32">
+              <Image src="/brand/home/hero-float.webp" alt="" width={360} height={360} className="size-full object-cover object-top" sizes="128px" />
             </div>
             <div className="surface absolute -bottom-5 -left-3 flex items-center gap-3 px-4 py-3 shadow-elevated sm:-left-6">
               <span className="grid size-10 place-items-center rounded-xl bg-success/10 text-success"><Award className="size-5" aria-hidden="true" /></span>
@@ -251,7 +260,20 @@ export default function HomePage() {
             <p className="text-xs font-semibold tracking-[0.08em] text-brand-cyan uppercase">How learning works</p>
             <h2 id="how-title" className="mt-3 text-[1.75rem] leading-tight font-semibold sm:text-[2rem]">From first lesson to certificate in four steps</h2>
           </div>
-          <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="stagger mt-12 grid gap-4 md:grid-cols-3">
+            {EXPERIENCE.map((e) => (
+              <li key={e.title} className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">
+                <div className="relative aspect-[4/3] overflow-hidden">
+                  <Image src={e.image} alt={e.alt} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+                </div>
+                <div className="p-5">
+                  <h3 className="font-semibold">{e.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-white/65">{e.body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s, i) => (
               <li key={s.title} className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
                 <div className="flex items-center justify-between">

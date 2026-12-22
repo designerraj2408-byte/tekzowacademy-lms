@@ -23,22 +23,8 @@ export default function OfflinePage() {
         fontFamily: "var(--font-inter), system-ui, sans-serif",
       }}
     >
-      <div
-        aria-hidden="true"
-        style={{
-          width: 56,
-          height: 56,
-          borderRadius: 14,
-          background: "#1AC7FB",
-          color: "#111E46",
-          display: "grid",
-          placeItems: "center",
-          fontWeight: 700,
-          fontSize: 28,
-        }}
-      >
-        T
-      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/illustrations/offline.webp" alt="" width={280} height={210} style={{ width: 280, maxWidth: "80vw", height: "auto" }} />
       <h1 style={{ marginTop: 20, fontSize: 24, fontWeight: 600 }}>You&apos;re offline</h1>
       <p style={{ marginTop: 8, maxWidth: 360, fontSize: 14, color: "#4b587c" }}>
         Tekzow Academy needs an internet connection to load your courses. Check your connection, then try again.

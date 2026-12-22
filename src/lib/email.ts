@@ -1,5 +1,6 @@
 import "server-only";
 
+import { resolveSiteUrl } from "@/lib/env";
 import { log } from "@/lib/log";
 
 /**
@@ -36,10 +37,15 @@ export function emailLayout(title: string, paragraphs: string[], cta?: { label: 
   const button = cta
     ? `<p style="margin:20px 0"><a href="${esc(cta.url)}" style="background:#111E46;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">${esc(cta.label)}</a></p>`
     : "";
+  const site = resolveSiteUrl()?.replace(/\/$/, "");
+  // Header banner (JPEG for email-client support); plain text logo if the site URL isn't known.
+  const header = site
+    ? `<div style="position:relative;border-radius:12px 12px 0 0;overflow:hidden;background:#111E46"><img src="${esc(site)}/brand/email-header.jpg" width="512" alt="" style="display:block;width:100%;height:auto;border:0"><p style="margin:0;padding:0 24px 16px;font-size:18px;font-weight:700;color:#fff;background:#111E46">TEKZOW <span style="color:#1AC7FB">ACADEMY</span></p></div>`
+    : `<p style="font-size:18px;font-weight:700;margin:0 0 16px">TEKZOW <span style="color:#379ECD">ACADEMY</span></p>`;
   return `<!doctype html><html><body style="margin:0;background:#F4F8FC;font-family:Arial,sans-serif;color:#111E46">
 <div style="max-width:560px;margin:0 auto;padding:24px">
-<p style="font-size:18px;font-weight:700;margin:0 0 16px">TEKZOW <span style="color:#379ECD">ACADEMY</span></p>
-<div style="background:#fff;border-radius:12px;padding:24px"><h1 style="font-size:20px;margin:0 0 16px">${esc(title)}</h1>${body}${button}</div>
+${header}
+<div style="background:#fff;border-radius:${site ? "0 0 12px 12px" : "12px"};padding:24px"><h1 style="font-size:20px;margin:0 0 16px">${esc(title)}</h1>${body}${button}</div>
 <p style="font-size:12px;color:#5b6787;margin-top:16px">Tekzow Academy · Electronic City, Bengaluru · info@tekzowacademy.com</p>
 </div></body></html>`;
 }

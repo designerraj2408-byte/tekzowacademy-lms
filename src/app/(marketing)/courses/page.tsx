@@ -21,7 +21,9 @@ export const metadata: Metadata = {
 export default function CoursesPage({ searchParams }: PageProps<"/courses">) {
   return (
     <>
-      <section className="border-b bg-white">
+      <section className="relative isolate overflow-hidden border-b bg-[#eef7fd]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/courses-banner.webp" alt="" className="absolute inset-0 -z-10 size-full object-cover object-right opacity-30 sm:opacity-100" />
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
           <p className="eyebrow">Course catalogue</p>
           <h1 className="mt-3 text-3xl font-semibold text-foreground sm:text-4xl">Explore courses</h1>
