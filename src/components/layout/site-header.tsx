@@ -23,7 +23,7 @@ function GuestActions() {
       <Link href="/register" className={cn(buttonVariants({ variant: "outline" }), "hidden lg:inline-flex xl:hidden 2xl:inline-flex")}>
         Sign up
       </Link>
-      <Link href="/courses" className={buttonVariants()}>
+      <Link href="/courses" className={cn(buttonVariants(), "hidden sm:inline-flex")}>
         Get started
       </Link>
     </>
@@ -35,10 +35,9 @@ async function HeaderActions() {
   const user = await getCurrentUser();
   if (!user) return <GuestActions />;
   return (
-    <Link href={homePathForRoles(user.roles) ?? "/dashboard"} className={buttonVariants()}>
+    <Link href={homePathForRoles(user.roles) ?? "/dashboard"} className={cn(buttonVariants(), "max-sm:size-9 max-sm:px-0")} aria-label="My dashboard">
       <LayoutDashboard aria-hidden="true" />
       <span className="hidden sm:inline">My dashboard</span>
-      <span className="sm:hidden">Dashboard</span>
     </Link>
   );
 }

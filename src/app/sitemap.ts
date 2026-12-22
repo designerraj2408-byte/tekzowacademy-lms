@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
 import { getPublishedCourseSlugs } from "@/features/courses/queries";
+import { getLearningPaths, getPublicInstructors } from "@/features/marketing/queries";
 import { resolveSiteUrl } from "@/lib/env";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = resolveSiteUrl() ?? "http://localhost:3000";
-  const courses = await getPublishedCourseSlugs();
+  const [courses, paths, instructors] = await Promise.all([getPublishedCourseSlugs(), getLearningPaths(), getPublicInstructors()]);
   return [
     { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/courses`, changeFrequency: "daily", priority: 0.9 },
@@ -26,5 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
+    ...paths.map((p) => ({ url: `${base}/learning-paths/${p.slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
+    ...instructors.map((i) => ({ url: `${base}/instructors/${i.id}`, changeFrequency: "monthly" as const, priority: 0.5 })),
   ];
 }
