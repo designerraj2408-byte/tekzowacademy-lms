@@ -19,8 +19,8 @@ export default function OfflinePage() {
         padding: "64px 16px",
         textAlign: "center",
         background: "#F4F8FC",
-        color: "#111E46",
-        fontFamily: "var(--font-inter), system-ui, sans-serif",
+        color: "#14234B",
+        fontFamily: "var(--font-poppins), system-ui, sans-serif",
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -35,7 +35,7 @@ export default function OfflinePage() {
           marginTop: 24,
           padding: "10px 18px",
           borderRadius: 8,
-          background: "#111E46",
+          background: "#14234B",
           color: "#fff",
           fontSize: 14,
           fontWeight: 500,

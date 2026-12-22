@@ -1,9 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
-import { FormFooter, SelectField, TextField } from "@/features/teaching/components/form-kit";
+import { FormFooter, SelectField, TextAreaField, TextField } from "@/features/teaching/components/form-kit";
 import { IDLE } from "@/features/teaching/schemas";
-import { changePasswordAction, updateProfileAction } from "../actions";
+import { changePasswordAction, updateInstructorProfileAction, updateProfileAction } from "../actions";
 
 const ZONES = ["Asia/Kolkata", "Asia/Dubai", "Asia/Singapore", "Europe/London", "America/New_York", "America/Los_Angeles", "Australia/Sydney", "UTC"];
 
@@ -28,6 +28,21 @@ export function PasswordForm() {
       <TextField label="Current password" name="current" type="password" state={state} required autoComplete="current-password" />
       <TextField label="New password" name="password" type="password" state={state} required minLength={8} autoComplete="new-password" />
       <TextField label="Confirm new password" name="confirm" type="password" state={state} required autoComplete="new-password" />
+      <FormFooter state={state} />
+    </form>
+  );
+}
+
+export function InstructorProfileForm({ headline, bio, expertise, years }: { headline: string; bio: string; expertise: string[]; years: number | null }) {
+  const [state, action] = useActionState(updateInstructorProfileAction, IDLE);
+  return (
+    <form action={action} className="grid gap-3">
+      <TextField label="Headline" name="headline" state={state} maxLength={120} defaultValue={headline} placeholder="e.g. Senior Full Stack Developer" />
+      <TextAreaField label="About you" name="bio" state={state} rows={4} maxLength={2000} defaultValue={bio} />
+      <div className="grid gap-3 sm:grid-cols-[1fr_160px]">
+        <TextField label="Expertise" name="expertise" state={state} defaultValue={expertise.join(", ")} hint="Comma-separated, e.g. React, Node.js, MongoDB" />
+        <TextField label="Years of experience" name="years" type="number" min={0} max={60} state={state} defaultValue={years ?? ""} />
+      </div>
       <FormFooter state={state} />
     </form>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { RecentlyViewed } from "@/features/wishlist/components/recently-viewed";
 import { Check, LayoutGrid, List, SearchX } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/states/states";
@@ -36,6 +37,7 @@ export default function CoursesPage({ searchParams }: PageProps<"/courses">) {
         </div>
       </section>
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <RecentlyViewed />
         <Suspense fallback={<CatalogSkeleton />}>
           <Catalog searchParams={searchParams} />
         </Suspense>

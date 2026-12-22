@@ -1,12 +1,14 @@
 "use client";
 
 import { useActionState } from "react";
+import { useSearchParams } from "next/navigation";
 import { FormFooter, SaveButton, TextAreaField, TextField } from "@/features/teaching/components/form-kit";
 import { IDLE } from "@/features/teaching/schemas";
 import { sendContactAction } from "./actions";
 
 export function ContactForm() {
   const [state, action] = useActionState(sendContactAction, IDLE);
+  const subject = (useSearchParams().get("subject") ?? "").slice(0, 200);
   if (state.status === "success") {
     return <p role="status" className="rounded-xl border border-success/40 bg-success/10 p-5 font-medium">{state.message}</p>;
   }
@@ -21,7 +23,7 @@ export function ContactForm() {
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField label="Phone (optional)" name="phone" type="tel" state={state} maxLength={20} autoComplete="tel" />
-        <TextField label="Subject" name="subject" state={state} maxLength={200} />
+        <TextField label="Subject" name="subject" state={state} maxLength={200} defaultValue={subject} />
       </div>
       <TextAreaField label="Message" name="message" state={state} required maxLength={5000} rows={5} />
       <FormFooter state={state}>

@@ -14,7 +14,9 @@ export default function ContactPage() {
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-brand-navy sm:text-4xl">We&apos;d love to hear from you</h1>
         <p className="mt-2 text-muted-foreground">Questions about a course, admissions or a partnership? Send us a message.</p>
         <div className="mt-8 rounded-2xl border bg-card p-6">
-          <ContactForm />
+          <Suspense fallback={<div className="h-80 animate-pulse rounded-xl bg-muted" />}>
+            <ContactForm />
+          </Suspense>
         </div>
       </div>
       <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-muted" aria-hidden="true" />}>

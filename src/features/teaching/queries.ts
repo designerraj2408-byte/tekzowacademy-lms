@@ -206,7 +206,7 @@ export async function listStudentLiveClasses() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("live_classes")
-    .select("id, title, description, starts_at, ends_at, timezone, status, meeting_url, meeting_provider, course_id, instructor_id, courses!inner(title)")
+    .select("id, title, description, starts_at, ends_at, timezone, status, meeting_provider, recording_url, course_id, instructor_id, courses!inner(title)")
     .order("starts_at", { ascending: true })
     .limit(200);
   if (error) throw new Error(`Failed to load live classes: ${error.message}`);
@@ -218,7 +218,9 @@ export async function listStudentLiveClasses() {
     const { data: inst } = await supabase.rpc("get_course_instructors", { _course_ids: courseIds });
     for (const i of inst ?? []) names.set(i.instructor_id, i.full_name);
   }
-  return rows.map((r) => ({ ...r, instructorName: names.get(r.instructor_id) ?? null }));
+  const { data: att } = await supabase.from("live_class_attendance").select("live_class_id");
+  const attended = new Set((att ?? []).map((a) => a.live_class_id));
+  return rows.map((r) => ({ ...r, instructorName: names.get(r.instructor_id) ?? null, attended: attended.has(r.id) }));
 }
 
 /** Admin review queue. */

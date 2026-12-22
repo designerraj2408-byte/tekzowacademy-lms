@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { PageHeader } from "@/components/layout/dashboard-parts";
 import { PageLoading } from "@/components/states/states";
 import { getSiteSettings } from "@/features/settings/queries";
-import { ContactSettingsForm, PolicyForm } from "@/features/settings/settings-forms";
+import { ContactSettingsForm, PolicyForm, WebsiteContentForm } from "@/features/settings/settings-forms";
 import { Card } from "@/features/teaching/components/form-kit";
 import { requirePortal } from "@/lib/auth/session";
 import { razorpayConfig } from "@/lib/razorpay";
@@ -37,7 +37,7 @@ async function Settings() {
   const rp = razorpayConfig();
   return (
     <>
-      <PageHeader title="Settings" description="Contact details, policies and integrations." />
+      <PageHeader title="Settings" description="Website content, contact details, policies and integrations." />
       <div className="grid max-w-3xl gap-5">
         <Card title="Integrations" description="Set these as environment variables in Vercel, then redeploy.">
           <ul className="divide-y text-sm">
@@ -46,6 +46,9 @@ async function Settings() {
             <Status ok={Boolean(process.env.RESEND_API_KEY)} label="Email (Resend)" hint="RESEND_API_KEY, EMAIL_FROM" />
             <Status ok={Boolean(process.env.CRON_SECRET)} label="Live-class reminders" hint="CRON_SECRET · scheduled call to /api/cron/live-reminders" />
           </ul>
+        </Card>
+        <Card title="Website content" description="Home page statistics, the partners strip and footer social links.">
+          <WebsiteContentForm stats={s.homeStats} showPartners={s.showPartners} social={s.social} />
         </Card>
         <Card title="Contact details" description="Shown in the footer, contact page, invoices and support page.">
           <ContactSettingsForm contact={s.contact} />

@@ -7,7 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-poppins);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -47,6 +47,8 @@
   --color-brand-cyan: var(--brand-cyan);
   --color-brand-blue: var(--brand-blue);
   --color-brand-blue-deep: var(--brand-blue-deep);
+  --color-brand-navy-deep: var(--brand-navy-deep);
+  --color-brand-light: var(--brand-light);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -64,14 +66,16 @@
  * 16px feature panels, 10px controls. Semantic colours are for status only.
  */
 :root {
-  --brand-navy: #111e46;
-  --brand-cyan: #1ac7fb;
-  --brand-blue: #379ecd;
-  --brand-blue-deep: #4176ba;
-  --brand-canvas: #f7f9fc;
+  --brand-navy: #14234b;
+  --brand-navy-deep: #101b3d;
+  --brand-cyan: #35bceb;
+  --brand-blue: #3986c9;
+  --brand-blue-deep: #3986c9;
+  --brand-light: #eaf6fc;
+  --brand-canvas: #f5f7fc;
   --text-strong: #172033;
 
-  --success: #12805c;
+  --success: #23966d;
   --success-foreground: #ffffff;
   --warning: #b45309;
   --warning-foreground: #ffffff;
@@ -87,11 +91,11 @@
   --secondary: #eef3f9;
   --secondary-foreground: var(--brand-navy);
   --muted: #f1f4f9;
-  --muted-foreground: #64748b;
-  --accent: #eaf7fd;
+  --muted-foreground: #68758a;
+  --accent: #eaf6fc;
   --accent-foreground: var(--brand-navy);
   --destructive: #d92d20;
-  --border: #e8edf4;
+  --border: #e7ebf1;
   --input: #dbe2ec;
   --ring: var(--brand-cyan);
   --chart-1: var(--brand-blue-deep);
@@ -220,6 +224,19 @@
   }
   &:hover::after {
     animation: shine 0.9s ease;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@utility marquee {
+  animation: marquee 40s linear infinite;
+  &:hover {
+    animation-play-state: paused;
   }
 }
 

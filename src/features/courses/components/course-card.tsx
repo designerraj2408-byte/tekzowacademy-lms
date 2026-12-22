@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Clock, MonitorPlay } from "lucide-react";
+import { ArrowRight, BookOpen, Clock, Layers, MonitorPlay, Star } from "lucide-react";
 import { publicStorageUrl } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { FORMAT_LABEL, LEVEL_LABEL } from "../constants";
@@ -94,6 +94,12 @@ function Meta({ course }: { course: CatalogCourse }) {
       {duration ? (
         <span className="inline-flex items-center gap-1.5"><Clock className="size-3.5" aria-hidden="true" />{duration}</span>
       ) : null}
+      {course.module_count > 0 ? (
+        <span className="inline-flex items-center gap-1.5">
+          <Layers className="size-3.5" aria-hidden="true" />
+          {course.module_count} {course.module_count === 1 ? "module" : "modules"}
+        </span>
+      ) : null}
       {course.lesson_count > 0 ? (
         <span className="inline-flex items-center gap-1.5">
           <BookOpen className="size-3.5" aria-hidden="true" />
@@ -102,6 +108,18 @@ function Meta({ course }: { course: CatalogCourse }) {
       ) : null}
       <span className="inline-flex items-center gap-1.5"><MonitorPlay className="size-3.5" aria-hidden="true" />{FORMAT_LABEL[course.format]}</span>
     </div>
+  );
+}
+
+/** Only shown when real students have rated the course. */
+export function RatingBadge({ avg, count }: { avg: number | null; count: number }) {
+  if (!count || avg == null) return null;
+  return (
+    <span className="inline-flex items-center gap-1 text-xs font-medium text-foreground">
+      <Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+      {Number(avg).toFixed(1)}
+      <span className="font-normal text-muted-foreground">({count})</span>
+    </span>
   );
 }
 
@@ -143,6 +161,7 @@ export function CourseCard({ course, priority = false, layout = "grid" }: { cour
           <div className="flex flex-wrap items-center gap-2">
             <LevelBadge level={course.level} />
             <span className="text-xs font-medium text-muted-foreground">{course.category_name}</span>
+            <RatingBadge avg={course.rating_avg} count={course.rating_count} />
           </div>
           <h3 className="text-base leading-snug font-semibold text-foreground">{title}</h3>
           {course.short_description ? <p className="line-clamp-2 text-sm text-muted-foreground">{course.short_description}</p> : null}
@@ -166,14 +185,17 @@ export function CourseCard({ course, priority = false, layout = "grid" }: { cour
         sizes="(min-width: 1280px) 384px, (min-width: 640px) 50vw, 100vw"
       />
       <div className="flex flex-1 flex-col gap-3 p-5">
-        <LevelBadge level={course.level} />
+        <div className="flex items-center justify-between gap-2">
+          <LevelBadge level={course.level} />
+          <RatingBadge avg={course.rating_avg} count={course.rating_count} />
+        </div>
         <h3 className="line-clamp-2 text-base leading-snug font-semibold text-foreground">{title}</h3>
         <Instructor names={course.instructors} />
         <Meta course={course} />
         <div className="mt-auto flex items-center justify-between gap-3 border-t pt-4">
           <PriceTag priceMinor={course.price_minor} saleMinor={course.sale_price_minor} currency={course.currency} />
           <span className="inline-flex items-center gap-1 text-sm font-medium text-brand-blue-deep transition-colors group-hover:text-brand-navy">
-            View course <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            {course.price_minor ? "Enrol now" : "View course"} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </span>
         </div>
       </div>

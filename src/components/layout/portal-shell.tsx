@@ -48,7 +48,7 @@ export function PortalShell({ portal, userMenu, children }: { portal: Portal; us
     <div className="flex min-h-dvh">
       <aside
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden bg-sidebar bg-gradient-to-b from-[#132157] to-[#0b1533] transition-[width] duration-200 lg:flex in-data-[focus=true]:lg:hidden",
+          "sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden bg-sidebar bg-gradient-to-b from-[#14234B] to-[#101B3D] transition-[width] duration-200 lg:flex in-data-[focus=true]:lg:hidden",
           collapsed ? "w-[4.5rem]" : "w-64",
         )}
       >
@@ -97,7 +97,7 @@ export function PortalShell({ portal, userMenu, children }: { portal: Portal; us
             <SheetTrigger render={<Button variant="ghost" size="icon" className="-ml-1 lg:hidden in-data-[focus=true]:lg:inline-flex" aria-label="Open navigation" />}>
               <Menu aria-hidden="true" />
             </SheetTrigger>
-            <SheetContent side="left" className="flex w-[18rem] flex-col gap-0 border-none bg-gradient-to-b from-[#132157] to-[#0b1533] p-0 text-white [&_[data-slot=sheet-close]]:text-white/70 [&_[data-slot=sheet-close]]:hover:bg-white/10 [&_[data-slot=sheet-close]]:hover:text-white">
+            <SheetContent side="left" className="flex w-[18rem] flex-col gap-0 border-none bg-gradient-to-b from-[#14234B] to-[#101B3D] p-0 text-white [&_[data-slot=sheet-close]]:text-white/70 [&_[data-slot=sheet-close]]:hover:bg-white/10 [&_[data-slot=sheet-close]]:hover:text-white">
               <SheetTitle className="sr-only">{nav.title} navigation</SheetTitle>
               <div className="flex h-16 shrink-0 items-center px-5">
                 <BrandMark href={home} inverted className="[&_img]:h-5!" />

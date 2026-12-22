@@ -6,6 +6,7 @@ import { ArrowRight, Bell, CalendarClock, CheckCircle2, ClipboardList, Clock, Co
 import { Donut } from "@/components/charts/donut";
 import { BarChart } from "@/components/charts/bar-chart";
 import { HeroBanner, Panel, PanelLink, StatCard } from "@/components/layout/dashboard-parts";
+import { istDay, learningStreak } from "@/features/learning/streak";
 import { LocalTime } from "@/components/states/local-time";
 import { EmptyState, PageLoading } from "@/components/states/states";
 import { buttonVariants } from "@/components/ui/button";
@@ -52,7 +53,7 @@ async function StudentDashboard() {
     listStudentLiveClasses(),
     listMyAssignments(me.id),
     supabase.from("certificates").select("id", { count: "exact", head: true }).eq("student_id", me.id).is("revoked_at", null),
-    supabase.from("lesson_progress").select("watched_seconds, completed_at").eq("student_id", me.id),
+    supabase.from("lesson_progress").select("watched_seconds, completed_at, updated_at").eq("student_id", me.id),
     supabase.from("notifications").select("id, title, body, action_url, created_at").order("created_at", { ascending: false }).limit(5),
   ]);
 
@@ -64,6 +65,8 @@ async function StudentDashboard() {
   const inProgress = courses.filter((c) => c.progress.percent < 100).slice(0, 4);
   const rows = progress.data ?? [];
   const hours = rows.reduce((s, r) => s + (r.watched_seconds ?? 0), 0) / 3600;
+  const activeDays = new Set(rows.flatMap((r) => [istDay(new Date(r.updated_at)), ...(r.completed_at ? [istDay(new Date(r.completed_at))] : [])]));
+  const streak = learningStreak(activeDays, now);
 
   // Lessons completed per day, last 14 days (IST).
   const dayKey = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(d);
@@ -116,7 +119,7 @@ async function StudentDashboard() {
       <section aria-label="Learning summary" className="stagger grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard tone="blue" label="Enrolled courses" value={courses.length} icon={GraduationCap} href="/student/courses" />
         <StatCard tone="green" label="Completed courses" value={completedCourses} icon={CheckCircle2} />
-        <StatCard tone="purple" label="Learning hours" value={hours < 0.1 ? 0 : `${hours.toFixed(1)}h`} icon={Clock} />
+        <StatCard tone="purple" label="Learning hours" value={hours < 0.1 ? 0 : `${hours.toFixed(1)}h`} icon={Clock} note={streak.current ? `🔥 ${streak.current}-day learning streak` : "Learn today to start a streak"} href="/student/progress" />
         <StatCard tone="amber" label="Certificates earned" value={certs.count ?? 0} icon={Trophy} href="/student/certificates" />
       </section>
 
@@ -146,7 +149,7 @@ async function StudentDashboard() {
           ) : null}
 
           <Panel title="Learning activity" description={`${lessonsThisFortnight} ${lessonsThisFortnight === 1 ? "lesson" : "lessons"} completed in the last 14 days`}>
-            <BarChart bare title="Lessons completed per day" data={chart} color="#1AC7FB" />
+            <BarChart bare title="Lessons completed per day" data={chart} color="#35BCEB" />
           </Panel>
         </div>
 
@@ -163,8 +166,8 @@ async function StudentDashboard() {
                     <p className="mt-0.5 truncate text-sm text-muted-foreground">{nextClass.instructorName ?? nextClass.courses.title}</p>
                   </div>
                 </div>
-                {new Date(nextClass.starts_at).getTime() - 15 * 60_000 <= now && nextClass.meeting_url ? (
-                  <a href={nextClass.meeting_url} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "lg" }), "shine mt-5 w-full")}>
+                {new Date(nextClass.starts_at).getTime() - 15 * 60_000 <= now ? (
+                  <a href={`/student/live-classes/${nextClass.id}/join`} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "lg" }), "shine mt-5 w-full")}>
                     <Video aria-hidden="true" /> Join live class
                   </a>
                 ) : (
@@ -188,7 +191,7 @@ async function StudentDashboard() {
                   centerLabel="Overall progress"
                   segments={[
                     { value: pct(completedCourses), color: "#12805c" },
-                    { value: pct(started), color: "#1AC7FB" },
+                    { value: pct(started), color: "#35BCEB" },
                   ]}
                 />
                 <ul className="grid flex-1 gap-3 text-sm">

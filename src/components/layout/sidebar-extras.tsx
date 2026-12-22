@@ -17,7 +17,7 @@ export function SidebarPromo({ portal, onNavigate }: { portal: Portal; onNavigat
     <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#1a2b63] to-[#0f1c45] p-4 text-center">
       <div className="pointer-events-none absolute -top-10 -right-10 size-28 rounded-full bg-brand-cyan/20 blur-2xl" aria-hidden="true" />
       {portal === "student" ? (
-        <Image src="/brand/illustrations/sidebar-promo.webp" alt="" width={96} height={96} className="animate-float mx-auto size-20 drop-shadow-[0_10px_20px_rgba(26,199,251,0.35)]" />
+        <Image src="/brand/illustrations/sidebar-promo.webp" alt="" width={96} height={96} className="animate-float mx-auto size-20 drop-shadow-[0_10px_20px_rgba(53,188,235,0.35)]" />
       ) : (
         <span className="animate-float mx-auto grid size-11 place-items-center rounded-xl bg-brand-cyan/15 text-brand-cyan">
           <Icon className="size-6" aria-hidden="true" />
@@ -41,7 +41,7 @@ export function SidebarWave() {
   return (
     <svg className="pointer-events-none absolute inset-x-0 bottom-0 h-16 w-full" viewBox="0 0 256 96" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 52 C 60 20, 120 80, 256 40 L256 96 L0 96 Z" fill="#379ECD" opacity="0.18" />
-      <path d="M0 70 C 80 44, 150 96, 256 62 L256 96 L0 96 Z" fill="#1AC7FB" opacity="0.14" />
+      <path d="M0 70 C 80 44, 150 96, 256 62 L256 96 L0 96 Z" fill="#35BCEB" opacity="0.14" />
     </svg>
   );
 }

@@ -89,14 +89,14 @@ async function AdminDashboard({ searchParams }: PageProps<"/admin/dashboard">) {
       {days.length ? (
         <div className="grid gap-6 xl:grid-cols-3">
           <Panel title="Revenue" description="Paid orders, last 30 days" className="xl:col-span-2">
-            <BarChart bare title="Revenue per day" data={days.map((d) => ({ label: d.label, value: d.revenue_minor }))} format={(v) => formatMoney(v)} color="#111E46" />
+            <BarChart bare title="Revenue per day" data={days.map((d) => ({ label: d.label, value: d.revenue_minor }))} format={(v) => formatMoney(v)} color="#14234B" />
           </Panel>
           <div className="grid gap-6">
             <Panel title="New students" description="Sign-ups, last 30 days">
               <BarChart bare title="New users per day" data={days.map((d) => ({ label: d.label, value: d.new_users }))} />
             </Panel>
             <Panel title="Enrolments" description="Last 30 days">
-              <BarChart bare title="Enrolments per day" data={days.map((d) => ({ label: d.label, value: d.enrollments }))} color="#1AC7FB" />
+              <BarChart bare title="Enrolments per day" data={days.map((d) => ({ label: d.label, value: d.enrollments }))} color="#35BCEB" />
             </Panel>
           </div>
         </div>

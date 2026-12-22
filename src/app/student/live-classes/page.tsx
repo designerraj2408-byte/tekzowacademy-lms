@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CalendarClock, Clock, ExternalLink, History, Radio, UserRound, Video } from "lucide-react";
+import { CalendarClock, CheckCircle2, Clock, ExternalLink, History, PlayCircle, Radio, UserRound, Video } from "lucide-react";
 import { PageHeader } from "@/components/layout/dashboard-parts";
 import { LocalTime } from "@/components/states/local-time";
 import { EmptyState, PageLoading } from "@/components/states/states";
@@ -18,12 +18,17 @@ const PROVIDER: Record<string, string> = { google_meet: "Google Meet", zoom: "Zo
 
 type Row = Awaited<ReturnType<typeof listStudentLiveClasses>>[number];
 
-export default function StudentLiveClassesPage() {
+export default function StudentLiveClassesPage({ searchParams }: PageProps<"/student/live-classes">) {
   return (
     <Suspense fallback={<PageLoading />}>
-      <LiveClasses />
+      <LiveClassesSlot searchParams={searchParams} />
     </Suspense>
   );
+}
+
+async function LiveClassesSlot({ searchParams }: { searchParams: PageProps<"/student/live-classes">["searchParams"] }) {
+  const sp = await searchParams;
+  return <LiveClasses joinError={typeof sp.join === "string" ? sp.join : undefined} />;
 }
 
 function minutes(a: string, b: string) {
@@ -57,6 +62,7 @@ function ClassCard({ r, now }: { r: Row; now: number }) {
               {s.label}
             </span>
             <span className="text-xs text-muted-foreground">{PROVIDER[r.meeting_provider] ?? "Online meeting"}</span>
+            {r.attended ? <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success"><CheckCircle2 className="size-3" aria-hidden="true" />Attended</span> : null}
           </div>
           <p className="mt-1.5 font-semibold text-foreground">{r.title}</p>
           <p className="text-sm text-muted-foreground">{r.courses.title}</p>
@@ -69,9 +75,13 @@ function ClassCard({ r, now }: { r: Row; now: number }) {
         </div>
       </div>
       <div className="shrink-0 sm:text-right">
-        {s.joinable && r.meeting_url ? (
-          <a href={r.meeting_url} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: s.label === "Live now" ? "brand" : "default" }), "w-full sm:w-auto")}>
+        {s.joinable ? (
+          <a href={`/student/live-classes/${r.id}/join`} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: s.label === "Live now" ? "brand" : "default" }), "w-full sm:w-auto")}>
             <Video aria-hidden="true" /> Join class <ExternalLink className="size-3.5 opacity-70" aria-hidden="true" />
+          </a>
+        ) : r.recording_url && s.label === "Ended" ? (
+          <a href={r.recording_url} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "outline" }), "w-full sm:w-auto")}>
+            <PlayCircle aria-hidden="true" /> Watch recording
           </a>
         ) : s.label === "Scheduled" ? (
           <p className="text-xs text-muted-foreground">Join button appears<br className="hidden sm:block" /> 15 min before start</p>
@@ -81,7 +91,7 @@ function ClassCard({ r, now }: { r: Row; now: number }) {
   );
 }
 
-async function LiveClasses() {
+async function LiveClasses({ joinError }: { joinError?: string }) {
   const access = await requirePortal("student", "/student/live-classes");
   if (!access.ok) return null;
   const rows = await listStudentLiveClasses();
@@ -93,6 +103,11 @@ async function LiveClasses() {
   return (
     <>
       <PageHeader title="Live classes" description="Sessions for the courses you're enrolled in. Times are shown in your device's time zone." />
+      {joinError ? (
+        <div className="mb-6 rounded-xl border border-warning/30 bg-warning/5 px-4 py-3 text-sm text-warning" role="alert">
+          {joinError === "closed" ? "That class isn't open right now. The Join button works from 15 minutes before the start until it ends." : "You can only join classes for courses you're enrolled in."}
+        </div>
+      ) : null}
       {liveNow ? (
         <div className="mb-6 flex items-center gap-3 rounded-xl border border-success/30 bg-success/5 px-4 py-3 text-sm text-success" role="status">
           <Radio className="size-4" aria-hidden="true" /> {liveNow === 1 ? "A class is live now." : `${liveNow} classes are live now.`} Join from the list below.
@@ -119,7 +134,7 @@ async function LiveClasses() {
             ) : (
               <>
                 <ul className="grid gap-3">{past.map((r) => <ClassCard key={r.id} r={r} now={now} />)}</ul>
-                <p className="mt-4 text-xs text-muted-foreground">Recordings, when your instructor shares them, are posted as lesson resources in the course.</p>
+                <p className="mt-4 text-xs text-muted-foreground">When your instructor shares a recording, a Watch recording button appears on the class.</p>
               </>
             )}
           </TabsContent>

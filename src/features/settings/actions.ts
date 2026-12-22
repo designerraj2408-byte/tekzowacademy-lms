@@ -6,7 +6,7 @@ import type { ActionState } from "@/features/teaching/schemas";
 import { getCurrentUser } from "@/lib/auth/session";
 import { canAccessPortal } from "@/lib/permissions/roles";
 import { createClient } from "@/lib/supabase/server";
-import { SETTINGS_TAG } from "./queries";
+import { SETTINGS_TAG, SOCIAL_KEYS } from "./queries";
 
 async function admin() {
   const u = await getCurrentUser();
@@ -55,4 +55,32 @@ export async function setMessageStatusAction(_prev: ActionState, fd: FormData): 
   const { revalidatePath } = await import("next/cache");
   revalidatePath("/admin/messages");
   return { status: "success", message: "Updated." };
+}
+
+export async function saveWebsiteContentAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  if (!(await admin())) return NOT_ADMIN;
+  const stats: { label: string; value: string }[] = [];
+  for (let i = 0; i < 4; i++) {
+    const label = String(fd.get(`stat_label_${i}`) ?? "").trim();
+    const value = String(fd.get(`stat_value_${i}`) ?? "").trim();
+    if (!label && !value) continue;
+    if (!label || !value || label.length > 40 || value.length > 24) return { status: "error", message: `Stat ${i + 1}: give both a label (max 40) and a value (max 24).` };
+    stats.push({ label, value });
+  }
+  const social: Record<string, string> = {};
+  for (const k of SOCIAL_KEYS) {
+    const v = String(fd.get(`social_${k}`) ?? "").trim();
+    if (!v) continue;
+    if (!/^https:\/\/\S+$/.test(v) || v.length > 300) return { status: "error", message: `The ${k} link must be a full https:// address.`, fieldErrors: { [`social_${k}`]: ["Use a full https:// link"] } };
+    social[k] = v;
+  }
+  const supabase = await createClient();
+  const results = await Promise.all([
+    supabase.rpc("admin_set_setting", { _key: "home_stats", _value: stats }),
+    supabase.rpc("admin_set_setting", { _key: "show_partners", _value: fd.get("show_partners") === "on" }),
+    supabase.rpc("admin_set_setting", { _key: "social", _value: social }),
+  ]);
+  if (results.some((r) => r.error)) return { status: "error", message: "Couldn't save." };
+  updateTag(SETTINGS_TAG);
+  return { status: "success", message: "Website content saved." };
 }

@@ -58,7 +58,7 @@ const TONE: Record<Tone, { chip: string; glow: string }> = {
   green: { chip: "bg-[#e3f6ee] text-[#12805c]", glow: "from-[#12805c]/10" },
   purple: { chip: "bg-[#efeafd] text-[#6d4ed8]", glow: "from-[#6d4ed8]/10" },
   amber: { chip: "bg-[#fdf3e0] text-[#c27a06]", glow: "from-[#f2a516]/12" },
-  cyan: { chip: "bg-[#e2f7fe] text-[#0a8fbf]", glow: "from-[#1AC7FB]/12" },
+  cyan: { chip: "bg-[#e2f7fe] text-[#0a8fbf]", glow: "from-[#35BCEB]/12" },
   rose: { chip: "bg-[#fdeaec] text-[#c4314b]", glow: "from-[#c4314b]/10" },
 };
 

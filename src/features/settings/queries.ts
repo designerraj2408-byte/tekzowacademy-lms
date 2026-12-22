@@ -7,6 +7,9 @@ import { createPublicClient } from "@/lib/supabase/public";
 export const SETTINGS_TAG = "site-settings";
 
 export type ContactSettings = { phone: string; email: string; address: string; whatsapp: string };
+export type HomeStat = { label: string; value: string };
+export type SocialLinks = Partial<Record<"facebook" | "instagram" | "linkedin" | "youtube" | "x", string>>;
+export const SOCIAL_KEYS = ["facebook", "instagram", "linkedin", "youtube", "x"] as const;
 
 /** Public site settings, cached until an admin saves (updateTag). */
 export async function getSiteSettings() {
@@ -23,5 +26,10 @@ export async function getSiteSettings() {
     privacy: text("policy_privacy"),
     terms: text("policy_terms"),
     refund: text("policy_refund"),
+    homeStats: Array.isArray(map.get("home_stats")) ? (map.get("home_stats") as HomeStat[]).filter((x) => x && typeof x.label === "string" && typeof x.value === "string") : [],
+    showPartners: map.get("show_partners") !== false,
+    social: Object.fromEntries(
+      Object.entries((map.get("social") as SocialLinks | undefined) ?? {}).filter(([k, v]) => (SOCIAL_KEYS as readonly string[]).includes(k) && typeof v === "string" && v.startsWith("https://")),
+    ) as SocialLinks,
   };
 }

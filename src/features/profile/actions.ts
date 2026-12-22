@@ -52,3 +52,32 @@ export async function changePasswordAction(_prev: ActionState, fd: FormData): Pr
   if (error) return { status: "error", message: error.message.includes("different") ? "Choose a password you haven't used here before." : "Couldn't change the password." };
   return { status: "success", message: "Password changed." };
 }
+
+export async function updateInstructorProfileAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const p = z
+    .object({
+      headline: z.string().trim().max(120),
+      bio: z.string().trim().max(2000),
+      expertise: z.array(z.string().trim().min(1).max(40)).max(12),
+      years: z.union([z.literal(""), z.coerce.number().int().min(0).max(60)]),
+    })
+    .safeParse({
+      headline: fd.get("headline") ?? "",
+      bio: fd.get("bio") ?? "",
+      expertise: String(fd.get("expertise") ?? "").split(",").map((x) => x.trim()).filter(Boolean),
+      years: fd.get("years") ?? "",
+    });
+  if (!p.success) return fail(p.error);
+  const user = await getCurrentUser();
+  if (!user || user.status !== "active" || !user.roles.some((r) => r === "teacher" || r === "admin" || r === "super_admin")) return { status: "error", message: "Only instructors can edit a public profile." };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ headline: p.data.headline, bio: p.data.bio, expertise: p.data.expertise, years_experience: p.data.years === "" ? null : p.data.years })
+    .eq("id", user.id);
+  if (error) return { status: "error", message: "Couldn't save your public profile." };
+  const { updateTag } = await import("next/cache");
+  updateTag("instructors");
+  revalidatePath(`/instructors/${user.id}`);
+  return { status: "success", message: "Public profile saved." };
+}

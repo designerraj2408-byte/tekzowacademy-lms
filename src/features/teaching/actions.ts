@@ -656,6 +656,20 @@ export async function saveLiveClassAction(_prev: ActionState, fd: FormData): Pro
   return { status: "success", message: "Live class updated. Enrolled students were notified if the time changed." };
 }
 
+export async function saveRecordingAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  if (!(await teacher())) return fail(NOT_ALLOWED);
+  const parsed = z
+    .object({ liveClassId: uuid, recordingUrl: z.union([z.literal(""), z.string().trim().regex(/^https:\/\/\S+$/, "Use a full https:// link").max(1000)]) })
+    .safeParse({ liveClassId: str(fd, "liveClassId"), recordingUrl: str(fd, "recordingUrl").trim() });
+  if (!parsed.success) return fail(parsed.error);
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("live_classes").update({ recording_url: parsed.data.recordingUrl || null }).eq("id", parsed.data.liveClassId).select("id");
+  if (error) return fail(dbError(error));
+  if (!data?.length) return fail(NOT_ALLOWED);
+  revalidatePath(`/teacher/live-classes/${parsed.data.liveClassId}`);
+  return { status: "success", message: parsed.data.recordingUrl ? "Recording link shared with enrolled students." : "Recording link removed." };
+}
+
 export async function cancelLiveClassAction(id: string): Promise<Ok> {
   if (!(await teacher()) || !uuid.safeParse(id).success) return { ok: false, error: NOT_ALLOWED };
   const supabase = await createClient();

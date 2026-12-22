@@ -9,7 +9,7 @@ export const FORMATS: readonly CourseFormat[] = ["self_paced", "live", "hybrid"]
 export const LEVEL_LABEL: Record<CourseLevel, string> = {
   beginner: "Beginner",
   intermediate: "Intermediate",
-  professional: "Professional",
+  professional: "Advanced",
 };
 
 export const FORMAT_LABEL: Record<CourseFormat, string> = {
@@ -23,7 +23,7 @@ export const LEVEL_TABS: readonly { value: CourseLevel | "all"; label: string }[
   { value: "all", label: "All Courses" },
   { value: "beginner", label: "Beginner" },
   { value: "intermediate", label: "Intermediate" },
-  { value: "professional", label: "Professional" },
+  { value: "professional", label: "Advanced" },
 ];
 
 /** Price filter buckets in minor units (paise). Edit to suit the catalogue. */

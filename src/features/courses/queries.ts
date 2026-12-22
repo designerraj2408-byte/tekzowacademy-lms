@@ -14,7 +14,7 @@ export const COURSE_TAGS = {
 } as const;
 
 const CATALOG_COLUMNS =
-  "id, slug, title, short_description, level, format, thumbnail_path, duration_minutes, category_slug, category_name, price_minor, sale_price_minor, currency, lesson_count";
+  "id, slug, title, short_description, level, format, thumbnail_path, duration_minutes, category_slug, category_name, price_minor, sale_price_minor, currency, lesson_count, module_count, rating_avg, rating_count";
 
 export type CatalogCourse = {
   id: string;
@@ -31,6 +31,9 @@ export type CatalogCourse = {
   sale_price_minor: number | null;
   currency: string | null;
   lesson_count: number;
+  module_count: number;
+  rating_avg: number | null;
+  rating_count: number;
   instructors: string[];
 };
 
@@ -142,7 +145,7 @@ export async function getCourseBySlug(slug: string) {
   const { data: course, error } = await supabase
     .from("courses")
     .select(
-      "id, slug, title, short_description, description, outcomes, prerequisites, faq, level, format, language, thumbnail_path, duration_minutes, published_at, updated_at, categories!inner(name, slug)",
+      "id, slug, title, short_description, description, outcomes, prerequisites, skills, faq, level, format, language, thumbnail_path, duration_minutes, published_at, updated_at, categories!inner(name, slug)",
     )
     .eq("slug", slug)
     .maybeSingle();

@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Award, Check, Clock, FileText, Globe, Infinity, Layers, Lock, PlayCircle, Smartphone, Video } from "lucide-react";
+import { Award, Check, ClipboardList, Clock, FileQuestion, FileText, Globe, Infinity, Layers, Lock, PlayCircle, Radio, Smartphone, Video } from "lucide-react";
+import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
+import { TrackRecentlyViewed } from "@/features/wishlist/components/recently-viewed";
+import { getCurrentUser } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
 import { Breadcrumbs } from "@/components/layout/dashboard-parts";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { CourseCard, CourseThumbnail, LevelBadge, formatDuration } from "@/features/courses/components/course-card";
@@ -59,6 +63,10 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
 
   const lessonCount = course.sections.reduce((n, s) => n + s.lessons.length, 0);
   const previewCount = course.sections.reduce((n, s) => n + s.lessons.filter((l) => l.is_preview).length, 0);
+  const countType = (t: string) => course.sections.reduce((n, s) => n + s.lessons.filter((l) => l.lesson_type === t).length, 0);
+  const videoCount = countType("video");
+  const assignmentCount = countType("assignment");
+  const quizCount = countType("quiz");
   const duration = formatDuration(course.duration_minutes);
   const anchors = [
     { id: "overview", label: "Overview" },
@@ -80,6 +88,9 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
             isFree={(course.pricing?.sale_price_minor ?? course.pricing?.price_minor) === 0}
           />
         </Suspense>
+        <Suspense fallback={null}>
+          <WishlistSlot courseId={course.id} slug={course.slug} />
+        </Suspense>
         <ul className="grid gap-2.5 border-t pt-4 text-sm text-muted-foreground">
           {course.pricing ? (
             <li className="flex items-center gap-2.5">
@@ -91,6 +102,10 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
             <li className="flex items-center gap-2.5"><PlayCircle className="size-4 text-brand-blue-deep" aria-hidden="true" />{lessonCount} lessons{previewCount ? ` · ${previewCount} free preview` : ""}</li>
           ) : null}
           {duration ? <li className="flex items-center gap-2.5"><Clock className="size-4 text-brand-blue-deep" aria-hidden="true" />{duration} of learning</li> : null}
+          {course.format !== "self_paced" ? <li className="flex items-center gap-2.5"><Radio className="size-4 text-brand-blue-deep" aria-hidden="true" />Live classes with your instructor</li> : null}
+          {videoCount ? <li className="flex items-center gap-2.5"><Video className="size-4 text-brand-blue-deep" aria-hidden="true" />{videoCount} recorded video {videoCount === 1 ? "lesson" : "lessons"}, watch anytime</li> : null}
+          {assignmentCount ? <li className="flex items-center gap-2.5"><ClipboardList className="size-4 text-brand-blue-deep" aria-hidden="true" />{assignmentCount} practical {assignmentCount === 1 ? "assignment" : "assignments"}</li> : null}
+          {quizCount ? <li className="flex items-center gap-2.5"><FileQuestion className="size-4 text-brand-blue-deep" aria-hidden="true" />{quizCount} {quizCount === 1 ? "quiz" : "quizzes"}</li> : null}
           <li className="flex items-center gap-2.5"><Smartphone className="size-4 text-brand-blue-deep" aria-hidden="true" />Learn on desktop, tablet and phone</li>
           <li className="flex items-center gap-2.5"><Award className="size-4 text-brand-blue-deep" aria-hidden="true" />Verifiable certificate on completion</li>
         </ul>
@@ -101,8 +116,9 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
   return (
     <>
       <CourseJsonLd course={course} />
+      <TrackRecentlyViewed slug={course.slug} title={course.title} />
       <section className="relative overflow-hidden border-b bg-white">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(50rem_24rem_at_90%_-20%,rgba(26,199,251,0.10),transparent_60%)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(50rem_24rem_at_90%_-20%,rgba(53,188,235,0.10),transparent_60%)]" />
         <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12 lg:px-8 lg:py-14">
           <div>
             <Breadcrumbs items={[{ label: "Courses", href: "/courses" }, { label: course.category.name, href: `/courses?category=${course.category.slug}` }, { label: course.title }]} />
@@ -157,6 +173,13 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
                       {o}
                     </li>
                   ))}
+                </ul>
+              </Section>
+            ) : null}
+            {course.skills.length ? (
+              <Section title="Skills you'll gain">
+                <ul className="flex flex-wrap gap-2">
+                  {course.skills.map((sk) => <li key={sk} className="rounded-full border bg-white px-3 py-1.5 text-sm font-medium text-foreground">{sk}</li>)}
                 </ul>
               </Section>
             ) : null}
@@ -364,4 +387,15 @@ function DetailSkeleton() {
       </div>
     </div>
   );
+}
+
+async function WishlistSlot({ courseId, slug }: { courseId: string; slug: string }) {
+  const user = await getCurrentUser();
+  let saved = false;
+  if (user) {
+    const supabase = await createClient();
+    const { data } = await supabase.from("wishlists").select("course_id").eq("course_id", courseId).maybeSingle();
+    saved = Boolean(data);
+  }
+  return <WishlistButton courseId={courseId} slug={slug} initial={saved} signedIn={Boolean(user)} />;
 }

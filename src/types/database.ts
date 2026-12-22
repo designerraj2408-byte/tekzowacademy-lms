@@ -17,6 +17,10 @@ export type Database = {
           avatar_path: string | null;
           timezone: string;
           status: Database["public"]["Enums"]["profile_status"];
+          headline: string;
+          bio: string;
+          expertise: string[];
+          years_experience: number | null;
           created_at: string;
           updated_at: string;
         };
@@ -35,6 +39,10 @@ export type Database = {
           phone?: string | null;
           avatar_path?: string | null;
           timezone?: string;
+          headline?: string;
+          bio?: string;
+          expertise?: string[];
+          years_experience?: number | null;
           status?: Database["public"]["Enums"]["profile_status"];
           updated_at?: string;
         };
@@ -111,6 +119,7 @@ export type Database = {
           outcomes: string[];
           prerequisites: string[];
           faq: Json;
+          skills: string[];
           level: Database["public"]["Enums"]["course_level"];
           format: Database["public"]["Enums"]["course_format"];
           language: string;
@@ -135,6 +144,7 @@ export type Database = {
           outcomes?: string[];
           prerequisites?: string[];
           faq?: Json;
+          skills?: string[];
           level?: Database["public"]["Enums"]["course_level"];
           format?: Database["public"]["Enums"]["course_format"];
           language?: string;
@@ -584,7 +594,7 @@ export type Database = {
       live_classes: {
         Row: {
           id: string; course_id: string; instructor_id: string; title: string; description: string; starts_at: string; ends_at: string;
-          timezone: string; meeting_provider: string; meeting_url: string; status: Database["public"]["Enums"]["live_class_status"]; created_at: string; updated_at: string;
+          timezone: string; meeting_provider: string; meeting_url: string; status: Database["public"]["Enums"]["live_class_status"]; recording_url: string | null; created_at: string; updated_at: string;
         };
         Insert: {
           course_id: string; title: string; description?: string; starts_at: string; ends_at: string; timezone?: string;
@@ -592,11 +602,50 @@ export type Database = {
         };
         Update: {
           title?: string; description?: string; starts_at?: string; ends_at?: string; timezone?: string; meeting_provider?: string;
-          meeting_url?: string; status?: Database["public"]["Enums"]["live_class_status"];
+          meeting_url?: string; status?: Database["public"]["Enums"]["live_class_status"]; recording_url?: string | null;
         };
         Relationships: [
           { foreignKeyName: "live_classes_course_id_fkey"; columns: ["course_id"]; isOneToOne: false; referencedRelation: "courses"; referencedColumns: ["id"] },
         ];
+      };
+      learning_paths: {
+        Row: {
+          id: string; slug: string; title: string; summary: string; description: string; skills: string[]; projects: string[]; careers: string[];
+          duration_label: string | null; category_id: string | null; sort_order: number; is_published: boolean; created_at: string; updated_at: string;
+        };
+        Insert: {
+          slug: string; title: string; summary?: string; description?: string; skills?: string[]; projects?: string[]; careers?: string[];
+          duration_label?: string | null; category_id?: string | null; sort_order?: number; is_published?: boolean;
+        };
+        Update: Partial<Database["public"]["Tables"]["learning_paths"]["Insert"]>;
+        Relationships: [];
+      };
+      learning_path_courses: {
+        Row: { path_id: string; course_id: string; stage: Database["public"]["Enums"]["course_level"]; sort_order: number };
+        Insert: { path_id: string; course_id: string; stage?: Database["public"]["Enums"]["course_level"]; sort_order?: number };
+        Update: { stage?: Database["public"]["Enums"]["course_level"]; sort_order?: number };
+        Relationships: [
+          { foreignKeyName: "learning_path_courses_path_id_fkey"; columns: ["path_id"]; isOneToOne: false; referencedRelation: "learning_paths"; referencedColumns: ["id"] },
+          { foreignKeyName: "learning_path_courses_course_id_fkey"; columns: ["course_id"]; isOneToOne: false; referencedRelation: "courses"; referencedColumns: ["id"] },
+        ];
+      };
+      testimonials: {
+        Row: { id: string; name: string; role: string; course_title: string; quote: string; rating: number | null; outcome: string; sort_order: number; is_published: boolean; created_at: string; updated_at: string };
+        Insert: { name: string; role?: string; course_title?: string; quote: string; rating?: number | null; outcome?: string; sort_order?: number; is_published?: boolean };
+        Update: Partial<Database["public"]["Tables"]["testimonials"]["Insert"]>;
+        Relationships: [];
+      };
+      wishlists: {
+        Row: { user_id: string; course_id: string; created_at: string };
+        Insert: { user_id?: string; course_id: string };
+        Update: never;
+        Relationships: [{ foreignKeyName: "wishlists_course_id_fkey"; columns: ["course_id"]; isOneToOne: false; referencedRelation: "courses"; referencedColumns: ["id"] }];
+      };
+      live_class_attendance: {
+        Row: { live_class_id: string; student_id: string; joined_at: string; join_count: number };
+        Insert: never;
+        Update: never;
+        Relationships: [{ foreignKeyName: "live_class_attendance_live_class_id_fkey"; columns: ["live_class_id"]; isOneToOne: false; referencedRelation: "live_classes"; referencedColumns: ["id"] }];
       };
     };
     Views: {
@@ -622,11 +671,25 @@ export type Database = {
           effective_price_minor: number | null;
           currency: string | null;
           lesson_count: number;
+          module_count: number;
+          rating_avg: number | null;
+          rating_count: number;
         };
         Relationships: [];
       };
     };
     Functions: {
+      get_public_instructors: {
+        Args: { _id?: string | null };
+        Returns: { id: string; full_name: string; avatar_path: string | null; headline: string; bio: string; expertise: string[]; years_experience: number | null; course_count: number }[];
+      };
+      get_instructor_course_ids: { Args: { _instructor_id: string }; Returns: string[] };
+      join_live_class: { Args: { _live_class_id: string }; Returns: string };
+      get_public_upcoming_classes: {
+        Args: { _limit?: number };
+        Returns: { id: string; title: string; course_title: string; course_slug: string; instructor_name: string; starts_at: string; ends_at: string; meeting_provider: string }[];
+      };
+      get_platform_counts: { Args: Record<string, never>; Returns: { courses: number; instructors: number; learners: number; learning_hours: number }[] };
       admin_set_setting: { Args: { _key: string; _value: Json }; Returns: undefined };
       quote_course: {
         Args: { _student_id: string; _course_id: string; _coupon_code: string | null };
