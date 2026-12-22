@@ -31,7 +31,7 @@ export const SITE_NAV = [
 
 const linkCls = (active: boolean) =>
   cn(
-    "relative inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-[0.8125rem] font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none 2xl:px-3 2xl:text-sm",
+    "relative inline-flex items-center gap-1 rounded-lg px-2 py-2 text-[0.8125rem] font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none 2xl:px-3 2xl:text-sm",
     active ? "text-brand-navy" : "text-muted-foreground hover:bg-muted hover:text-foreground",
     active && "after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-brand-cyan",
   );

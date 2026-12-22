@@ -20,7 +20,7 @@ function GuestActions() {
       <Link href="/login" className={cn(buttonVariants({ variant: "ghost" }), "hidden sm:inline-flex")}>
         Log in
       </Link>
-      <Link href="/register" className={cn(buttonVariants({ variant: "outline" }), "hidden lg:inline-flex")}>
+      <Link href="/register" className={cn(buttonVariants({ variant: "outline" }), "hidden lg:inline-flex xl:hidden 2xl:inline-flex")}>
         Sign up
       </Link>
       <Link href="/courses" className={buttonVariants()}>
@@ -65,7 +65,7 @@ async function NavWithCategories() {
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-white/90 backdrop-blur-md supports-[backdrop-filter]:bg-white/80">
-      <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-3 px-4 sm:gap-6 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-3 px-4 sm:gap-6 sm:px-6 lg:px-8 xl:gap-4 2xl:gap-6">
         <BrandMark className="min-w-0 shrink-0 [&_img]:h-5 sm:[&_img]:h-[24px]" />
         <Suspense fallback={<div className="ml-auto flex items-center gap-2"><GuestActions /></div>}>
           <NavWithCategories />
