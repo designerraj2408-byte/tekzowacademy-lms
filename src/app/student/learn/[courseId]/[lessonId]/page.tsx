@@ -9,6 +9,7 @@ import { PageLoading } from "@/components/states/states";
 import { toParagraphs } from "@/features/learning/content";
 import { CurriculumNav, ProgressBar } from "@/features/learning/components/curriculum-nav";
 import { LessonActions, LessonVideo } from "@/features/learning/components/lesson-actions";
+import type { WatchSnapshot } from "@/features/learning/watch-store";
 import { LessonTabs } from "@/features/learning/components/lesson-tabs";
 import { getPlayerData } from "@/features/learning/queries";
 import { getLessonAssessments } from "@/features/assessments/queries";
@@ -40,6 +41,17 @@ async function LessonPlayer({ params }: { params: Params }) {
   const { course, lesson } = data;
   const canTrack = data.isEnrolled; // previews don't record progress
   const completed = data.lessonProgress?.status === "completed";
+  const watch =
+    data.lesson.type === "video" && data.lesson.video
+      ? {
+          watchedSeconds: data.lessonProgress?.watched_seconds ?? 0,
+          durationSeconds: data.lessonProgress?.video_duration_seconds ?? null,
+          maxPositionSeconds: data.lessonProgress?.max_position_seconds ?? 0,
+          canComplete:
+            (data.lessonProgress?.video_duration_seconds ?? 0) > 0 &&
+            (data.lessonProgress?.watched_seconds ?? 0) >= Math.ceil((data.lessonProgress?.video_duration_seconds ?? 0) * 0.9),
+        }
+      : undefined;
 
   return (
     <div className="mx-auto max-w-7xl">
@@ -89,7 +101,7 @@ async function LessonPlayer({ params }: { params: Params }) {
             <h1 className="text-2xl font-semibold tracking-tight">{lesson.title}</h1>
           </div>
 
-          <LessonBody data={data} />
+          <LessonBody data={data} watch={watch} completed={completed} />
 
           <LessonActions
             key={lessonId}
@@ -100,6 +112,7 @@ async function LessonPlayer({ params }: { params: Params }) {
             canTrack={canTrack}
             prev={data.prev}
             next={data.next}
+            watch={watch}
           />
 
           <LessonTabs
@@ -117,7 +130,15 @@ async function LessonPlayer({ params }: { params: Params }) {
   );
 }
 
-function LessonBody({ data }: { data: NonNullable<Awaited<ReturnType<typeof getPlayerData>>> }) {
+function LessonBody({
+  data,
+  watch,
+  completed,
+}: {
+  data: NonNullable<Awaited<ReturnType<typeof getPlayerData>>>;
+  watch: WatchSnapshot | undefined;
+  completed: boolean;
+}) {
   const { lesson } = data;
   const content = lesson.content;
 
@@ -131,6 +152,9 @@ function LessonBody({ data }: { data: NonNullable<Awaited<ReturnType<typeof getP
             videoId={lesson.video.id}
             title={lesson.title}
             startAt={data.isEnrolled ? (data.lessonProgress?.last_position_seconds ?? 0) : 0}
+            initial={watch ?? { watchedSeconds: 0, durationSeconds: null, maxPositionSeconds: 0, canComplete: false }}
+            completed={completed || !data.isEnrolled}
+            track={data.isEnrolled}
           />
         ) : (
           <div className="grid aspect-video place-items-center rounded-xl bg-muted text-sm text-muted-foreground">

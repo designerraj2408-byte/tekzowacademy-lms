@@ -1,37 +1,42 @@
+import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-/**
- * Text wordmark placeholder until the official Tekzow Academy logo files
- * are supplied. Swap the inner markup for an <Image> once assets arrive.
- */
+/** Official Tekzow Academy logo (from tekzowacademy.com). */
 export function BrandMark({
   href = "/",
   inverted = false,
+  compact = false,
   className,
 }: {
   href?: string;
+  /** White-text version for dark backgrounds. */
   inverted?: boolean;
+  /** Icon only (tight spaces such as a collapsed sidebar). */
+  compact?: boolean;
   className?: string;
 }) {
   return (
     <Link
       href={href}
+      aria-label="Tekzow Academy home"
       className={cn(
-        "inline-flex items-center gap-2 rounded-md font-semibold tracking-tight focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-        inverted ? "text-white" : "text-brand-navy",
+        "inline-flex shrink-0 items-center rounded-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className="grid size-8 place-items-center rounded-lg bg-brand-cyan text-sm font-bold text-brand-navy"
-      >
-        T
-      </span>
-      <span>
-        Tekzow <span className={inverted ? "text-brand-cyan" : "text-brand-blue-deep"}>Academy</span>
-      </span>
+      {compact ? (
+        <Image src="/brand/logo-mark.png" alt="Tekzow Academy" width={32} height={32} className="size-8" priority />
+      ) : (
+        <Image
+          src={inverted ? "/brand/logo-white.png" : "/brand/logo.png"}
+          alt="Tekzow Academy"
+          width={715}
+          height={70}
+          className="h-6 w-auto sm:h-7"
+          priority
+        />
+      )}
     </Link>
   );
 }

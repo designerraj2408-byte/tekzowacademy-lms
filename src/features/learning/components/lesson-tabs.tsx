@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getResourceUrlAction, saveNoteAction } from "../actions";
 import type { PlayerData } from "../queries";
+import { DiscussionPanel } from "@/features/community/components/discussion-panel";
 
 type Tab = "notes" | "resources" | "assignments" | "discussion";
 const TABS: { id: Tab; label: string }[] = [
@@ -69,7 +70,11 @@ export function LessonTabs({
         {tab === "resources" ? <ResourcesPanel resources={resources} /> : null}
         {tab === "assignments" ? <AssessmentsPanel assessments={assessments} /> : null}
         {tab === "discussion" ? (
-          <p className="text-sm text-muted-foreground">Course discussions are coming soon.</p>
+          canTrack ? (
+            <DiscussionPanel lessonId={lessonId} />
+          ) : (
+            <p className="text-sm text-muted-foreground">Enrol in this course to join the discussion.</p>
+          )
         ) : null}
       </div>
     </div>

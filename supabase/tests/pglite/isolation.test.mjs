@@ -21,7 +21,7 @@ insert into public.enrollments (student_id,course_id,source) values ('${A}','${C
 
 // Student A creates private data
 await as(A, async()=>{
-  ok(!(await q(`insert into public.lesson_progress (student_id,lesson_id,status) values ('${A}','${L}','in_progress')`)).err || !(await q(`insert into public.lesson_progress (lesson_id,status) values ('${L}','in_progress')`)).err,"A records progress");
+  const rp=await q(`select * from public.record_video_watch('${L}',0,600)`); ok(!rp.err,"A records progress",rp.msg??"");
   ok(!(await q(`insert into public.student_notes (lesson_id,note_body) values ('${L}','secret note')`)).err,"A writes a note");
   ok(!(await q(`insert into public.bookmarks (lesson_id) values ('${L}')`)).err,"A bookmarks");
   ok(!(await q(`insert into public.assignment_submissions (assignment_id,text_answer) values ('${ASG}','my answer')`)).err,"A submits");

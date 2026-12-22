@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 type YTPlayer = {
   getCurrentTime(): number;
   getDuration(): number;
+  getPlayerState(): number;
+  seekTo(seconds: number, allowSeekAhead: boolean): void;
   destroy(): void;
 };
 type YTNamespace = {
@@ -53,51 +55,72 @@ function loadYouTubeApi(): Promise<YTNamespace> {
   return apiPromise;
 }
 
-const REPORT_EVERY_MS = 15_000;
-const COMPLETE_AT = 0.9; // fraction watched that counts as complete
+const REPORT_EVERY_MS = 5_000;
+const SEEK_CHECK_MS = 1_000;
+const SEEK_SLACK_S = 3;
 
 /**
  * YouTube player (privacy-enhanced domain) that reports watch position.
- * Captions and playback speed are available in YouTube's own controls.
+ * Until the lesson is unlocked (90% watched) learners can rewind freely but
+ * can't skip ahead past the furthest point they have watched; the server
+ * independently refuses to credit skipped time.
  */
 export function YouTubePlayer({
   videoId,
   title,
   startAt,
+  maxAllowedStart,
+  locked,
   onProgress,
 }: {
   videoId: string;
   title: string;
   startAt: number;
-  onProgress: (positionSeconds: number, completed: boolean) => void;
+  /** Furthest point already watched (from the server). */
+  maxAllowedStart: number;
+  /** When true, forward seeking past the watched point is blocked. */
+  locked: boolean;
+  onProgress: (positionSeconds: number, durationSeconds: number) => void;
 }) {
   const mountRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YTPlayer | null>(null);
-  const reportedComplete = useRef(false);
   const onProgressRef = useRef(onProgress);
+  const lockedRef = useRef(locked);
+  const allowedRef = useRef(Math.max(maxAllowedStart, startAt));
   const [error, setError] = useState<string | null>(null);
+  const [skipNotice, setSkipNotice] = useState(false);
 
   useEffect(() => {
     onProgressRef.current = onProgress;
-  }, [onProgress]);
+    lockedRef.current = locked;
+  }, [onProgress, locked]);
 
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval> | null = null;
+    let reportTimer: ReturnType<typeof setInterval> | null = null;
+    let seekTimer: ReturnType<typeof setInterval> | null = null;
+    let noticeTimer: ReturnType<typeof setTimeout> | null = null;
     let cancelled = false;
-    reportedComplete.current = false;
 
-    const report = (forceComplete = false) => {
+    const report = () => {
       const p = playerRef.current;
       if (!p) return;
-      const pos = Math.floor(p.getCurrentTime() || 0);
-      const dur = p.getDuration() || 0;
-      const complete = forceComplete || (dur > 0 && pos / dur >= COMPLETE_AT);
-      if (complete && reportedComplete.current) {
-        onProgressRef.current(pos, false);
+      onProgressRef.current(Math.floor(p.getCurrentTime() || 0), Math.floor(p.getDuration() || 0));
+    };
+
+    // Runs every second: advance the allowed point while playing normally,
+    // or jump back if the learner dragged past it.
+    const guardSeek = () => {
+      const p = playerRef.current;
+      if (!p) return;
+      const t = p.getCurrentTime() || 0;
+      if (lockedRef.current && t > allowedRef.current + SEEK_SLACK_S) {
+        p.seekTo(allowedRef.current, true);
+        setSkipNotice(true);
+        if (noticeTimer) clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => setSkipNotice(false), 3500);
         return;
       }
-      if (complete) reportedComplete.current = true;
-      onProgressRef.current(pos, complete);
+      allowedRef.current = Math.max(allowedRef.current, t);
     };
 
     loadYouTubeApi()
@@ -110,14 +133,18 @@ export function YouTubePlayer({
           videoId,
           playerVars: { rel: 0, modestbranding: 1, playsinline: 1, start: Math.max(0, Math.floor(startAt)) },
           events: {
+            onReady: () => {
+              seekTimer = setInterval(guardSeek, SEEK_CHECK_MS);
+              report();
+            },
             onStateChange: ({ data }) => {
               if (data === YT.PlayerState.PLAYING) {
-                if (!interval) interval = setInterval(() => report(), REPORT_EVERY_MS);
+                guardSeek();
+                if (!reportTimer) reportTimer = setInterval(report, REPORT_EVERY_MS);
               } else {
-                if (interval) clearInterval(interval);
-                interval = null;
-                if (data === YT.PlayerState.PAUSED) report();
-                if (data === YT.PlayerState.ENDED) report(true);
+                if (reportTimer) clearInterval(reportTimer);
+                reportTimer = null;
+                if (data === YT.PlayerState.PAUSED || data === YT.PlayerState.ENDED) report();
               }
             },
           },
@@ -127,7 +154,9 @@ export function YouTubePlayer({
 
     return () => {
       cancelled = true;
-      if (interval) clearInterval(interval);
+      if (reportTimer) clearInterval(reportTimer);
+      if (seekTimer) clearInterval(seekTimer);
+      if (noticeTimer) clearTimeout(noticeTimer);
       try {
         report();
         playerRef.current?.destroy();
@@ -143,6 +172,11 @@ export function YouTubePlayer({
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
       <div ref={mountRef} className="absolute inset-0 [&_iframe]:h-full [&_iframe]:w-full" aria-label={`Video: ${title}`} />
+      {skipNotice ? (
+        <div role="status" className="pointer-events-none absolute inset-x-0 top-3 mx-auto w-fit rounded-full bg-black/80 px-4 py-1.5 text-xs font-medium text-white">
+          Skipping ahead unlocks after you&apos;ve watched 90% of the video.
+        </div>
+      ) : null}
       {error ? (
         <div role="alert" className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-white">
           {error} Check your connection and reload the page.

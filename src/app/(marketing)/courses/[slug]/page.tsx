@@ -6,6 +6,7 @@ import { Check, ChevronRight, Clock, FileText, Globe, Layers, PlayCircle, Video 
 import { CourseThumbnail, formatDuration } from "@/features/courses/components/course-card";
 import { PriceTag } from "@/features/courses/components/price-tag";
 import { EnrollCta, EnrollCtaFallback } from "@/features/learning/components/enroll-cta";
+import { CourseReviews } from "@/features/community/components/course-reviews";
 import { FORMAT_LABEL, LEVEL_LABEL } from "@/features/courses/constants";
 import { getCourseBySlug, getPublishedCourseSlugs, type CourseDetail } from "@/features/courses/queries";
 import { publicStorageUrl } from "@/lib/storage";
@@ -200,6 +201,11 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
               </div>
             </Section>
           ) : null}
+          <Section title="Student reviews">
+            <Suspense fallback={<div className="h-24 animate-pulse rounded-xl bg-muted" aria-hidden="true" />}>
+              <CourseReviews courseId={course.id} slug={course.slug} />
+            </Suspense>
+          </Section>
         </div>
 
         <aside className="lg:order-2 lg:-mt-48">

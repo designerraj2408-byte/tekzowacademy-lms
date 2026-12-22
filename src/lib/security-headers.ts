@@ -18,12 +18,12 @@ export function buildCsp({ supabaseUrl, isDev }: { supabaseUrl?: string; isDev: 
   }
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
-    "script-src": ["'self'", "'unsafe-inline'", "https://www.youtube.com", "https://s.ytimg.com", ...(isDev ? ["'unsafe-eval'"] : [])],
+    "script-src": ["'self'", "'unsafe-inline'", "https://www.youtube.com", "https://s.ytimg.com", "https://checkout.razorpay.com", ...(isDev ? ["'unsafe-eval'"] : [])],
     "style-src": ["'self'", "'unsafe-inline'"],
-    "img-src": ["'self'", "blob:", "data:", supabase, "https://i.ytimg.com"],
+    "img-src": ["'self'", "blob:", "data:", supabase, "https://i.ytimg.com", "https://*.razorpay.com"],
     "font-src": ["'self'"],
-    "connect-src": ["'self'", supabase, supabaseWs, ...(isDev ? ["ws:"] : [])],
-    "frame-src": ["https://www.youtube-nocookie.com", "https://www.youtube.com"],
+    "connect-src": ["'self'", supabase, supabaseWs, "https://api.razorpay.com", "https://lumberjack.razorpay.com", ...(isDev ? ["ws:"] : [])],
+    "frame-src": ["https://www.youtube-nocookie.com", "https://www.youtube.com", "https://api.razorpay.com", "https://checkout.razorpay.com"],
     "media-src": ["'self'", supabase],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],

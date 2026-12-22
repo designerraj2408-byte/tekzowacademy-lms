@@ -21,7 +21,7 @@ async function curriculumAndProgress(courseId: string) {
   if (lessonIds.length) {
     const { data, error: pErr } = await supabase
       .from("lesson_progress")
-      .select("lesson_id, status, last_position_seconds, updated_at")
+      .select("lesson_id, status, last_position_seconds, watched_seconds, max_position_seconds, video_duration_seconds, updated_at")
       .in("lesson_id", lessonIds);
     if (pErr) throw new Error(`Failed to load progress: ${pErr.message}`);
     progress = data ?? [];

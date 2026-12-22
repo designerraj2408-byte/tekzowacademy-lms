@@ -18,6 +18,9 @@ import { RANGE_LABEL, parseRange, rangeStart } from "@/features/admin/params";
 import { getPlatformStats } from "@/features/admin/queries";
 import { requirePortal } from "@/lib/auth/session";
 import { requestNow } from "@/lib/time";
+import { BarChart } from "@/features/admin/components/bar-chart";
+import { formatMoney } from "@/lib/money";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -33,7 +36,19 @@ async function AdminDashboard({ searchParams }: PageProps<"/admin/dashboard">) {
   const access = await requirePortal("admin", "/admin/dashboard");
   if (!access.ok) return null;
   const range = parseRange((await searchParams).range);
-  const s = await getPlatformStats(rangeStart(range, requestNow()));
+  const from = rangeStart(range, requestNow());
+  const supabase = await createClient();
+  const [s, metrics, orders] = await Promise.all([
+    getPlatformStats(from),
+    supabase.rpc("admin_daily_metrics", { _days: 30 }),
+    (() => {
+      let q = supabase.from("orders").select("total_minor, status").in("status", ["paid", "partially_refunded"]);
+      if (from) q = q.gte("paid_at", from);
+      return q;
+    })(),
+  ]);
+  const revenue = (orders.data ?? []).reduce((sum, o) => sum + o.total_minor, 0);
+  const days = (metrics.data ?? []).map((m) => ({ ...m, label: new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" }).format(new Date(m.day)) }));
   const period = RANGE_LABEL[range].toLowerCase();
 
   return (
@@ -47,9 +62,16 @@ async function AdminDashboard({ searchParams }: PageProps<"/admin/dashboard">) {
         <StatCard label="Completion rate" value={s ? `${s.completion_rate}%` : null} icon={Target} note={s ? `Of ${s.active_enrollments} active enrolments in published courses` : undefined} />
         <StatCard label="Courses" value={s?.total_courses ?? null} icon={BookOpen} note={s ? `${s.published_courses} published` : undefined} />
         <StatCard label="Waiting for review" value={s?.in_review ?? null} icon={ClipboardCheck} note={s?.in_review ? "Open Course reviews" : "Nothing to review"} />
-        <StatCard label="Revenue" value={null} icon={IndianRupee} note="Available with payments" />
-        <StatCard label="Orders" value={null} icon={ShoppingCart} note="Available with payments" />
+        <StatCard label="Revenue" value={orders.error ? null : formatMoney(revenue)} icon={IndianRupee} note={range === "all" ? "All time, paid orders" : `Paid orders, ${period}`} />
+        <StatCard label="Orders" value={orders.error ? null : (orders.data ?? []).length} icon={ShoppingCart} note="Paid" />
       </section>
+      {days.length ? (
+        <section aria-label="Last 30 days" className="mt-6 grid gap-4 lg:grid-cols-3">
+          <BarChart title="New users · 30 days" data={days.map((d) => ({ label: d.label, value: d.new_users }))} />
+          <BarChart title="Enrolments · 30 days" data={days.map((d) => ({ label: d.label, value: d.enrollments }))} color="#1AC7FB" />
+          <BarChart title="Revenue · 30 days" data={days.map((d) => ({ label: d.label, value: d.revenue_minor }))} format={(v) => formatMoney(v)} color="#111E46" />
+        </section>
+      ) : null}
       <section className="mt-6 flex flex-wrap gap-3 text-sm font-medium">
         <Link href="/admin/reports" className="text-brand-blue-deep hover:underline">
           Detailed reports

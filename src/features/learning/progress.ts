@@ -14,6 +14,9 @@ export type ProgressRow = {
   lesson_id: string;
   status: "in_progress" | "completed";
   last_position_seconds: number;
+  watched_seconds?: number;
+  max_position_seconds?: number;
+  video_duration_seconds?: number | null;
   updated_at: string;
 };
 

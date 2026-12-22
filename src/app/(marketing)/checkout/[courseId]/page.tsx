@@ -6,6 +6,9 @@ import { z } from "zod";
 import { PriceTag } from "@/features/courses/components/price-tag";
 import { getCheckoutCourse } from "@/features/courses/queries";
 import { getCurrentUser } from "@/lib/auth/session";
+import { CheckoutPanel } from "@/features/payments/components/checkout-panel";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false, follow: false } };
 
@@ -30,6 +33,18 @@ async function CheckoutSummary({ params }: { params: PageProps<"/checkout/[cours
   const course = await getCheckoutCourse(courseId);
   if (!course) notFound();
 
+  const { data: enrolled } = await (await createClient()).rpc("has_active_enrollment", { _course_id: course.id });
+  if (enrolled) redirect(`/student/courses`);
+  const { data: q, error } = await createAdminClient().rpc("quote_course", {
+    _student_id: user.id,
+    _course_id: course.id,
+    _coupon_code: null,
+  });
+  const quote = q?.[0]
+    ? { subtotal: q[0].subtotal_minor, discount: q[0].discount_minor, total: q[0].total_minor, currency: q[0].currency }
+    : null;
+  const quoteError = error?.code === "P0001" ? error.message : "This course can't be purchased right now.";
+
   return (
     <div className="mt-6 rounded-xl border bg-card p-6">
       <p className="text-xs font-medium text-muted-foreground">{course.category_name}</p>
@@ -37,9 +52,13 @@ async function CheckoutSummary({ params }: { params: PageProps<"/checkout/[cours
       <div className="mt-4 border-t pt-4">
         <PriceTag size="lg" priceMinor={course.price_minor} saleMinor={course.sale_price_minor} currency={course.currency} />
       </div>
-      <p className="mt-6 rounded-lg bg-muted p-3 text-sm text-muted-foreground">
-        Online payment and coupon codes are being set up. You&rsquo;ll be able to complete your enrolment here soon.
-      </p>
+      <div className="mt-6 border-t pt-6">
+        {quote ? (
+          <CheckoutPanel courseId={course.id} initial={quote} />
+        ) : (
+          <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">{quoteError}</p>
+        )}
+      </div>
       <Link href={`/courses/${course.slug}`} className="mt-4 inline-block text-sm font-medium text-brand-blue-deep hover:underline">
         Back to course
       </Link>

@@ -25,48 +25,48 @@ async function requireStudent() {
 const progressSchema = z.object({
   lessonId: uuid,
   positionSeconds: z.number().int().min(0).max(86_400),
-  completed: z.boolean().optional(),
+  durationSeconds: z.number().int().min(0).max(86_400),
 });
 
+export type WatchState = {
+  watchedSeconds: number;
+  durationSeconds: number | null;
+  maxPositionSeconds: number;
+  canComplete: boolean;
+  completed: boolean;
+};
+
 /**
- * Upserts the caller's progress. RLS re-checks ownership and entitlement on
- * every write, so a forged lessonId is rejected by the database. A completed
- * lesson stays completed when later position updates arrive.
+ * Video heartbeat. The database credits at most the real time since the
+ * previous heartbeat, so skipping ahead never counts as watching, and it
+ * re-checks enrolment on every call.
  */
-export async function updateProgressAction(input: z.input<typeof progressSchema>): Promise<ActionResult> {
+export async function updateProgressAction(
+  input: z.input<typeof progressSchema>,
+): Promise<{ ok: true; state: WatchState } | { ok: false; error: string }> {
   const parsed = progressSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Invalid progress update." };
   const user = await requireStudent();
   if (!user) return { ok: false, error: "Please log in again." };
 
-  const { lessonId, positionSeconds, completed } = parsed.data;
   const supabase = await createClient();
-  const { data: existing, error: readErr } = await supabase
-    .from("lesson_progress")
-    .select("id, status")
-    .eq("lesson_id", lessonId)
-    .maybeSingle();
-  if (readErr) return { ok: false, error: "Couldn't save progress." };
-
-  const markCompleted = completed === true || existing?.status === "completed";
-  const values = {
-    last_position_seconds: positionSeconds,
-    status: markCompleted ? ("completed" as const) : ("in_progress" as const),
-    completed_at: markCompleted ? new Date().toISOString() : null,
+  const { data, error } = await supabase.rpc("record_video_watch", {
+    _lesson_id: parsed.data.lessonId,
+    _position: parsed.data.positionSeconds,
+    _duration: parsed.data.durationSeconds,
+  });
+  const row = data?.[0];
+  if (error || !row) return { ok: false, error: "Couldn't save progress." };
+  return {
+    ok: true,
+    state: {
+      watchedSeconds: row.watched_seconds,
+      durationSeconds: row.duration_seconds,
+      maxPositionSeconds: row.max_position_seconds,
+      canComplete: row.can_complete,
+      completed: row.completed,
+    },
   };
-
-  if (existing) {
-    const update =
-      existing.status === "completed"
-        ? { last_position_seconds: positionSeconds } // keep original completed_at
-        : values;
-    const { error } = await supabase.from("lesson_progress").update(update).eq("id", existing.id);
-    if (error) return { ok: false, error: "Couldn't save progress." };
-  } else {
-    const { error } = await supabase.from("lesson_progress").insert({ lesson_id: lessonId, ...values });
-    if (error) return { ok: false, error: "Couldn't save progress." };
-  }
-  return { ok: true };
 }
 
 const completionSchema = z.object({ lessonId: uuid, courseId: uuid, completed: z.boolean() });
@@ -79,18 +79,14 @@ export async function setLessonCompletedAction(input: z.input<typeof completionS
 
   const { lessonId, courseId, completed } = parsed.data;
   const supabase = await createClient();
-  const { data: existing } = await supabase.from("lesson_progress").select("id").eq("lesson_id", lessonId).maybeSingle();
-  const values = {
-    status: completed ? ("completed" as const) : ("in_progress" as const),
-    completed_at: completed ? new Date().toISOString() : null,
-  };
-  const { error } = existing
-    ? await supabase.from("lesson_progress").update(values).eq("id", existing.id)
-    : await supabase.from("lesson_progress").insert({ lesson_id: lessonId, ...values });
-  if (error) return { ok: false, error: "Couldn't update the lesson." };
+  const { error } = await supabase.rpc("set_lesson_completed", { _lesson_id: lessonId, _completed: completed });
+  if (error) {
+    return { ok: false, error: error.code === "P0001" ? error.message : "Couldn't update the lesson." };
+  }
 
   revalidatePath(`/student/learn/${courseId}`, "layout");
   revalidatePath("/student/dashboard");
+  revalidatePath("/student/courses");
   return { ok: true };
 }
 

@@ -362,6 +362,10 @@ export type Database = {
           lesson_id: string;
           status: Database["public"]["Enums"]["progress_status"];
           last_position_seconds: number;
+          watched_seconds: number;
+          max_position_seconds: number;
+          video_duration_seconds: number | null;
+          last_heartbeat_at: string | null;
           started_at: string;
           completed_at: string | null;
           updated_at: string;
@@ -414,6 +418,97 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      site_settings: {
+        Row: { key: string; value: Json; is_public: boolean; updated_at: string; updated_by: string | null };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      contact_messages: {
+        Row: { id: string; name: string; email: string; phone: string | null; subject: string; message: string; status: "new" | "read" | "closed"; created_at: string };
+        Insert: { name: string; email: string; phone?: string | null; subject?: string; message: string };
+        Update: { status?: "new" | "read" | "closed" };
+        Relationships: [];
+      };
+      coupons: {
+        Row: {
+          id: string; code: string; description: string; discount_type: "percent" | "fixed"; discount_value: number; max_discount_minor: number | null;
+          min_order_minor: number; course_id: string | null; starts_at: string | null; ends_at: string | null; max_redemptions: number | null;
+          per_user_limit: number; is_active: boolean; created_by: string | null; created_at: string; updated_at: string;
+        };
+        Insert: {
+          code: string; description?: string; discount_type: "percent" | "fixed"; discount_value: number; max_discount_minor?: number | null;
+          min_order_minor?: number; course_id?: string | null; starts_at?: string | null; ends_at?: string | null; max_redemptions?: number | null;
+          per_user_limit?: number; is_active?: boolean;
+        };
+        Update: Partial<Database["public"]["Tables"]["coupons"]["Insert"]>;
+        Relationships: [{ foreignKeyName: "coupons_course_id_fkey"; columns: ["course_id"]; isOneToOne: false; referencedRelation: "courses"; referencedColumns: ["id"] }];
+      };
+      orders: {
+        Row: {
+          id: string; order_number: string; student_id: string;
+          status: "created" | "paid" | "failed" | "cancelled" | "refunded" | "partially_refunded";
+          currency: string; subtotal_minor: number; discount_minor: number; total_minor: number; coupon_id: string | null;
+          provider: "razorpay" | "free"; provider_order_id: string | null; paid_at: string | null; created_at: string; updated_at: string;
+        };
+        Insert: never;
+        Update: { provider_order_id?: string | null; status?: Database["public"]["Tables"]["orders"]["Row"]["status"] };
+        Relationships: [{ foreignKeyName: "orders_student_id_fkey"; columns: ["student_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }, { foreignKeyName: "orders_coupon_id_fkey"; columns: ["coupon_id"]; isOneToOne: false; referencedRelation: "coupons"; referencedColumns: ["id"] }];
+      };
+      order_items: {
+        Row: { id: string; order_id: string; course_id: string; title: string; unit_price_minor: number; access_type: Database["public"]["Enums"]["access_type"]; validity_days: number | null };
+        Insert: never;
+        Update: never;
+        Relationships: [{ foreignKeyName: "order_items_order_id_fkey"; columns: ["order_id"]; isOneToOne: false; referencedRelation: "orders"; referencedColumns: ["id"] }, { foreignKeyName: "order_items_course_id_fkey"; columns: ["course_id"]; isOneToOne: false; referencedRelation: "courses"; referencedColumns: ["id"] }];
+      };
+      payments: {
+        Row: { id: string; order_id: string; provider: string; provider_payment_id: string | null; status: "captured" | "failed"; amount_minor: number; method: string | null; created_at: string };
+        Insert: never;
+        Update: never;
+        Relationships: [{ foreignKeyName: "payments_order_id_fkey"; columns: ["order_id"]; isOneToOne: false; referencedRelation: "orders"; referencedColumns: ["id"] }];
+      };
+      refunds: {
+        Row: { id: string; order_id: string; amount_minor: number; reason: string; revoke_access: boolean; provider_refund_id: string | null; status: string; created_by: string | null; created_at: string };
+        Insert: never;
+        Update: never;
+        Relationships: [{ foreignKeyName: "refunds_order_id_fkey"; columns: ["order_id"]; isOneToOne: false; referencedRelation: "orders"; referencedColumns: ["id"] }];
+      };
+      payment_webhook_events: {
+        Row: { event_id: string; event: string; received_at: string };
+        Insert: { event_id: string; event: string };
+        Update: never;
+        Relationships: [];
+      };
+      certificates: {
+        Row: { id: string; serial: string; student_id: string; course_id: string; student_name: string; course_title: string; issued_at: string; revoked_at: string | null };
+        Insert: never;
+        Update: never;
+        Relationships: [{ foreignKeyName: "certificates_course_id_fkey"; columns: ["course_id"]; isOneToOne: false; referencedRelation: "courses"; referencedColumns: ["id"] }, { foreignKeyName: "certificates_student_id_fkey"; columns: ["student_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }];
+      };
+      course_ratings: {
+        Row: { id: string; course_id: string; student_id: string; rating: number; body: string; is_hidden: boolean; created_at: string; updated_at: string };
+        Insert: { course_id: string; rating: number; body?: string };
+        Update: { rating?: number; body?: string; is_hidden?: boolean };
+        Relationships: [{ foreignKeyName: "course_ratings_course_id_fkey"; columns: ["course_id"]; isOneToOne: false; referencedRelation: "courses"; referencedColumns: ["id"] }, { foreignKeyName: "course_ratings_student_id_fkey"; columns: ["student_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }];
+      };
+      lesson_comments: {
+        Row: { id: string; lesson_id: string; author_id: string; parent_id: string | null; body: string; created_at: string };
+        Insert: { lesson_id: string; parent_id?: string | null; body: string };
+        Update: never;
+        Relationships: [];
+      };
+      support_tickets: {
+        Row: { id: string; ticket_number: number; user_id: string; subject: string; category: "general" | "course" | "payment" | "technical" | "certificate"; status: "open" | "answered" | "closed"; created_at: string; updated_at: string };
+        Insert: { subject: string; category?: Database["public"]["Tables"]["support_tickets"]["Row"]["category"] };
+        Update: { status?: "open" | "answered" | "closed" };
+        Relationships: [{ foreignKeyName: "support_tickets_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }];
+      };
+      support_messages: {
+        Row: { id: string; ticket_id: string; author_id: string; body: string; is_staff: boolean; created_at: string };
+        Insert: { ticket_id: string; body: string };
+        Update: never;
+        Relationships: [{ foreignKeyName: "support_messages_ticket_id_fkey"; columns: ["ticket_id"]; isOneToOne: false; referencedRelation: "support_tickets"; referencedColumns: ["id"] }, { foreignKeyName: "support_messages_author_id_fkey"; columns: ["author_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }];
       };
       audit_logs: {
         Row: { id: string; actor_id: string | null; action: string; entity_type: string; entity_id: string | null; metadata_json: Json; created_at: string };
@@ -532,6 +627,44 @@ export type Database = {
       };
     };
     Functions: {
+      admin_set_setting: { Args: { _key: string; _value: Json }; Returns: undefined };
+      quote_course: {
+        Args: { _student_id: string; _course_id: string; _coupon_code: string | null };
+        Returns: { course_title: string; subtotal_minor: number; discount_minor: number; total_minor: number; currency: string; coupon_id: string | null; access_type: Database["public"]["Enums"]["access_type"]; validity_days: number | null }[];
+      };
+      create_course_order: {
+        Args: { _student_id: string; _course_id: string; _coupon_code: string | null };
+        Returns: { order_id: string; order_number: string; total_minor: number; currency: string; status: string }[];
+      };
+      fulfill_order: { Args: { _order_id: string; _provider_payment_id: string | null; _amount_minor: number; _method: string | null }; Returns: boolean };
+      mark_order_failed: { Args: { _order_id: string; _provider_payment_id: string | null }; Returns: undefined };
+      record_refund: {
+        Args: { _admin_id: string; _order_id: string; _amount_minor: number; _reason: string; _revoke: boolean; _provider_refund_id: string | null };
+        Returns: undefined;
+      };
+      claim_certificate: { Args: { _course_id: string }; Returns: string };
+      verify_certificate: {
+        Args: { _serial: string };
+        Returns: { serial: string; student_name: string; course_title: string; issued_at: string; revoked: boolean }[];
+      };
+      admin_set_certificate_revoked: { Args: { _certificate_id: string; _revoked: boolean }; Returns: undefined };
+      get_course_ratings: {
+        Args: { _course_id: string; _limit?: number };
+        Returns: { id: string; rating: number; body: string; reviewer: string; created_at: string }[];
+      };
+      get_course_rating_summary: { Args: { _course_id: string }; Returns: { average: number | null; total: number }[] };
+      get_lesson_comments: {
+        Args: { _lesson_id: string };
+        Returns: { id: string; parent_id: string | null; body: string; author_id: string; author_name: string; is_instructor: boolean; created_at: string }[];
+      };
+      send_live_class_reminders: {
+        Args: { _within_minutes?: number };
+        Returns: { live_class_id: string; title: string; starts_at: string; meeting_url: string; student_id: string }[];
+      };
+      admin_daily_metrics: {
+        Args: { _days?: number };
+        Returns: { day: string; new_users: number; enrollments: number; revenue_minor: number }[];
+      };
       has_role: { Args: { _role: Database["public"]["Enums"]["app_role"] }; Returns: boolean };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_course_published: { Args: { _course_id: string }; Returns: boolean };
@@ -603,6 +736,11 @@ export type Database = {
           completed_lessons: number; total_lessons: number; progress_percent: number; last_activity: string | null;
         }[];
       };
+      record_video_watch: {
+        Args: { _lesson_id: string; _position: number; _duration: number };
+        Returns: { watched_seconds: number; duration_seconds: number | null; max_position_seconds: number; can_complete: boolean; completed: boolean }[];
+      };
+      set_lesson_completed: { Args: { _lesson_id: string; _completed: boolean }; Returns: undefined };
       rate_limit_hit: { Args: { _key: string; _limit: number; _window_seconds: number }; Returns: boolean };
       admin_list_users: {
         Args: { _search?: string | null; _role?: Database["public"]["Enums"]["app_role"] | null; _status?: Database["public"]["Enums"]["profile_status"] | null; _limit?: number; _offset?: number };
