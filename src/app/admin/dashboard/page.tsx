@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
+  ArrowRight,
   BookOpen,
   ClipboardCheck,
   GraduationCap,
@@ -10,9 +11,11 @@ import {
   UserCheck,
   Users,
 } from "lucide-react";
-import { PageHeader, Panel, PanelLink, StatCard } from "@/components/layout/dashboard-parts";
+import { HeroBanner, Panel, PanelLink, StatCard } from "@/components/layout/dashboard-parts";
 import { PageLoading } from "@/components/states/states";
+import { buttonVariants } from "@/components/ui/button";
 import { RangeNav } from "@/features/admin/components/admin-parts";
+import { cn } from "@/lib/utils";
 import { RANGE_LABEL, parseRange, rangeStart } from "@/features/admin/params";
 import { getCourseReport, getPlatformStats } from "@/features/admin/queries";
 import { requirePortal } from "@/lib/auth/session";
@@ -56,21 +59,31 @@ async function AdminDashboard({ searchParams }: PageProps<"/admin/dashboard">) {
 
   return (
     <div className="grid gap-6">
-      <PageHeader
-        className="mb-0 sm:mb-0"
-        title="Platform overview"
+      <HeroBanner
+        eyebrow="Admin workspace"
+        title={<>Welcome back, {access.user.fullName.split(" ")[0] || "Admin"}!</>}
         description="Live numbers for Tekzow Academy. Nothing here is estimated."
-        actions={<div className="[&>nav]:mb-0"><RangeNav range={range} base="/admin/dashboard" /></div>}
+        image="/brand/hero-2.png"
+        actions={
+          <>
+            <Link href="/admin/reports" className={cn(buttonVariants({ variant: "brand", size: "lg" }), "shine")}>Open reports <ArrowRight aria-hidden="true" /></Link>
+            <Link href="/admin/announcements" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "border-brand-navy/30 bg-white/70")}>Send announcement</Link>
+          </>
+        }
       />
-      <section aria-label="Platform metrics" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <StatCard label="Total students" value={s ? Math.max(0, s.total_users - s.teachers) : null} icon={Users} note={s ? `${s.total_users} accounts · ${s.deactivated} deactivated` : undefined} href="/admin/users?role=student" />
-        <StatCard label="Instructors" value={s?.teachers ?? null} icon={GraduationCap} href="/admin/users?role=teacher" />
-        <StatCard label="Courses" value={s?.total_courses ?? null} icon={BookOpen} note={s ? `${s.published_courses} published · ${s.in_review} in review` : undefined} href="/admin/courses" />
-        <StatCard label="Revenue" value={orders.error ? null : formatMoney(revenue)} icon={IndianRupee} note={`${(orders.data ?? []).length} paid orders · ${range === "all" ? "all time" : period}`} href="/admin/orders" />
-        <StatCard label="Active enrolments" value={s?.active_enrollments ?? null} icon={GraduationCap} note={s ? `${s.new_enrollments} new · ${range === "all" ? "all time" : period}` : undefined} />
-        <StatCard label="Active learners" value={s?.active_learners ?? null} icon={UserCheck} note={`Studied in the ${range === "all" ? "whole history" : period}`} />
-        <StatCard label="Completion rate" value={s ? `${s.completion_rate}%` : null} icon={Target} note="Of active enrolments" />
-        <StatCard label="Waiting for review" value={s?.in_review ?? null} icon={ClipboardCheck} note={s?.in_review ? "Open course reviews" : "Nothing to review"} href="/admin/reviews" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2.5 text-lg font-semibold text-foreground"><span className="h-5 w-1 rounded-full bg-brand-cyan" aria-hidden="true" />Platform metrics</h2>
+        <div className="[&>nav]:mb-0"><RangeNav range={range} base="/admin/dashboard" /></div>
+      </div>
+      <section aria-label="Platform metrics" className="stagger grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard tone="blue" label="Total students" value={s ? Math.max(0, s.total_users - s.teachers) : null} icon={Users} note={s ? `${s.total_users} accounts · ${s.deactivated} deactivated` : undefined} href="/admin/users?role=student" />
+        <StatCard tone="purple" label="Instructors" value={s?.teachers ?? null} icon={GraduationCap} href="/admin/users?role=teacher" />
+        <StatCard tone="cyan" label="Courses" value={s?.total_courses ?? null} icon={BookOpen} note={s ? `${s.published_courses} published · ${s.in_review} in review` : undefined} href="/admin/courses" />
+        <StatCard tone="green" label="Revenue" value={orders.error ? null : formatMoney(revenue)} icon={IndianRupee} note={`${(orders.data ?? []).length} paid orders · ${range === "all" ? "all time" : period}`} href="/admin/orders" />
+        <StatCard tone="blue" label="Active enrolments" value={s?.active_enrollments ?? null} icon={GraduationCap} note={s ? `${s.new_enrollments} new · ${range === "all" ? "all time" : period}` : undefined} />
+        <StatCard tone="cyan" label="Active learners" value={s?.active_learners ?? null} icon={UserCheck} note={`Studied in the ${range === "all" ? "whole history" : period}`} />
+        <StatCard tone="green" label="Completion rate" value={s ? `${s.completion_rate}%` : null} icon={Target} note="Of active enrolments" />
+        <StatCard tone="amber" label="Waiting for review" value={s?.in_review ?? null} icon={ClipboardCheck} note={s?.in_review ? "Open course reviews" : "Nothing to review"} href="/admin/reviews" />
       </section>
 
       {days.length ? (
@@ -114,7 +127,7 @@ async function AdminDashboard({ searchParams }: PageProps<"/admin/dashboard">) {
                       <td className="px-3 py-3 text-right tabular-nums">{c.active_enrollments}</td>
                       <td className="w-48 px-3 py-3">
                         <div className="flex items-center gap-2">
-                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-brand-blue-deep" style={{ width: `${Math.round(c.avg_progress)}%` }} /></div>
+                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"><div className="animate-grow h-full rounded-full bg-gradient-to-r from-brand-blue-deep to-brand-cyan" style={{ width: `${Math.round(c.avg_progress)}%` }} /></div>
                           <span className="w-9 text-right text-xs tabular-nums">{Math.round(c.avg_progress)}%</span>
                         </div>
                       </td>

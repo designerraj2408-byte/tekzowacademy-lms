@@ -101,14 +101,14 @@
   --chart-5: #94a3b8;
   --radius: 0.75rem;
 
-  /* Light, quiet sidebar (Linear/Stripe style): white, hairline border. */
-  --sidebar: #ffffff;
-  --sidebar-foreground: #475569;
-  --sidebar-primary: var(--brand-navy);
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f1f5fb;
-  --sidebar-accent-foreground: var(--brand-navy);
-  --sidebar-border: var(--border);
+  /* Navy brand sidebar with a cyan active pill. */
+  --sidebar: #0d1838;
+  --sidebar-foreground: #c3cde3;
+  --sidebar-primary: var(--brand-cyan);
+  --sidebar-primary-foreground: var(--brand-navy);
+  --sidebar-accent: rgb(255 255 255 / 0.07);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.08);
   --sidebar-ring: var(--brand-cyan);
 
   --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04);
@@ -140,6 +140,87 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--brand-blue-deep);
+}
+
+/* ---------- Motion (all disabled by prefers-reduced-motion below) ---------- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes ring-draw {
+  from { stroke-dashoffset: var(--ring-len, 300); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes shine {
+  from { transform: translateX(-120%) skewX(-18deg); }
+  to { transform: translateX(220%) skewX(-18deg); }
+}
+
+/* Fade + rise on mount. */
+@utility animate-in-up {
+  animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@utility animate-in-fade {
+  animation: fade-in 0.6s ease-out both;
+}
+/* Children fade up one after another. */
+@utility stagger {
+  & > * {
+    animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  & > *:nth-child(2) { animation-delay: 60ms; }
+  & > *:nth-child(3) { animation-delay: 120ms; }
+  & > *:nth-child(4) { animation-delay: 180ms; }
+  & > *:nth-child(5) { animation-delay: 240ms; }
+  & > *:nth-child(6) { animation-delay: 300ms; }
+  & > *:nth-child(n + 7) { animation-delay: 340ms; }
+}
+/* Progress bars fill from the left. */
+@utility animate-grow {
+  transform-origin: left;
+  animation: grow-x 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+@utility animate-ring {
+  animation: ring-draw 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+@utility animate-float {
+  animation: float 5s ease-in-out infinite;
+}
+/* Cards lift slightly on hover. */
+@utility hover-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-elevated);
+  }
+}
+/* A light sweep across a button/banner on hover. */
+@utility shine {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+    transform: translateX(-120%) skewX(-18deg);
+    pointer-events: none;
+  }
+  &:hover::after {
+    animation: shine 0.9s ease;
+  }
 }
 
 @layer base {

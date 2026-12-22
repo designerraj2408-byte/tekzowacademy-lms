@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BookOpen, CalendarClock, CheckCircle2, ClipboardCheck, FolderKanban, Plus, TrendingUp, UserPlus, Users, Video } from "lucide-react";
-import { Panel, PanelLink, StatCard } from "@/components/layout/dashboard-parts";
+import { HeroBanner, Panel, PanelLink, StatCard } from "@/components/layout/dashboard-parts";
 import { LocalTime } from "@/components/states/local-time";
 import { EmptyState, PageLoading } from "@/components/states/states";
 import { buttonVariants } from "@/components/ui/button";
@@ -51,22 +51,28 @@ async function TeacherDashboard() {
 
   return (
     <div className="grid gap-6">
-      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">Instructor workspace</p>
-          <h1 className="mt-1 text-2xl font-semibold text-foreground sm:text-[1.75rem]">Welcome back, {firstName}</h1>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/teacher/live-classes/new" className={buttonVariants({ variant: "outline" })}><Video aria-hidden="true" /> Schedule class</Link>
-          <Link href="/teacher/courses/new" className={buttonVariants()}><Plus aria-hidden="true" /> Create course</Link>
-        </div>
-      </section>
+      <HeroBanner
+        eyebrow="Instructor workspace"
+        title={<>Welcome back, {firstName}!</>}
+        description={
+          stats?.to_grade
+            ? <>You have <span className="font-semibold text-brand-navy">{stats.to_grade} {stats.to_grade === 1 ? "submission" : "submissions"}</span> waiting for grading.</>
+            : "Build courses, run live classes and follow how your students are doing."
+        }
+        image="/brand/cta.png"
+        actions={
+          <>
+            <Link href="/teacher/courses/new" className={cn(buttonVariants({ variant: "brand", size: "lg" }), "shine")}><Plus aria-hidden="true" /> Create course</Link>
+            <Link href="/teacher/live-classes/new" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "border-brand-navy/30 bg-white/70")}><Video aria-hidden="true" /> Schedule class</Link>
+          </>
+        }
+      />
 
-      <section aria-label="Teaching summary" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <StatCard label="Total students" value={stats?.student_count ?? null} icon={Users} href="/teacher/students" />
-        <StatCard label="Active courses" value={courses.filter((c) => c.status === "published").length} icon={BookOpen} note={`${courses.length} total`} href="/teacher/courses" />
-        <StatCard label="Lessons completed" value={completedLessons} icon={CheckCircle2} note={stats?.avg_completion != null ? `Avg. completion ${stats.avg_completion}%` : undefined} />
-        <StatCard label="To grade" value={stats?.to_grade ?? null} icon={ClipboardCheck} href="/teacher/submissions" note="Submitted assignments" />
+      <section aria-label="Teaching summary" className="stagger grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard tone="blue" label="Total students" value={stats?.student_count ?? null} icon={Users} href="/teacher/students" />
+        <StatCard tone="cyan" label="Active courses" value={courses.filter((c) => c.status === "published").length} icon={BookOpen} note={`${courses.length} total`} href="/teacher/courses" />
+        <StatCard tone="green" label="Lessons completed" value={completedLessons} icon={CheckCircle2} note={stats?.avg_completion != null ? `Avg. completion ${stats.avg_completion}%` : undefined} />
+        <StatCard tone="amber" label="To grade" value={stats?.to_grade ?? null} icon={ClipboardCheck} href="/teacher/submissions" note="Submitted assignments" />
       </section>
 
       <div className="grid gap-6 xl:grid-cols-3">
@@ -113,7 +119,7 @@ async function TeacherDashboard() {
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={p.avg} aria-valuemin={0} aria-valuemax={100} aria-label={`${p.course.title} average progress`}>
-                        <div className={cn("h-full rounded-full", p.avg >= 70 ? "bg-success" : "bg-brand-blue-deep")} style={{ width: `${p.avg}%` }} />
+                        <div className={cn("animate-grow h-full rounded-full", p.avg >= 70 ? "bg-success" : "bg-brand-blue-deep")} style={{ width: `${p.avg}%` }} />
                       </div>
                       <span className="w-10 text-right text-xs font-medium text-foreground tabular-nums">{p.avg}%</span>
                     </div>

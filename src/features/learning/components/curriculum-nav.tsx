@@ -95,7 +95,7 @@ export function ProgressBar({ percent, label }: { percent: number; label: string
         aria-valuemax={100}
         aria-label={label}
       >
-        <div className={cn("h-full rounded-full transition-[width] duration-700", percent >= 100 ? "bg-success" : "bg-brand-blue-deep")} style={{ width: `${percent}%` }} />
+        <div className={cn("animate-grow h-full rounded-full", percent >= 100 ? "bg-success" : "bg-brand-blue-deep")} style={{ width: `${percent}%` }} />
       </div>
     </div>
   );

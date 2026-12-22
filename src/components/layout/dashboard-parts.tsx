@@ -51,9 +51,20 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
   );
 }
 
+export type Tone = "blue" | "green" | "purple" | "amber" | "cyan" | "rose";
+
+const TONE: Record<Tone, { chip: string; glow: string }> = {
+  blue: { chip: "bg-[#e6f0fb] text-[#2f6db5]", glow: "from-[#4176BA]/10" },
+  green: { chip: "bg-[#e3f6ee] text-[#12805c]", glow: "from-[#12805c]/10" },
+  purple: { chip: "bg-[#efeafd] text-[#6d4ed8]", glow: "from-[#6d4ed8]/10" },
+  amber: { chip: "bg-[#fdf3e0] text-[#c27a06]", glow: "from-[#f2a516]/12" },
+  cyan: { chip: "bg-[#e2f7fe] text-[#0a8fbf]", glow: "from-[#1AC7FB]/12" },
+  rose: { chip: "bg-[#fdeaec] text-[#c4314b]", glow: "from-[#c4314b]/10" },
+};
+
 /**
- * Metric card. Pass `value={null}` when the metric isn't available yet so
- * the UI never shows invented numbers.
+ * Metric card with a coloured icon. Pass `value={null}` when the metric
+ * isn't available yet so the UI never shows invented numbers.
  */
 export function StatCard({
   label,
@@ -61,34 +72,89 @@ export function StatCard({
   icon: Icon,
   note,
   href,
+  tone = "blue",
 }: {
   label: string;
   value: string | number | null;
   icon: LucideIcon;
   note?: string;
   href?: string;
+  tone?: Tone;
 }) {
+  const t = TONE[tone];
   const body = (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-medium text-muted-foreground">{label}</p>
-        <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-accent text-brand-blue-deep">
-          <Icon className="size-[18px]" aria-hidden="true" />
+      <div className={cn("pointer-events-none absolute -top-8 -right-8 size-28 rounded-full bg-gradient-to-br to-transparent blur-xl", t.glow)} aria-hidden="true" />
+      <div className="relative flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
+        <span className={cn("grid size-11 shrink-0 sm:size-12 place-items-center rounded-2xl transition-transform duration-300 group-hover/stat:scale-110 group-hover/stat:-rotate-6", t.chip)}>
+          <Icon className="size-6" aria-hidden="true" />
         </span>
+        <div className="min-w-0">
+          <p className="text-sm leading-snug font-medium text-muted-foreground sm:truncate">{label}</p>
+          <p className="mt-1 text-[1.625rem] leading-none font-bold text-foreground tabular-nums">
+            {value ?? <span className="text-muted-foreground" aria-label="Not available yet">—</span>}
+          </p>
+        </div>
       </div>
-      <p className="mt-2 text-[1.75rem] leading-none font-semibold text-foreground tabular-nums">
-        {value ?? <span className="text-muted-foreground" aria-label="Not available yet">—</span>}
-      </p>
-      {note ? <p className="mt-2 text-xs text-muted-foreground">{note}</p> : null}
+      {note ? <p className="relative mt-3 truncate text-xs text-muted-foreground">{note}</p> : null}
     </>
   );
-  const cls = "surface block p-5";
+  const cls = "group/stat surface relative block overflow-hidden p-4 sm:p-5";
   return href ? (
-    <Link href={href as never} className={cn(cls, "transition-shadow hover:shadow-raised focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none")}>
+    <Link href={href as never} className={cn(cls, "hover-lift focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none")}>
       {body}
     </Link>
   ) : (
     <div className={cls}>{body}</div>
+  );
+}
+
+/**
+ * Big gradient welcome banner. `image` is optional: when a photo exists it
+ * sits on the right; otherwise a decorative illustration fills the space.
+ */
+export function HeroBanner({
+  eyebrow,
+  title,
+  description,
+  actions,
+  image,
+  imageAlt = "",
+  aside,
+}: {
+  eyebrow?: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+  image?: string;
+  imageAlt?: string;
+  aside?: React.ReactNode;
+}) {
+  return (
+    <section className="animate-in-up relative isolate overflow-hidden rounded-2xl border border-[#d6ebf7] bg-gradient-to-r from-[#e3f4fd] via-[#eef8fe] to-[#f7fbff] shadow-card">
+      {/* Diagonal brand stripes */}
+      <div className="pointer-events-none absolute inset-y-0 right-0 -z-10 hidden w-[52%] sm:block" aria-hidden="true">
+        <div className="absolute inset-y-0 left-[10%] w-24 -skew-x-[22deg] bg-brand-blue/25" />
+        <div className="absolute inset-y-0 left-[20%] right-[-20%] -skew-x-[22deg] bg-gradient-to-br from-brand-navy to-[#1d3a86]" />
+        <div className="absolute -right-10 -bottom-16 size-64 rounded-full bg-brand-cyan/25 blur-3xl" />
+      </div>
+      <div className="grid items-center gap-6 p-6 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] sm:p-8 lg:p-10">
+        <div className="relative z-10">
+          {eyebrow ? <p className="text-sm font-medium text-brand-blue-deep">{eyebrow}</p> : null}
+          <h1 className="mt-1 text-[1.75rem] leading-tight font-bold text-brand-navy sm:text-[2.125rem]">{title}</h1>
+          {description ? <p className="mt-2 max-w-xl text-[0.9375rem] text-[#3b4a68]">{description}</p> : null}
+          {actions ? <div className="mt-6 flex flex-wrap gap-3">{actions}</div> : null}
+        </div>
+        <div className="relative hidden h-full min-h-44 sm:block">
+          {image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={image} alt={imageAlt} className="animate-in-fade absolute right-0 bottom-[-2.5rem] h-[calc(100%+3rem)] max-h-72 w-auto object-contain lg:bottom-[-2.5rem]" />
+          ) : (
+            aside ?? null
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -112,7 +178,10 @@ export function Panel({
     <section className={cn("surface flex flex-col", className)}>
       <div className="flex items-start justify-between gap-3 border-b px-5 py-4">
         <div className="min-w-0">
-          <h2 className="text-[0.9375rem] font-semibold text-foreground">{title}</h2>
+          <h2 className="flex items-center gap-2.5 text-base font-semibold text-foreground">
+            <span className="h-4 w-1 rounded-full bg-brand-cyan" aria-hidden="true" />
+            {title}
+          </h2>
           {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
         </div>
         {action ? <div className="shrink-0 text-sm">{action}</div> : null}

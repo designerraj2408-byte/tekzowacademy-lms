@@ -181,7 +181,7 @@ async function Catalog({ searchParams }: { searchParams: PageProps<"/courses">["
             {result.courses.map((c, i) => <CourseCard key={c.id} course={c} layout="list" priority={i < 2} />)}
           </div>
         ) : (
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="stagger mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {result.courses.map((c, i) => <CourseCard key={c.id} course={c} priority={i < 3} />)}
           </div>
         )}

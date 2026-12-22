@@ -52,7 +52,7 @@ function SidebarNavList({ groups, collapsed = false, onNavigate, pathname }: Sid
             collapsed ? (
               <div className="mx-auto mb-1 h-px w-6 bg-sidebar-border" aria-hidden="true" />
             ) : (
-              <p className="px-3 pb-1 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground/80 uppercase">{group.label}</p>
+              <p className="px-3 pb-1 text-[11px] font-semibold tracking-[0.08em] text-white/40 uppercase">{group.label}</p>
             )
           ) : null}
           <ul className="grid gap-0.5">
@@ -67,15 +67,15 @@ function SidebarNavList({ groups, collapsed = false, onNavigate, pathname }: Sid
                     aria-current={active ? "page" : undefined}
                     title={collapsed ? item.label : undefined}
                     className={cn(
-                      "group/nav relative flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none",
+                      "group/nav relative flex h-10 items-center gap-3 rounded-[10px] px-3 text-sm font-medium transition-all duration-200 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none",
                       collapsed && "justify-center px-0",
                       active
-                        ? "bg-sidebar-accent text-brand-navy before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-cyan"
-                        : "text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-brand-navy",
+                        ? "bg-brand-cyan text-brand-navy shadow-[0_6px_18px_-6px_rgb(26_199_251/0.6)]"
+                        : "text-sidebar-foreground hover:translate-x-0.5 hover:bg-sidebar-accent hover:text-white",
                     )}
                   >
                     <Icon
-                      className={cn("size-[18px] shrink-0", active ? "text-brand-blue-deep" : "text-muted-foreground group-hover/nav:text-brand-navy")}
+                      className={cn("size-[18px] shrink-0 transition-transform group-hover/nav:scale-110", active ? "text-brand-navy" : "text-white/55 group-hover/nav:text-brand-cyan")}
                       aria-hidden="true"
                     />
                     <span className={cn("truncate", collapsed && "sr-only")}>{item.label}</span>

@@ -190,7 +190,7 @@ export default function HomePage() {
           </div>
           <Suspense
             fallback={
-              <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="stagger mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {Array.from({ length: 3 }, (_, i) => <CourseCardSkeleton key={i} />)}
               </div>
             }

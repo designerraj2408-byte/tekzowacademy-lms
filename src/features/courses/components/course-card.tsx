@@ -111,7 +111,7 @@ export function CourseCard({ course, priority = false, layout = "grid" }: { cour
 
   if (layout === "list") {
     return (
-      <article className="group surface relative flex flex-col overflow-hidden transition-shadow hover:shadow-raised has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/40 sm:flex-row">
+      <article className="group surface relative flex flex-col overflow-hidden hover-lift has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/40 sm:flex-row">
         <CourseThumbnail
           path={course.thumbnail_path}
           title={course.title}
@@ -137,7 +137,7 @@ export function CourseCard({ course, priority = false, layout = "grid" }: { cour
   }
 
   return (
-    <article className="group surface relative flex flex-col overflow-hidden transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-raised has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/40">
+    <article className="group surface relative flex flex-col overflow-hidden hover-lift has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/40">
       <CourseThumbnail
         path={course.thumbnail_path}
         title={course.title}
