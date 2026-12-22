@@ -31,7 +31,7 @@ async function NewCourse() {
         <h1 className="text-2xl font-semibold tracking-tight">New course</h1>
         <p className="mt-1 text-sm text-muted-foreground">Start with a title and category. You can change everything later; nothing is public until an admin approves it.</p>
       </div>
-      <div className="rounded-xl border bg-card p-5">
+      <div className="surface p-5">
         <NewCourseForm categories={categories.map((c) => ({ id: c.id, name: c.name }))} />
       </div>
     </div>

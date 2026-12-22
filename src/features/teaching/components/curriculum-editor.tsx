@@ -59,7 +59,7 @@ export function CurriculumEditor({ courseId, sections }: { courseId: string; sec
       ) : null}
       <ol className={cn("grid gap-4", pending && "opacity-70")}>
         {sections.map((s, si) => (
-          <li key={s.id} className="rounded-xl border bg-card">
+          <li key={s.id} className="surface">
             <SectionHeader
               courseId={courseId}
               section={s}

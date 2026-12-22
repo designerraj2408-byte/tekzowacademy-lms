@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import type { ActionState } from "../schemas";
 
 const control =
-  "w-full rounded-lg border border-input bg-white px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive disabled:opacity-60";
+  "w-full rounded-[10px] border border-input bg-card px-3 text-sm shadow-card outline-none transition-colors placeholder:text-muted-foreground hover:border-[#c9d3e1] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 aria-invalid:border-destructive disabled:opacity-60";
 
 type Base = { label: string; name: string; hint?: string; state?: ActionState; className?: string };
 
@@ -120,7 +120,7 @@ export function FormFooter({ state, children }: { state: ActionState; children?:
 
 export function Card({ title, description, children, actions }: { title: string; description?: string; children: ReactNode; actions?: ReactNode }) {
   return (
-    <section className="grid gap-4 rounded-xl border bg-card p-5">
+    <section className="surface grid gap-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-semibold">{title}</h2>

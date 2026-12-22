@@ -59,7 +59,7 @@ async function Submissions({ searchParams }: PageProps<"/teacher/submissions">) 
           description={filter === "pending" ? "New submissions from your students will appear here." : "Submissions will appear here."}
         />
       ) : (
-        <ul className="divide-y rounded-xl border bg-card">
+        <ul className="divide-y surface">
           {rows.map((s) => (
             <li key={s.id}>
               <Link

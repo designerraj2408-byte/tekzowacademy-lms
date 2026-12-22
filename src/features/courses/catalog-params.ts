@@ -29,6 +29,7 @@ const schema = z.object({
   price: z.enum(Object.keys(PRICE_RANGES) as [PriceRange, ...PriceRange[]]).optional().catch(undefined),
   sort: z.enum(Object.keys(SORT_OPTIONS) as [SortOption, ...SortOption[]]).catch("newest").default("newest"),
   page: z.coerce.number().int().min(1).max(500).catch(1).default(1),
+  view: z.enum(["grid", "list"]).optional().catch(undefined),
 });
 
 export type CatalogQuery = {
@@ -39,6 +40,8 @@ export type CatalogQuery = {
   price?: PriceRange;
   sort: SortOption;
   page: number;
+  /** Presentation only; "grid" is the default and omitted from URLs. */
+  view?: "grid" | "list";
 };
 
 /** Untrusted URL params → a safe, normalized catalogue query. Never throws. */
@@ -51,6 +54,7 @@ export function parseCatalogParams(raw: Raw): CatalogQuery {
     price: first(raw.price) || undefined,
     sort: first(raw.sort) || undefined,
     page: first(raw.page) || undefined,
+    view: first(raw.view) || undefined,
   });
   if (!parsed.success) return { q: "", sort: "newest", page: 1 };
   return parsed.data as CatalogQuery;
@@ -66,6 +70,7 @@ export function catalogHref(query: Partial<CatalogQuery>): string {
   if (query.price) params.set("price", query.price);
   if (query.sort && query.sort !== "newest") params.set("sort", query.sort);
   if (query.page && query.page > 1) params.set("page", String(query.page));
+  if (query.view === "list") params.set("view", "list");
   const s = params.toString();
   return s ? `/courses?${s}` : "/courses";
 }

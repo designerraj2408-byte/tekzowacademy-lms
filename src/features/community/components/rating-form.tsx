@@ -11,7 +11,7 @@ export function RatingForm({ courseId, slug, initial }: { courseId: string; slug
   const [state, action] = useActionState(rateCourseAction, IDLE);
   const [rating, setRating] = useState(initial?.rating ?? 0);
   return (
-    <form action={action} className="grid gap-3 rounded-xl border bg-card p-5">
+    <form action={action} className="grid gap-3 surface p-5">
       <input type="hidden" name="courseId" value={courseId} />
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="rating" value={rating || ""} />

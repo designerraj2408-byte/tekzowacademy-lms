@@ -28,7 +28,7 @@ async function Bookmarks() {
       {bookmarks.length === 0 ? (
         <EmptyState icon={Bookmark} title="No bookmarks yet" description="Use the Bookmark button on any lesson to save it here." />
       ) : (
-        <ul className="divide-y rounded-xl border bg-card">
+        <ul className="divide-y surface">
           {bookmarks.map((b) => (
             <li key={b.id}>
               <Link

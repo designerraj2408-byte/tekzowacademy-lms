@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { resolveSiteUrl } from "@/lib/env";
 import "./globals.css";
 
@@ -40,7 +42,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to main content
         </a>
-        {children}
+        <TooltipProvider delay={300}>{children}</TooltipProvider>
+        <Toaster />
         <ServiceWorkerRegister />
       </body>
     </html>

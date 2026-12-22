@@ -34,7 +34,7 @@ export async function TicketThread({ ticketId, staffView }: { ticketId: string; 
       </div>
       <ol className="grid gap-3">
         {(messages ?? []).map((m) => (
-          <li key={m.id} className={m.is_staff ? "rounded-xl border border-brand-cyan/40 bg-accent/40 p-4" : "rounded-xl border bg-card p-4"}>
+          <li key={m.id} className={m.is_staff ? "rounded-xl border border-brand-cyan/40 bg-accent/40 p-4" : "surface p-4"}>
             <p className="text-xs text-muted-foreground">
               <span className="font-semibold text-foreground">{m.is_staff ? "Tekzow Support" : m.profiles?.full_name || "Learner"}</span> · {dt.format(new Date(m.created_at))}
             </p>

@@ -57,56 +57,90 @@
 }
 
 /*
- * Tekzow Academy design tokens (spec section 2).
- * Brand: navy #111E46, electric cyan #1AC7FB, blue #379ECD / #4176BA,
- * white cards on a soft #F4F8FC canvas. Semantic colours are for status only.
+ * Tekzow Academy design system.
+ * Brand: navy #111E46, cyan #1AC7FB, blue #379ECD, accent blue #4176BA.
+ * Neutral canvas #F7F9FC, white cards, #E8EDF4 hairlines, #172033 text.
+ * Spacing follows the 8px grid (Tailwind 2 = 8px). Radius: 12px cards,
+ * 16px feature panels, 10px controls. Semantic colours are for status only.
  */
 :root {
   --brand-navy: #111e46;
   --brand-cyan: #1ac7fb;
   --brand-blue: #379ecd;
   --brand-blue-deep: #4176ba;
-  --brand-canvas: #f4f8fc;
+  --brand-canvas: #f7f9fc;
+  --text-strong: #172033;
 
-  --success: #15803d;
+  --success: #12805c;
   --success-foreground: #ffffff;
   --warning: #b45309;
   --warning-foreground: #ffffff;
 
   --background: var(--brand-canvas);
-  --foreground: var(--brand-navy);
+  --foreground: var(--text-strong);
   --card: #ffffff;
-  --card-foreground: var(--brand-navy);
+  --card-foreground: var(--text-strong);
   --popover: #ffffff;
-  --popover-foreground: var(--brand-navy);
+  --popover-foreground: var(--text-strong);
   --primary: var(--brand-navy);
   --primary-foreground: #ffffff;
-  --secondary: #e8f1fa;
+  --secondary: #eef3f9;
   --secondary-foreground: var(--brand-navy);
-  --muted: #eef3f9;
-  --muted-foreground: #52607f;
-  --accent: #e3f7fe;
+  --muted: #f1f4f9;
+  --muted-foreground: #64748b;
+  --accent: #eaf7fd;
   --accent-foreground: var(--brand-navy);
-  --destructive: #c62828;
-  --border: #dbe4ef;
-  --input: #cdd8e6;
+  --destructive: #d92d20;
+  --border: #e8edf4;
+  --input: #dbe2ec;
   --ring: var(--brand-cyan);
-  --chart-1: var(--brand-cyan);
-  --chart-2: var(--brand-blue-deep);
-  --chart-3: var(--brand-blue);
-  --chart-4: var(--brand-navy);
+  --chart-1: var(--brand-blue-deep);
+  --chart-2: var(--brand-cyan);
+  --chart-3: var(--brand-navy);
+  --chart-4: var(--brand-blue);
   --chart-5: #94a3b8;
   --radius: 0.75rem;
-  --sidebar: var(--brand-navy);
-  --sidebar-foreground: #d5ddef;
-  --sidebar-primary: var(--brand-cyan);
-  --sidebar-primary-foreground: var(--brand-navy);
-  --sidebar-accent: #1c2b5c;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #24346a;
+
+  /* Light, quiet sidebar (Linear/Stripe style): white, hairline border. */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #475569;
+  --sidebar-primary: var(--brand-navy);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f1f5fb;
+  --sidebar-accent-foreground: var(--brand-navy);
+  --sidebar-border: var(--border);
   --sidebar-ring: var(--brand-cyan);
+
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-raised: 0 1px 2px rgb(16 24 40 / 0.04), 0 4px 12px -2px rgb(16 24 40 / 0.06);
+  --shadow-elevated: 0 12px 32px -8px rgb(16 24 40 / 0.14), 0 2px 6px rgb(16 24 40 / 0.05);
 }
 
+@utility shadow-card {
+  box-shadow: var(--shadow-card);
+}
+@utility shadow-raised {
+  box-shadow: var(--shadow-raised);
+}
+@utility shadow-elevated {
+  box-shadow: var(--shadow-elevated);
+}
+/* Standard surface: white card, hairline border, soft shadow, 12px radius. */
+@utility surface {
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+/* Small uppercase section label above headings. */
+@utility eyebrow {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand-blue-deep);
+}
 
 @layer base {
   * {
@@ -114,6 +148,23 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3, h4 {
+    @apply tracking-tight text-balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--brand-cyan) 30%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
   html {
     @apply font-sans;

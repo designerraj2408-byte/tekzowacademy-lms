@@ -15,7 +15,7 @@ export function Invoice({ order, contact }: { order: Order; contact: { phone?: s
       <div className="flex justify-end print:hidden">
         <PrintButton />
       </div>
-      <article className="mx-auto w-full max-w-3xl rounded-xl border bg-white p-8 text-sm print:border-0 print:p-0">
+      <article className="mx-auto w-full max-w-3xl surface p-8 text-sm print:border-0 print:p-0">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b pb-6">
           <div>
             <Image src="/brand/logo.png" alt="Tekzow Academy" width={715} height={70} className="h-7 w-auto" />

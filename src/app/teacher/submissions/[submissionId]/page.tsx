@@ -53,14 +53,14 @@ async function Grade({ params }: { params: PageProps<"/teacher/submissions/[subm
         </p>
       </div>
 
-      <section className="grid gap-3 rounded-xl border bg-card p-5">
+      <section className="grid gap-3 surface p-5">
         <h2 className="font-semibold">Student&rsquo;s work</h2>
         {s.text_answer ? <p className="text-sm whitespace-pre-line">{s.text_answer}</p> : null}
         {s.file_name ? <SubmissionFileLink submissionId={s.id} name={s.file_name} size={s.file_size} /> : null}
         {!s.text_answer && !s.file_name ? <p className="text-sm text-muted-foreground">No content.</p> : null}
       </section>
 
-      <section className="grid gap-3 rounded-xl border bg-card p-5">
+      <section className="grid gap-3 surface p-5">
         <h2 className="font-semibold">Grade</h2>
         <GradeForm submissionId={s.id} maxScore={a.max_score} score={s.score === null ? null : Number(s.score)} feedback={s.feedback} />
       </section>

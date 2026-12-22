@@ -19,14 +19,14 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-xl border border-dashed bg-white px-6 py-10 text-center",
+        "flex flex-col items-center justify-center rounded-xl border border-dashed bg-card px-6 py-12 text-center",
         className,
       )}
     >
-      <span className="grid size-11 place-items-center rounded-full bg-accent text-brand-blue-deep">
+      <span className="grid size-12 place-items-center rounded-2xl bg-accent text-brand-blue-deep ring-8 ring-accent/40">
         <Icon className="size-5" aria-hidden="true" />
       </span>
-      <p className="mt-3 text-sm font-semibold">{title}</p>
+      <p className="mt-4 text-[0.9375rem] font-semibold text-foreground">{title}</p>
       {description ? <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
@@ -67,13 +67,19 @@ export function PageLoading({ label = "Loading…" }: { label?: string }) {
   return (
     <div role="status" aria-live="polite" className="grid gap-6">
       <span className="sr-only">{label}</span>
-      <div className="h-8 w-64 animate-pulse rounded-lg bg-muted" />
+      <div className="grid gap-2">
+        <div className="h-7 w-56 animate-pulse rounded-lg bg-muted" />
+        <div className="h-4 w-80 max-w-full animate-pulse rounded bg-muted" />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="h-28 animate-pulse rounded-xl bg-muted" />
+          <div key={i} className="surface h-[7.5rem] animate-pulse bg-muted/60" />
         ))}
       </div>
-      <div className="h-64 animate-pulse rounded-xl bg-muted" />
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="surface h-72 animate-pulse bg-muted/60 lg:col-span-2" />
+        <div className="surface h-72 animate-pulse bg-muted/60" />
+      </div>
     </div>
   );
 }

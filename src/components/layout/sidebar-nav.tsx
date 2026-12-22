@@ -4,10 +4,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import type { NavItem } from "./nav-config";
+import type { NavGroup } from "./nav-config";
 
 type SidebarNavProps = {
-  items: NavItem[];
+  groups: NavGroup[];
   collapsed?: boolean;
   onNavigate?: () => void;
 };
@@ -30,64 +30,62 @@ function SidebarNavWithPath(props: SidebarNavProps) {
   return <SidebarNavList {...props} pathname={pathname} />;
 }
 
-function SidebarNavList({
-  items,
-  collapsed = false,
-  onNavigate,
-  pathname,
-}: SidebarNavProps & { pathname: string | null }) {
+/** The longest nav href that prefixes the current path wins, so
+ * "/teacher/courses/new" highlights "Create Course", not "My Courses". */
+export function activeHref(groups: NavGroup[], pathname: string | null): string | null {
+  if (!pathname) return null;
+  let best: string | null = null;
+  for (const item of groups.flatMap((g) => g.items)) {
+    const match = pathname === item.href || pathname.startsWith(`${item.href}/`);
+    if (match && (!best || item.href.length > best.length)) best = item.href;
+  }
+  return best;
+}
 
+function SidebarNavList({ groups, collapsed = false, onNavigate, pathname }: SidebarNavProps & { pathname: string | null }) {
+  const current = activeHref(groups, pathname);
   return (
-    <ul className="grid gap-1">
-      {items.map((item) => {
-        const active = pathname !== null && (pathname === item.href || pathname.startsWith(`${item.href}/`));
-        const Icon = item.icon;
-        const content = (
-          <>
-            <Icon className="size-4.5 shrink-0" aria-hidden="true" />
-            <span className={cn("truncate", collapsed && "sr-only")}>{item.label}</span>
-            {item.comingSoon && !collapsed ? (
-              <span className="ml-auto rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-white/60">
-                Soon
-              </span>
-            ) : null}
-          </>
-        );
-        const base = cn(
-          "flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
-          collapsed && "justify-center px-0",
-        );
-
-        return (
-          <li key={item.href}>
-            {item.comingSoon ? (
-              <span
-                aria-disabled="true"
-                title={collapsed ? `${item.label} (coming soon)` : undefined}
-                className={cn(base, "cursor-not-allowed text-sidebar-foreground/45")}
-              >
-                {content}
-              </span>
+    <div className="grid gap-5">
+      {groups.map((group, gi) => (
+        <div key={group.label ?? gi} className="grid gap-1">
+          {group.label ? (
+            collapsed ? (
+              <div className="mx-auto mb-1 h-px w-6 bg-sidebar-border" aria-hidden="true" />
             ) : (
-              <Link
-                href={item.href}
-                onClick={onNavigate}
-                aria-current={active ? "page" : undefined}
-                title={collapsed ? item.label : undefined}
-                className={cn(
-                  base,
-                  "focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none",
-                  active
-                    ? "bg-sidebar-accent text-white before:absolute before:-ml-3 before:h-5 before:w-1 before:rounded-full before:bg-sidebar-primary"
-                    : "text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-white",
-                )}
-              >
-                {content}
-              </Link>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+              <p className="px-3 pb-1 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground/80 uppercase">{group.label}</p>
+            )
+          ) : null}
+          <ul className="grid gap-0.5">
+            {group.items.map((item) => {
+              const active = current === item.href;
+              const Icon = item.icon;
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={onNavigate}
+                    aria-current={active ? "page" : undefined}
+                    title={collapsed ? item.label : undefined}
+                    className={cn(
+                      "group/nav relative flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none",
+                      collapsed && "justify-center px-0",
+                      active
+                        ? "bg-sidebar-accent text-brand-navy before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-cyan"
+                        : "text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-brand-navy",
+                    )}
+                  >
+                    <Icon
+                      className={cn("size-[18px] shrink-0", active ? "text-brand-blue-deep" : "text-muted-foreground group-hover/nav:text-brand-navy")}
+                      aria-hidden="true"
+                    />
+                    <span className={cn("truncate", collapsed && "sr-only")}>{item.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }

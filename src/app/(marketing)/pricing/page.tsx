@@ -25,7 +25,7 @@ export default function PricingPage() {
       </p>
       <div className="mt-10 grid gap-4 md:grid-cols-3">
         {POINTS.map((p) => (
-          <div key={p.title} className="rounded-xl border bg-card p-6">
+          <div key={p.title} className="surface p-6">
             <p.icon className="size-6 text-brand-blue-deep" aria-hidden="true" />
             <h2 className="mt-3 font-semibold">{p.title}</h2>
             <p className="mt-1.5 text-sm text-muted-foreground">{p.body}</p>

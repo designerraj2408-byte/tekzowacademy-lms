@@ -48,7 +48,7 @@ async function Support() {
               <ul className="grid gap-2">
                 {tickets.map((t) => (
                   <li key={t.id}>
-                    <Link href={`/student/support/${t.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-4 hover:border-brand-cyan">
+                    <Link href={`/student/support/${t.id}`} className="flex flex-wrap items-center justify-between gap-2 surface p-4 hover:border-brand-cyan">
                       <span><span className="text-xs text-muted-foreground">#{t.ticket_number}</span> <span className="font-medium">{t.subject}</span></span>
                       <span className="flex items-center gap-2 text-xs text-muted-foreground">{dt.format(new Date(t.updated_at))}<Pill tone={TICKET_STATUS[t.status].tone}>{TICKET_STATUS[t.status].label}</Pill></span>
                     </Link>
@@ -58,7 +58,7 @@ async function Support() {
             )}
           </section>
         </div>
-        <aside className="grid content-start gap-3 rounded-xl border bg-card p-5 text-sm">
+        <aside className="grid content-start gap-3 surface p-5 text-sm">
           <h2 className="font-semibold">Other ways to reach us</h2>
           <a href={`tel:${c.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-brand-blue-deep"><Phone className="size-4" aria-hidden="true" />{c.phone}</a>
           <a href={`https://wa.me/${c.whatsapp}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-brand-blue-deep"><MessageCircle className="size-4" aria-hidden="true" />WhatsApp</a>

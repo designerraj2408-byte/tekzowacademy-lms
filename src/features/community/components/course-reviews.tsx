@@ -53,7 +53,7 @@ export async function CourseReviews({ courseId, slug }: { courseId: string; slug
       {list.length ? (
         <ul className="grid gap-3">
           {list.map((r) => (
-            <li key={r.id} className="rounded-xl border bg-card p-4">
+            <li key={r.id} className="surface p-4">
               <div className="flex items-center justify-between gap-2">
                 <Stars value={r.rating} />
                 <span className="text-xs text-muted-foreground">{dt.format(new Date(r.created_at))}</span>

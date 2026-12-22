@@ -50,7 +50,7 @@ async function Plans({ searchParams }: { searchParams: PageProps<"/student/plans
           {orders.map((o) => {
             const st = STATUS_LABEL[o.status] ?? STATUS_LABEL.created;
             return (
-              <li key={o.id} className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card p-5">
+              <li key={o.id} className="flex flex-wrap items-center justify-between gap-4 surface p-5">
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     <span>{o.order_number}</span>·<span>{dt.format(new Date(o.paid_at ?? o.created_at))}</span>

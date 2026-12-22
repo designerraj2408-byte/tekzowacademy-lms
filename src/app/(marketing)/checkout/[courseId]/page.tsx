@@ -46,7 +46,7 @@ async function CheckoutSummary({ params }: { params: PageProps<"/checkout/[cours
   const quoteError = error?.code === "P0001" ? error.message : "This course can't be purchased right now.";
 
   return (
-    <div className="mt-6 rounded-xl border bg-card p-6">
+    <div className="mt-6 surface p-6">
       <p className="text-xs font-medium text-muted-foreground">{course.category_name}</p>
       <h2 className="mt-1 text-lg font-semibold">{course.title}</h2>
       <div className="mt-4 border-t pt-4">

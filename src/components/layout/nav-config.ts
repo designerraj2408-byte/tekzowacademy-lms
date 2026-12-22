@@ -22,6 +22,9 @@ import {
   type LucideIcon,
   Star,
   Inbox,
+  Bell,
+  Compass,
+  SquarePlus,
 } from "lucide-react";
 import type { Portal } from "@/lib/permissions/roles";
 
@@ -33,50 +36,121 @@ export type NavItem = {
   comingSoon?: boolean;
 };
 
-export const PORTAL_NAV: Record<Portal, { title: string; items: NavItem[] }> = {
+export type NavGroup = { label?: string; items: NavItem[] };
+
+export const PORTAL_NAV: Record<Portal, { title: string; groups: NavGroup[] }> = {
   student: {
     title: "Student",
-    items: [
-      { label: "Dashboard", href: "/student/dashboard", icon: LayoutDashboard },
-      { label: "My Courses", href: "/student/courses", icon: BookOpen },
-      { label: "Live Classes", href: "/student/live-classes", icon: Video },
-      { label: "Assignments", href: "/student/assignments", icon: ClipboardList },
-      { label: "Quizzes", href: "/student/quizzes", icon: FileQuestion },
-      { label: "Certificates", href: "/student/certificates", icon: Award },
-      { label: "Bookmarks", href: "/student/bookmarks", icon: Bookmark },
-      { label: "My Plans", href: "/student/plans", icon: CreditCard },
-      { label: "Profile", href: "/student/profile", icon: User },
-      { label: "Support", href: "/student/support", icon: LifeBuoy },
+    groups: [
+      {
+        items: [
+          { label: "Overview", href: "/student/dashboard", icon: LayoutDashboard },
+          { label: "My Learning", href: "/student/courses", icon: BookOpen },
+          { label: "Explore Courses", href: "/courses", icon: Compass },
+        ],
+      },
+      {
+        label: "Learn",
+        items: [
+          { label: "Live Classes", href: "/student/live-classes", icon: Video },
+          { label: "Assignments", href: "/student/assignments", icon: ClipboardList },
+          { label: "Quizzes", href: "/student/quizzes", icon: FileQuestion },
+          { label: "Certificates", href: "/student/certificates", icon: Award },
+          { label: "Bookmarks", href: "/student/bookmarks", icon: Bookmark },
+        ],
+      },
+      {
+        label: "Account",
+        items: [
+          { label: "Notifications", href: "/student/notifications", icon: Bell },
+          { label: "Orders & invoices", href: "/student/plans", icon: CreditCard },
+          { label: "Help & support", href: "/student/support", icon: LifeBuoy },
+          { label: "Profile & settings", href: "/student/profile", icon: User },
+        ],
+      },
     ],
   },
   teacher: {
-    title: "Teacher",
-    items: [
-      { label: "Dashboard", href: "/teacher/dashboard", icon: LayoutDashboard },
-      { label: "Courses", href: "/teacher/courses", icon: FolderKanban },
-      { label: "Students", href: "/teacher/students", icon: Users },
-      { label: "Submissions", href: "/teacher/submissions", icon: ClipboardCheck },
-      { label: "Live Classes", href: "/teacher/live-classes", icon: Video },
+    title: "Instructor",
+    groups: [
+      {
+        items: [
+          { label: "Overview", href: "/teacher/dashboard", icon: LayoutDashboard },
+          { label: "My Courses", href: "/teacher/courses", icon: FolderKanban },
+          { label: "Create Course", href: "/teacher/courses/new", icon: SquarePlus },
+        ],
+      },
+      {
+        label: "Teach",
+        items: [
+          { label: "Students", href: "/teacher/students", icon: Users },
+          { label: "Live Classes", href: "/teacher/live-classes", icon: Video },
+          { label: "Submissions", href: "/teacher/submissions", icon: ClipboardCheck },
+        ],
+      },
+      {
+        label: "Account",
+        items: [
+          { label: "Notifications", href: "/teacher/notifications", icon: Bell },
+          { label: "Profile & settings", href: "/teacher/profile", icon: User },
+        ],
+      },
     ],
   },
   admin: {
     title: "Admin",
-    items: [
-      { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
-      { label: "Users", href: "/admin/users", icon: Users },
-      { label: "Course reviews", href: "/admin/reviews", icon: ClipboardCheck },
-      { label: "Courses", href: "/admin/courses", icon: BookOpen },
-      { label: "Categories", href: "/admin/categories", icon: Tags },
-      { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
-      { label: "Coupons", href: "/admin/coupons", icon: TicketPercent },
-      { label: "Certificates", href: "/admin/certificates", icon: Award },
-      { label: "Student ratings", href: "/admin/ratings", icon: Star },
-      { label: "Support", href: "/admin/support", icon: LifeBuoy },
-      { label: "Messages", href: "/admin/messages", icon: Inbox },
-      { label: "Reports", href: "/admin/reports", icon: BarChart3 },
-      { label: "Announcements", href: "/admin/announcements", icon: Megaphone },
-      { label: "Audit Logs", href: "/admin/audit-logs", icon: ScrollText },
-      { label: "Settings", href: "/admin/settings", icon: Settings },
+    groups: [
+      {
+        items: [
+          { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
+          { label: "Reports", href: "/admin/reports", icon: BarChart3 },
+        ],
+      },
+      {
+        label: "People",
+        items: [
+          { label: "Users", href: "/admin/users", icon: Users },
+          { label: "Help & support", href: "/admin/support", icon: LifeBuoy },
+          { label: "Contact messages", href: "/admin/messages", icon: Inbox },
+        ],
+      },
+      {
+        label: "Learning",
+        items: [
+          { label: "Courses", href: "/admin/courses", icon: BookOpen },
+          { label: "Course reviews", href: "/admin/reviews", icon: ClipboardCheck },
+          { label: "Categories", href: "/admin/categories", icon: Tags },
+          { label: "Certificates", href: "/admin/certificates", icon: Award },
+          { label: "Student ratings", href: "/admin/ratings", icon: Star },
+        ],
+      },
+      {
+        label: "Payments",
+        items: [
+          { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
+          { label: "Coupons", href: "/admin/coupons", icon: TicketPercent },
+        ],
+      },
+      {
+        label: "Platform",
+        items: [
+          { label: "Announcements", href: "/admin/announcements", icon: Megaphone },
+          { label: "Website & settings", href: "/admin/settings", icon: Settings },
+          { label: "Audit log", href: "/admin/audit-logs", icon: ScrollText },
+        ],
+      },
+      {
+        label: "Account",
+        items: [
+          { label: "Notifications", href: "/admin/notifications", icon: Bell },
+          { label: "Profile & settings", href: "/admin/profile", icon: User },
+        ],
+      },
     ],
   },
 };
+
+/** Flat list (used by tests and quick lookups). */
+export function portalNavItems(portal: Portal): NavItem[] {
+  return PORTAL_NAV[portal].groups.flatMap((g) => g.items);
+}

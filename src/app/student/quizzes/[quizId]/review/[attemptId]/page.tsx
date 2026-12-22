@@ -35,7 +35,7 @@ async function Review({ params }: { params: PageProps<"/student/quizzes/[quizId]
         <ArrowLeft className="size-4" aria-hidden="true" />
         Back to quiz
       </Link>
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card p-6">
+      <section className="flex flex-wrap items-center justify-between gap-4 surface p-6">
         <div>
           <h1 className="text-xl font-semibold">Your result</h1>
           <p className="mt-1 text-3xl font-semibold tabular-nums">
@@ -53,7 +53,7 @@ async function Review({ params }: { params: PageProps<"/student/quizzes/[quizId]
           const given = r.answers[q.id] ?? [];
           const right = isAnswerCorrect(given, q.correct);
           return (
-            <li key={q.id} className="rounded-xl border bg-card p-5">
+            <li key={q.id} className="surface p-5">
               <p className="flex items-start gap-2">
                 {right ? (
                   <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-label="Correct" />

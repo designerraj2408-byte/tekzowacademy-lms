@@ -36,7 +36,7 @@ async function Ratings() {
       ) : (
         <ul className="grid gap-3">
           {data.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 rounded-xl border bg-card p-4">
+            <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 surface p-4">
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="font-semibold">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>

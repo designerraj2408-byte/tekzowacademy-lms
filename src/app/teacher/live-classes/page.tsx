@@ -48,7 +48,7 @@ async function LiveClasses() {
             g.items.length ? (
               <section key={g.label} className="grid gap-2">
                 <h2 className="text-sm font-semibold text-muted-foreground">{g.label}</h2>
-                <ul className="divide-y rounded-xl border bg-card">
+                <ul className="divide-y surface">
                   {g.items.map((r) => (
                     <li key={r.id}>
                       <Link href={`/teacher/live-classes/${r.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4 text-sm hover:bg-muted/50">

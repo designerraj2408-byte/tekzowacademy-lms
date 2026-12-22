@@ -32,7 +32,7 @@ async function Assignments() {
       {items.length === 0 ? (
         <EmptyState icon={ClipboardList} title="No assignments yet" description="Assignments from your courses will appear here." />
       ) : (
-        <ul className="divide-y rounded-xl border bg-card">
+        <ul className="divide-y surface">
           {items.map((a) => {
             const overdue = !a.submission && a.dueAt && new Date(a.dueAt).getTime() < now;
             return (

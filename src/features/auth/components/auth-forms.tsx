@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { MailCheck } from "lucide-react";
 import { useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -25,7 +26,7 @@ export function LoginForm() {
   const [state, action, pending] = useActionState(signInAction, initialFormState);
 
   return (
-    <form action={action} className="grid gap-4" noValidate>
+    <form action={action} className="grid gap-5" noValidate>
       <input type="hidden" name="next" value={next} />
       <FormMessage
         status={state.status !== "idle" ? state.status : linkError ? "error" : "idle"}
@@ -51,7 +52,7 @@ export function LoginForm() {
         />
         <Link
           href="/forgot-password"
-          className="justify-self-end text-xs font-medium text-brand-blue-deep hover:underline"
+          className="justify-self-end text-xs font-medium text-brand-blue-deep hover:text-brand-navy"
         >
           Forgot password?
         </Link>
@@ -61,7 +62,7 @@ export function LoginForm() {
         New to Tekzow Academy?{" "}
         <Link
           href={next ? `/register?next=${encodeURIComponent(next)}` : "/register"}
-          className="font-medium text-brand-blue-deep hover:underline"
+          className="font-medium text-brand-blue-deep hover:text-brand-navy"
         >
           Create an account
         </Link>
@@ -77,9 +78,21 @@ export function RegisterForm() {
 
   if (state.status === "success") {
     return (
-      <div className="grid gap-4">
-        <FormMessage status="success" message={state.message} />
-        <Link href="/login" className="text-center text-sm font-medium text-brand-blue-deep hover:underline">
+      <div role="status" className="grid justify-items-center gap-4 text-center">
+        <span className="grid size-14 place-items-center rounded-2xl bg-accent text-brand-blue-deep ring-8 ring-accent/40">
+          <MailCheck className="size-6" aria-hidden="true" />
+        </span>
+        <div>
+          <p className="text-lg font-semibold text-foreground">Check your email</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">{state.message}</p>
+        </div>
+        <ol className="grid w-full gap-2 rounded-xl bg-muted/60 p-4 text-left text-sm text-muted-foreground">
+          <li>1. Open the email from Tekzow Academy.</li>
+          <li>2. Click <span className="font-medium text-foreground">Confirm your email</span>.</li>
+          <li>3. You&apos;ll be signed in and taken to your dashboard.</li>
+        </ol>
+        <p className="text-xs text-muted-foreground">Can&apos;t find it? Check your spam folder.</p>
+        <Link href="/login" className="text-sm font-medium text-brand-blue-deep hover:text-brand-navy">
           Back to log in
         </Link>
       </div>
@@ -87,7 +100,7 @@ export function RegisterForm() {
   }
 
   return (
-    <form action={action} className="grid gap-4" noValidate>
+    <form action={action} className="grid gap-5" noValidate>
       <input type="hidden" name="next" value={next} />
       <FormMessage status={state.status} message={state.message} />
       <FormField
@@ -127,7 +140,7 @@ export function RegisterForm() {
       <SubmitButton pending={pending}>Create account</SubmitButton>
       <p className="text-center text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-brand-blue-deep hover:underline">
+        <Link href="/login" className="font-medium text-brand-blue-deep hover:text-brand-navy">
           Log in
         </Link>
       </p>
@@ -139,7 +152,7 @@ export function ForgotPasswordForm() {
   const [state, action, pending] = useActionState(forgotPasswordAction, initialFormState);
 
   return (
-    <form action={action} className="grid gap-4" noValidate>
+    <form action={action} className="grid gap-5" noValidate>
       <FormMessage status={state.status} message={state.message} />
       {state.status !== "success" ? (
         <>
@@ -155,7 +168,7 @@ export function ForgotPasswordForm() {
           <SubmitButton pending={pending}>Send reset link</SubmitButton>
         </>
       ) : null}
-      <Link href="/login" className="text-center text-sm font-medium text-brand-blue-deep hover:underline">
+      <Link href="/login" className="text-center text-sm font-medium text-brand-blue-deep hover:text-brand-navy">
         Back to log in
       </Link>
     </form>
@@ -166,7 +179,7 @@ export function ResetPasswordForm() {
   const [state, action, pending] = useActionState(resetPasswordAction, initialFormState);
 
   return (
-    <form action={action} className="grid gap-4" noValidate>
+    <form action={action} className="grid gap-5" noValidate>
       <FormMessage status={state.status} message={state.message} />
       <FormField
         label="New password"

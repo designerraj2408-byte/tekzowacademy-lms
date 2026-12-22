@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Bell } from "lucide-react";
 import {
@@ -28,6 +29,8 @@ function timeAgo(iso: string) {
 export function NotificationBellClient({ items, unread }: { items: Item[]; unread: number }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const portal = usePathname()?.split("/")[1];
+  const allHref = portal === "student" || portal === "teacher" || portal === "admin" ? `/${portal}/notifications` : null;
 
   const markAll = () =>
     startTransition(async () => {
@@ -83,6 +86,14 @@ export function NotificationBellClient({ items, unread }: { items: Item[]; unrea
             ))}
           </DropdownMenuGroup>
         )}
+        {allHref ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem render={<Link href={allHref as never} />} className="justify-center text-sm font-medium text-brand-blue-deep">
+              View all notifications
+            </DropdownMenuItem>
+          </>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );

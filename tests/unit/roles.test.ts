@@ -58,3 +58,21 @@ describe("portalForPath", () => {
     expect(portalForPath("/")).toBeNull();
   });
 });
+
+describe("portal navigation", async () => {
+  const { PORTAL_NAV, portalNavItems } = await import("@/components/layout/nav-config");
+  const { activeHref } = await import("@/components/layout/sidebar-nav");
+  it("every portal link stays inside its portal (or the public catalogue)", () => {
+    for (const portal of ["student", "teacher", "admin"] as const) {
+      for (const item of portalNavItems(portal)) {
+        expect(item.href.startsWith(`/${portal}/`) || item.href === "/courses").toBe(true);
+      }
+    }
+  });
+  it("highlights the most specific matching item", () => {
+    const groups = PORTAL_NAV.teacher.groups;
+    expect(activeHref(groups, "/teacher/courses/new")).toBe("/teacher/courses/new");
+    expect(activeHref(groups, "/teacher/courses/abc/curriculum")).toBe("/teacher/courses");
+    expect(activeHref(groups, "/elsewhere")).toBeNull();
+  });
+});

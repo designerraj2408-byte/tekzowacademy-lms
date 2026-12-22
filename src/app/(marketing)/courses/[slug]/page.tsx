@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Check, ChevronRight, Clock, FileText, Globe, Layers, PlayCircle, Video } from "lucide-react";
-import { CourseThumbnail, formatDuration } from "@/features/courses/components/course-card";
+import { Award, Check, Clock, FileText, Globe, Infinity, Layers, Lock, PlayCircle, Smartphone, Video } from "lucide-react";
+import { Breadcrumbs } from "@/components/layout/dashboard-parts";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { CourseCard, CourseThumbnail, LevelBadge, formatDuration } from "@/features/courses/components/course-card";
 import { PriceTag } from "@/features/courses/components/price-tag";
 import { EnrollCta, EnrollCtaFallback } from "@/features/learning/components/enroll-cta";
 import { CourseReviews } from "@/features/community/components/course-reviews";
 import { FORMAT_LABEL, LEVEL_LABEL } from "@/features/courses/constants";
-import { getCourseBySlug, getPublishedCourseSlugs, type CourseDetail } from "@/features/courses/queries";
+import { getCourseBySlug, getPublishedCourseSlugs, searchCatalog, type CourseDetail } from "@/features/courses/queries";
 import { publicStorageUrl } from "@/lib/storage";
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -56,211 +58,269 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
   if (!course) notFound();
 
   const lessonCount = course.sections.reduce((n, s) => n + s.lessons.length, 0);
+  const previewCount = course.sections.reduce((n, s) => n + s.lessons.filter((l) => l.is_preview).length, 0);
   const duration = formatDuration(course.duration_minutes);
+  const anchors = [
+    { id: "overview", label: "Overview" },
+    { id: "curriculum", label: "Curriculum" },
+    ...(course.instructors.length ? [{ id: "instructor", label: "Instructor" }] : []),
+    { id: "reviews", label: "Reviews" },
+  ];
+
+  const purchase = (
+    <div className="surface overflow-hidden shadow-raised">
+      <CourseThumbnail path={course.thumbnail_path} title={course.title} priority sizes="(min-width: 1024px) 380px, 100vw" />
+      <div className="grid gap-4 p-5 sm:p-6">
+        <PriceTag size="lg" priceMinor={course.pricing?.price_minor} saleMinor={course.pricing?.sale_price_minor} currency={course.pricing?.currency} />
+        <Suspense fallback={<EnrollCtaFallback />}>
+          <EnrollCta
+            courseId={course.id}
+            slug={course.slug}
+            hasPricing={Boolean(course.pricing)}
+            isFree={(course.pricing?.sale_price_minor ?? course.pricing?.price_minor) === 0}
+          />
+        </Suspense>
+        <ul className="grid gap-2.5 border-t pt-4 text-sm text-muted-foreground">
+          {course.pricing ? (
+            <li className="flex items-center gap-2.5">
+              <Infinity className="size-4 text-brand-blue-deep" aria-hidden="true" />
+              {course.pricing.access_type === "lifetime" ? "Lifetime access" : `${course.pricing.validity_days} days of access`}
+            </li>
+          ) : null}
+          {lessonCount ? (
+            <li className="flex items-center gap-2.5"><PlayCircle className="size-4 text-brand-blue-deep" aria-hidden="true" />{lessonCount} lessons{previewCount ? ` · ${previewCount} free preview` : ""}</li>
+          ) : null}
+          {duration ? <li className="flex items-center gap-2.5"><Clock className="size-4 text-brand-blue-deep" aria-hidden="true" />{duration} of learning</li> : null}
+          <li className="flex items-center gap-2.5"><Smartphone className="size-4 text-brand-blue-deep" aria-hidden="true" />Learn on desktop, tablet and phone</li>
+          <li className="flex items-center gap-2.5"><Award className="size-4 text-brand-blue-deep" aria-hidden="true" />Verifiable certificate on completion</li>
+        </ul>
+      </div>
+    </div>
+  );
 
   return (
     <>
       <CourseJsonLd course={course} />
-      <section className="bg-brand-navy text-white">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:py-14">
+      <section className="relative overflow-hidden border-b bg-white">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(50rem_24rem_at_90%_-20%,rgba(26,199,251,0.10),transparent_60%)]" />
+        <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12 lg:px-8 lg:py-14">
           <div>
-            <nav aria-label="Breadcrumb" className="text-sm text-white/60">
-              <ol className="flex flex-wrap items-center gap-1">
-                <li>
-                  <Link href="/courses" className="hover:text-white">
-                    Courses
-                  </Link>
-                </li>
-                <ChevronRight className="size-3.5" aria-hidden="true" />
-                <li>
-                  <Link href={`/courses?category=${course.category.slug}`} className="hover:text-white">
-                    {course.category.name}
-                  </Link>
-                </li>
-              </ol>
-            </nav>
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{course.title}</h1>
-            {course.short_description ? (
-              <p className="mt-3 max-w-2xl text-lg text-white/75">{course.short_description}</p>
-            ) : null}
-            <dl className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80">
-              <Meta icon={Layers} label="Level" value={LEVEL_LABEL[course.level]} />
-              <Meta icon={Video} label="Format" value={FORMAT_LABEL[course.format]} />
-              <Meta icon={Globe} label="Language" value={course.language} />
-              {duration ? <Meta icon={Clock} label="Duration" value={duration} /> : null}
-              {lessonCount ? <Meta icon={PlayCircle} label="Lessons" value={String(lessonCount)} /> : null}
-            </dl>
+            <Breadcrumbs items={[{ label: "Courses", href: "/courses" }, { label: course.category.name, href: `/courses?category=${course.category.slug}` }, { label: course.title }]} />
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <LevelBadge level={course.level} />
+              <span className="inline-flex h-6 items-center rounded-full bg-muted px-2.5 text-xs font-medium text-muted-foreground">{FORMAT_LABEL[course.format]}</span>
+            </div>
+            <h1 className="mt-4 text-3xl leading-tight font-semibold text-foreground sm:text-4xl">{course.title}</h1>
+            {course.short_description ? <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">{course.short_description}</p> : null}
             {course.instructors.length ? (
-              <p className="mt-4 text-sm text-white/70">
-                Taught by <span className="font-medium text-white">{course.instructors.map((i) => i.name).join(", ")}</span>
+              <p className="mt-6 flex items-center gap-3 text-sm text-muted-foreground">
+                <span className="flex -space-x-2" aria-hidden="true">
+                  {course.instructors.slice(0, 3).map((i) => (
+                    <span key={i.name} className="grid size-8 place-items-center rounded-full bg-brand-navy text-[11px] font-semibold text-white ring-2 ring-white">{initials(i.name)}</span>
+                  ))}
+                </span>
+                <span>Taught by <span className="font-medium text-foreground">{course.instructors.map((i) => i.name).join(", ")}</span></span>
               </p>
             ) : null}
+            <dl className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <Fact icon={Layers} label="Level" value={LEVEL_LABEL[course.level]} />
+              <Fact icon={Video} label="Format" value={FORMAT_LABEL[course.format]} />
+              <Fact icon={Clock} label="Duration" value={duration ?? "Self-paced"} />
+              <Fact icon={Globe} label="Language" value={course.language} />
+            </dl>
           </div>
+          <div className="lg:pt-2">{purchase}</div>
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="grid gap-10 lg:order-1">
-          {course.outcomes.length ? (
-            <Section title="What you'll learn">
-              <ul className="grid gap-3 sm:grid-cols-2">
-                {course.outcomes.map((o) => (
-                  <li key={o} className="flex gap-2 text-sm">
-                    <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
-                    {o}
+      <nav aria-label="On this page" className="sticky top-16 z-30 border-b bg-white/90 backdrop-blur-md">
+        <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6 lg:px-8">
+          {anchors.map((a) => (
+            <li key={a.id}>
+              <a href={`#${a.id}`} className="inline-flex h-12 items-center border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:border-brand-cyan hover:text-foreground">
+                {a.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12 lg:px-8 lg:py-12">
+        <div className="grid min-w-0 gap-12">
+          <div id="overview" className="grid scroll-mt-32 gap-12">
+            {course.outcomes.length ? (
+              <Section title="What you'll learn">
+                <ul className="surface grid gap-x-6 gap-y-3 p-5 sm:grid-cols-2 sm:p-6">
+                  {course.outcomes.map((o) => (
+                    <li key={o} className="flex gap-3 text-sm text-foreground">
+                      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-success/10 text-success"><Check className="size-3.5" strokeWidth={2.5} aria-hidden="true" /></span>
+                      {o}
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            ) : null}
+            {course.description ? (
+              <Section title="About this course">
+                <div className="grid max-w-3xl gap-4 text-[0.9375rem] leading-relaxed text-foreground/85">
+                  {course.description.split(/\n{2,}/).map((para, i) => <p key={i} className="whitespace-pre-line">{para}</p>)}
+                </div>
+              </Section>
+            ) : null}
+            {course.prerequisites.length ? (
+              <Section title="Prerequisites">
+                <ul className="grid gap-2.5 text-sm text-foreground">
+                  {course.prerequisites.map((p) => (
+                    <li key={p} className="flex gap-3"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-brand-blue-deep" aria-hidden="true" />{p}</li>
+                  ))}
+                </ul>
+              </Section>
+            ) : null}
+          </div>
+
+          <Section id="curriculum" title="Curriculum" description={course.sections.length ? `${course.sections.length} ${course.sections.length === 1 ? "module" : "modules"} · ${lessonCount} ${lessonCount === 1 ? "lesson" : "lessons"}${duration ? ` · ${duration}` : ""}` : undefined}>
+            {course.sections.length === 0 ? (
+              <p className="surface p-5 text-sm text-muted-foreground">The syllabus will be published soon.</p>
+            ) : (
+              <Accordion multiple defaultValue={[course.sections[0].id]} className="surface overflow-hidden">
+                {course.sections.map((s, i) => (
+                  <AccordionItem key={s.id} value={s.id}>
+                    <AccordionTrigger className="items-center gap-4 rounded-none px-5 py-4 hover:bg-muted/40">
+                      <span className="flex min-w-0 flex-1 items-center gap-3">
+                        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-muted text-xs font-semibold text-muted-foreground tabular-nums">{i + 1}</span>
+                        <span className="truncate text-[0.9375rem] font-semibold text-foreground">{s.title}</span>
+                      </span>
+                      <span className="mr-2 shrink-0 text-xs font-normal text-muted-foreground">
+                        {s.lessons.length} {s.lessons.length === 1 ? "lesson" : "lessons"}
+                      </span>
+                    </AccordionTrigger>
+                    <AccordionContent className="pb-0">
+                      {s.lessons.length ? (
+                        <ul className="border-t bg-muted/20 px-3 py-2">
+                          {s.lessons.map((l) => (
+                            <li key={l.id} className="flex items-center gap-3 rounded-lg px-2 py-2.5 text-sm">
+                              {l.lesson_type === "video" ? (
+                                <PlayCircle className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                              ) : (
+                                <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                              )}
+                              {l.is_preview ? (
+                                <Link href={`/student/learn/${course.id}/${l.id}`} className="min-w-0 flex-1 truncate font-medium text-brand-blue-deep hover:text-brand-navy">{l.title}</Link>
+                              ) : (
+                                <span className="min-w-0 flex-1 truncate text-foreground">{l.title}</span>
+                              )}
+                              {l.is_preview ? <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-brand-blue-deep">Preview</span> : <Lock className="size-3.5 shrink-0 text-muted-foreground/60" aria-label="Enrol to unlock" />}
+                              {l.duration_seconds ? (
+                                <span className="w-12 shrink-0 text-right text-xs text-muted-foreground tabular-nums">{Math.max(1, Math.round(l.duration_seconds / 60))} min</span>
+                              ) : null}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="border-t px-5 py-3 text-sm text-muted-foreground">Lessons coming soon.</p>
+                      )}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            )}
+          </Section>
+
+          {course.instructors.length ? (
+            <Section id="instructor" title={course.instructors.length > 1 ? "Your instructors" : "Your instructor"}>
+              <ul className="grid gap-4 sm:grid-cols-2">
+                {course.instructors.map((i) => (
+                  <li key={i.name} className="surface flex items-center gap-4 p-5">
+                    <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-blue-deep to-brand-navy text-sm font-semibold text-white" aria-hidden="true">{initials(i.name)}</span>
+                    <div>
+                      <p className="font-semibold text-foreground">{i.name}</p>
+                      <p className="text-sm text-muted-foreground">Tekzow Academy mentor</p>
+                    </div>
                   </li>
                 ))}
               </ul>
             </Section>
           ) : null}
 
-          {course.description ? (
-            <Section title="About this course">
-              <div className="grid gap-3 text-sm leading-relaxed text-foreground/90">
-                {course.description.split(/\n{2,}/).map((para, i) => (
-                  <p key={i} className="whitespace-pre-line">
-                    {para}
-                  </p>
-                ))}
-              </div>
-            </Section>
-          ) : null}
-
-          {course.prerequisites.length ? (
-            <Section title="Prerequisites">
-              <ul className="grid list-disc gap-1.5 pl-5 text-sm">
-                {course.prerequisites.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
-
-          <Section title="Syllabus">
-            {course.sections.length === 0 ? (
-              <p className="text-sm text-muted-foreground">The syllabus will be published soon.</p>
-            ) : (
-              <div className="divide-y rounded-xl border bg-card">
-                {course.sections.map((s, i) => (
-                  <details key={s.id} open={i === 0} className="group">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-medium focus-visible:outline-none">
-                      <span>
-                        <span className="mr-2 text-sm text-muted-foreground">Module {i + 1}</span>
-                        {s.title}
-                      </span>
-                      <span className="shrink-0 text-xs text-muted-foreground">
-                        {s.lessons.length} {s.lessons.length === 1 ? "lesson" : "lessons"}
-                      </span>
-                    </summary>
-                    {s.lessons.length ? (
-                      <ul className="grid gap-1 px-4 pb-4">
-                        {s.lessons.map((l) => (
-                          <li key={l.id} className="flex items-center gap-3 rounded-md px-2 py-1.5 text-sm">
-                            {l.lesson_type === "video" ? (
-                              <PlayCircle className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                            ) : (
-                              <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                            )}
-                            {l.is_preview ? (
-                              <Link
-                                href={`/student/learn/${course.id}/${l.id}`}
-                                className="flex-1 font-medium text-brand-blue-deep hover:underline"
-                              >
-                                {l.title}
-                              </Link>
-                            ) : (
-                              <span className="flex-1">{l.title}</span>
-                            )}
-                            {l.is_preview ? (
-                              <span className="rounded-md bg-accent px-1.5 py-0.5 text-xs font-medium">Preview</span>
-                            ) : null}
-                            {l.duration_seconds ? (
-                              <span className="text-xs text-muted-foreground tabular-nums">
-                                {Math.max(1, Math.round(l.duration_seconds / 60))} min
-                              </span>
-                            ) : null}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </details>
-                ))}
-              </div>
-            )}
-          </Section>
-
           {course.faq.length ? (
-            <Section title="FAQ">
-              <div className="divide-y rounded-xl border bg-card">
+            <Section title="Frequently asked questions">
+              <Accordion className="surface px-5">
                 {course.faq.map((f) => (
-                  <details key={f.question} className="p-4">
-                    <summary className="cursor-pointer font-medium">{f.question}</summary>
-                    <p className="mt-2 text-sm whitespace-pre-line text-muted-foreground">{f.answer}</p>
-                  </details>
+                  <AccordionItem key={f.question} value={f.question}>
+                    <AccordionTrigger className="py-4 text-[0.9375rem]">{f.question}</AccordionTrigger>
+                    <AccordionContent className="pb-4 text-sm whitespace-pre-line text-muted-foreground">{f.answer}</AccordionContent>
+                  </AccordionItem>
                 ))}
-              </div>
+              </Accordion>
             </Section>
           ) : null}
-          <Section title="Student reviews">
-            <Suspense fallback={<div className="h-24 animate-pulse rounded-xl bg-muted" aria-hidden="true" />}>
+
+          <Section id="reviews" title="Student reviews">
+            <Suspense fallback={<div className="surface h-24 animate-pulse bg-muted/60" aria-hidden="true" />}>
               <CourseReviews courseId={course.id} slug={course.slug} />
             </Suspense>
           </Section>
         </div>
 
-        <aside className="lg:order-2 lg:-mt-48">
-          <div className="sticky top-24 overflow-hidden rounded-xl border bg-card shadow-md">
-            <CourseThumbnail
-              path={course.thumbnail_path}
-              title={course.title}
-              categoryName={course.category.name}
-              priority
-              sizes="380px"
-            />
-            <div className="grid gap-4 p-5">
-              <PriceTag
-                size="lg"
-                priceMinor={course.pricing?.price_minor}
-                saleMinor={course.pricing?.sale_price_minor}
-                currency={course.pricing?.currency}
+        <aside className="hidden lg:block" aria-label="Enrol">
+          <div className="surface sticky top-32 grid gap-4 p-5">
+            <p className="line-clamp-2 text-sm font-semibold text-foreground">{course.title}</p>
+            <PriceTag priceMinor={course.pricing?.price_minor} saleMinor={course.pricing?.sale_price_minor} currency={course.pricing?.currency} />
+            <Suspense fallback={<EnrollCtaFallback />}>
+              <EnrollCta
+                courseId={course.id}
+                slug={course.slug}
+                hasPricing={Boolean(course.pricing)}
+                isFree={(course.pricing?.sale_price_minor ?? course.pricing?.price_minor) === 0}
               />
-              <Suspense fallback={<EnrollCtaFallback />}>
-                <EnrollCta
-                  courseId={course.id}
-                  slug={course.slug}
-                  hasPricing={Boolean(course.pricing)}
-                  isFree={(course.pricing?.sale_price_minor ?? course.pricing?.price_minor) === 0}
-                />
-              </Suspense>
-              {course.pricing ? (
-                <p className="text-xs text-muted-foreground">
-                  {course.pricing.access_type === "lifetime"
-                    ? "Lifetime access to course content."
-                    : `Access for ${course.pricing.validity_days} days from enrolment.`}
-                </p>
-              ) : null}
-            </div>
+            </Suspense>
           </div>
         </aside>
       </div>
+
+      <Suspense fallback={null}>
+        <RelatedCourses categorySlug={course.category.slug} excludeId={course.id} />
+      </Suspense>
     </>
   );
 }
 
-function Meta({ icon: Icon, label, value }: { icon: typeof Clock; label: string; value: string }) {
+async function RelatedCourses({ categorySlug, excludeId }: { categorySlug: string; excludeId: string }) {
+  const { courses } = await searchCatalog({ q: "", category: categorySlug, sort: "newest", page: 1 });
+  const related = courses.filter((c) => c.id !== excludeId).slice(0, 3);
+  if (!related.length) return null;
   return (
-    <div className="flex items-center gap-1.5">
-      <Icon className="size-4 text-brand-cyan" aria-hidden="true" />
-      <dt className="sr-only">{label}</dt>
-      <dd>{value}</dd>
+    <section aria-labelledby="related-title" className="border-t bg-white py-14">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <h2 id="related-title" className="text-xl font-semibold text-foreground">Related courses</h2>
+        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {related.map((c) => <CourseCard key={c.id} course={c} />)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function initials(name: string) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
+}
+
+function Fact({ icon: Icon, label, value }: { icon: typeof Clock; label: string; value: string }) {
+  return (
+    <div className="surface flex flex-col-reverse gap-1 p-3.5">
+      <dd className="text-sm font-semibold text-foreground">{value}</dd>
+      <dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><Icon className="size-3.5 text-brand-blue-deep" aria-hidden="true" />{label}</dt>
     </div>
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ id, title, description, children }: { id?: string; title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section>
-      <h2 className="mb-4 text-xl font-semibold tracking-tight">{title}</h2>
+    <section id={id} className="scroll-mt-32">
+      <div className="mb-5">
+        <h2 className="text-xl font-semibold text-foreground">{title}</h2>
+        {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+      </div>
       {children}
     </section>
   );
@@ -297,7 +357,7 @@ function CourseJsonLd({ course }: { course: CourseDetail }) {
 function DetailSkeleton() {
   return (
     <div aria-hidden="true">
-      <div className="h-64 animate-pulse bg-brand-navy/90" />
+      <div className="h-72 animate-pulse border-b bg-white" />
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6">
         <div className="h-40 animate-pulse rounded-xl bg-muted" />
         <div className="h-64 animate-pulse rounded-xl bg-muted" />

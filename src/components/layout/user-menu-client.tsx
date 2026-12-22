@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useTransition } from "react";
-import { ChevronDown, LogOut } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ChevronDown, LogOut, UserRound } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -30,12 +31,14 @@ function initials(name: string, email: string) {
 
 export function UserMenuClient({ user }: { user: UserMenuData }) {
   const [pending, startTransition] = useTransition();
+  const portal = usePathname()?.split("/")[1];
+  const profileHref = portal === "student" || portal === "teacher" || portal === "admin" ? `/${portal}/profile` : null;
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex items-center gap-2 rounded-lg p-1 pr-2 text-left hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
         <Avatar className="size-8">
-          <AvatarFallback className="bg-brand-navy text-xs font-semibold text-white">
+          <AvatarFallback className="bg-gradient-to-br from-brand-blue-deep to-brand-navy text-xs font-semibold text-white">
             {initials(user.name, user.email)}
           </AvatarFallback>
         </Avatar>
@@ -52,6 +55,15 @@ export function UserMenuClient({ user }: { user: UserMenuData }) {
             <span className="truncate font-normal">{user.email}</span>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
+        {profileHref ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem render={<Link href={profileHref as never} />}>
+              <UserRound aria-hidden="true" />
+              Profile &amp; settings
+            </DropdownMenuItem>
+          </>
+        ) : null}
         {user.portals.length > 1 ? (
           <>
             <DropdownMenuSeparator />

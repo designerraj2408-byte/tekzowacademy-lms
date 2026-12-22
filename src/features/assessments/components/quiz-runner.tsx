@@ -117,7 +117,7 @@ export function QuizRunner({
 
       <ol className="grid gap-4">
         {questions.map((q, i) => (
-          <li key={q.id} className="rounded-xl border bg-card p-5">
+          <li key={q.id} className="surface p-5">
             <fieldset className="grid gap-3">
               <legend className="mb-2 grid gap-1">
                 <span className="text-xs text-muted-foreground">

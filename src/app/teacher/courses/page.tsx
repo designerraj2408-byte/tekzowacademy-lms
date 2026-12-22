@@ -45,7 +45,7 @@ async function Courses() {
               <li key={c.id}>
                 <Link
                   href={`/teacher/courses/${c.id}`}
-                  className="flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  className="flex h-full flex-col overflow-hidden surface transition-shadow hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
                   <div className="relative aspect-video bg-gradient-to-br from-brand-navy to-brand-blue-deep">
                     {img ? <Image src={img} alt="" fill sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw" className="object-cover" /> : null}

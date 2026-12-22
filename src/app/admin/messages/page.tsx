@@ -32,7 +32,7 @@ async function Messages() {
       ) : (
         <ul className="grid gap-3">
           {data.map((m) => (
-            <li key={m.id} className="grid gap-2 rounded-xl border bg-card p-5">
+            <li key={m.id} className="grid gap-2 surface p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm">
                   <span className="font-semibold">{m.name}</span> · <a href={`mailto:${m.email}`} className="text-brand-blue-deep hover:underline">{m.email}</a>

@@ -206,11 +206,19 @@ export async function listStudentLiveClasses() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("live_classes")
-    .select("id, title, description, starts_at, ends_at, timezone, status, meeting_url, meeting_provider, courses!inner(title)")
+    .select("id, title, description, starts_at, ends_at, timezone, status, meeting_url, meeting_provider, course_id, instructor_id, courses!inner(title)")
     .order("starts_at", { ascending: true })
     .limit(200);
   if (error) throw new Error(`Failed to load live classes: ${error.message}`);
-  return data ?? [];
+  const rows = data ?? [];
+  // Instructor names come from the public instructor list (profiles are private).
+  const courseIds = [...new Set(rows.map((r) => r.course_id))];
+  const names = new Map<string, string>();
+  if (courseIds.length) {
+    const { data: inst } = await supabase.rpc("get_course_instructors", { _course_ids: courseIds });
+    for (const i of inst ?? []) names.set(i.instructor_id, i.full_name);
+  }
+  return rows.map((r) => ({ ...r, instructorName: names.get(r.instructor_id) ?? null }));
 }
 
 /** Admin review queue. */

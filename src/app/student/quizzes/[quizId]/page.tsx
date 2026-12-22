@@ -72,7 +72,7 @@ async function Quiz({ params, searchParams }: PageProps<"/student/quizzes/[quizI
       </div>
 
       {quiz.instructions ? (
-        <section className="grid gap-2 rounded-xl border bg-card p-5 text-sm leading-relaxed">
+        <section className="grid gap-2 surface p-5 text-sm leading-relaxed">
           {toParagraphs(quiz.instructions).map((p, i) => (
             <p key={i} className="whitespace-pre-line">
               {p}
@@ -104,7 +104,7 @@ async function Quiz({ params, searchParams }: PageProps<"/student/quizzes/[quizI
       {submitted.length ? (
         <section className="grid gap-3">
           <h2 className="font-semibold">Your attempts</h2>
-          <ul className="divide-y rounded-xl border bg-card">
+          <ul className="divide-y surface">
             {submitted.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4 text-sm">
                 <span className="font-medium">Attempt {a.attempt_number}</span>

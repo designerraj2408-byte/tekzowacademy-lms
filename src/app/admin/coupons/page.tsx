@@ -35,7 +35,7 @@ async function Coupons() {
         {coupons.map((c) => {
           const expired = c.expired;
           return (
-            <details key={c.id} className="group rounded-xl border bg-card">
+            <details key={c.id} className="group surface">
               <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="font-mono font-semibold">{c.code}</span>

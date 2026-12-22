@@ -19,7 +19,7 @@ export function Pagination({ query, pageCount }: { query: CatalogQuery; pageCoun
   if (pageCount <= 1) return null;
   const current = Math.min(query.page, pageCount);
   const item =
-    "inline-flex h-9 min-w-9 items-center justify-center rounded-lg border bg-white px-3 text-sm font-medium hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
+    "inline-flex h-9 min-w-9 items-center justify-center rounded-[10px] border bg-card px-3 text-sm font-medium shadow-card hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
 
   return (
     <nav aria-label="Pagination" className="mt-10 flex flex-wrap items-center justify-center gap-1.5">

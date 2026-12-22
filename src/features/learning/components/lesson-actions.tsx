@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Bookmark, BookmarkCheck, CheckCircle2, ChevronLeft, ChevronRight, Circle } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { setBookmarkAction, setLessonCompletedAction, updateProgressAction } from "../actions";
 import { setWatchState, useWatchState, watchedPercent, type WatchSnapshot } from "../watch-store";
@@ -68,8 +68,8 @@ function WatchMeter({ lessonId, initial }: { lessonId: string; initial: WatchSna
         <span>Watched {pct}%</span>
         <span>{state.durationSeconds ? "Complete unlocks at 90%" : "Play the video to start"}</span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-        <div className="h-full rounded-full bg-brand-blue-deep transition-[width]" style={{ width: `${pct}%` }} />
+      <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+        <div className="h-full rounded-full bg-brand-blue-deep transition-[width] duration-700" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -129,11 +129,11 @@ export function LessonActions({
       }
     });
 
-  const navClass = cn(buttonVariants({ variant: "outline" }), "h-9 max-w-[45%] min-w-0");
+  const navClass = "group flex max-w-[48%] min-w-0 items-center gap-3 rounded-[10px] border bg-card px-3 py-2.5 shadow-card transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none";
 
   return (
-    <div className="grid gap-3">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="grid gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         {canTrack ? (
           <>
             {unlocked ? (
@@ -141,8 +141,8 @@ export function LessonActions({
                 type="button"
                 onClick={toggleComplete}
                 disabled={pending}
-                variant={isDone ? "secondary" : "default"}
-                className="h-9 px-3"
+                variant={isDone ? "outline" : "default"}
+                className={cn(isDone && "border-success/30 bg-success/5 text-success hover:bg-success/10")}
                 aria-pressed={isDone}
               >
                 {isDone ? <CheckCircle2 className="text-success" aria-hidden="true" /> : <Circle aria-hidden="true" />}
@@ -153,10 +153,9 @@ export function LessonActions({
             ) : null}
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               onClick={toggleBookmark}
               disabled={pending}
-              className="h-9 px-3"
               aria-pressed={isMarked}
             >
               {isMarked ? <BookmarkCheck className="text-brand-blue-deep" aria-hidden="true" /> : <Bookmark aria-hidden="true" />}
@@ -170,19 +169,25 @@ export function LessonActions({
           {error}
         </p>
       ) : null}
-      <div className="flex items-center justify-between gap-2 border-t pt-4">
+      <div className="flex items-stretch justify-between gap-3">
         {prev ? (
           <Link href={`/student/learn/${courseId}/${prev.lesson_id}`} className={navClass}>
-            <ChevronLeft aria-hidden="true" />
-            <span className="truncate">{prev.lesson_title}</span>
+            <ChevronLeft className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
+            <span className="min-w-0">
+              <span className="block text-xs text-muted-foreground">Previous</span>
+              <span className="block truncate text-sm font-medium text-foreground">{prev.lesson_title}</span>
+            </span>
           </Link>
         ) : (
           <span />
         )}
         {next ? (
-          <Link href={`/student/learn/${courseId}/${next.lesson_id}`} className={cn(navClass, "ml-auto")}>
-            <span className="truncate">{next.lesson_title}</span>
-            <ChevronRight aria-hidden="true" />
+          <Link href={`/student/learn/${courseId}/${next.lesson_id}`} className={cn(navClass, "ml-auto text-right")}>
+            <span className="min-w-0">
+              <span className="block text-xs text-muted-foreground">Next lesson</span>
+              <span className="block truncate text-sm font-medium text-foreground">{next.lesson_title}</span>
+            </span>
+            <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </Link>
         ) : null}
       </div>

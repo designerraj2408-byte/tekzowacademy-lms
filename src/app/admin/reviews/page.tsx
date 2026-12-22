@@ -31,7 +31,7 @@ async function Reviews() {
       ) : (
         <ul className="grid gap-4">
           {courses.map((c) => (
-            <li key={c.id} className="grid gap-4 rounded-xl border bg-card p-5 lg:grid-cols-[1fr_420px]">
+            <li key={c.id} className="grid gap-4 surface p-5 lg:grid-cols-[1fr_420px]">
               <div className="grid content-start gap-1">
                 <p className="text-xs text-muted-foreground">
                   {c.categories?.name} · submitted <LocalTime iso={c.updated_at} />

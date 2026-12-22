@@ -36,8 +36,8 @@ export function LessonTabs({
   const base = useId();
 
   return (
-    <div className="rounded-xl border bg-card">
-      <div role="tablist" aria-label="Lesson tools" className="flex overflow-x-auto border-b px-2">
+    <div className="surface">
+      <div role="tablist" aria-label="Lesson tools" className="flex gap-1 overflow-x-auto border-b px-3">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -48,8 +48,8 @@ export function LessonTabs({
             aria-controls={`${base}-${t.id}-panel`}
             onClick={() => setTab(t.id)}
             className={cn(
-              "-mb-px border-b-2 px-4 py-3 text-sm font-medium whitespace-nowrap focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-              tab === t.id ? "border-brand-cyan text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+              "-mb-px border-b-2 px-3 py-3.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none",
+              tab === t.id ? "border-brand-navy text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
             {t.label}
@@ -59,7 +59,7 @@ export function LessonTabs({
           </button>
         ))}
       </div>
-      <div id={`${base}-${tab}-panel`} role="tabpanel" aria-labelledby={`${base}-${tab}-tab`} className="p-5">
+      <div id={`${base}-${tab}-panel`} role="tabpanel" aria-labelledby={`${base}-${tab}-tab`} className="p-5 sm:p-6">
         {tab === "notes" ? (
           canTrack ? (
             <NotesPanel key={lessonId} lessonId={lessonId} initial={note} initialSavedAt={noteUpdatedAt} />
@@ -112,7 +112,7 @@ function NotesPanel({ lessonId, initial, initialSavedAt }: { lessonId: string; i
         onBlur={() => dirty && save()}
         maxLength={20_000}
         rows={8}
-        className="w-full rounded-lg border border-input bg-white p-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="w-full rounded-[10px] border border-input bg-card p-3 text-sm leading-relaxed shadow-card outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
         placeholder="Write key points, questions or code snippets…"
       />
       <div className="flex items-center gap-3">
@@ -166,7 +166,7 @@ function ResourcesPanel({ resources }: { resources: PlayerData["resources"] }) {
       ) : null}
       <ul className="grid gap-2">
         {resources.map((r) => (
-          <li key={r.id} className="flex items-center gap-3 rounded-lg border p-3">
+          <li key={r.id} className="flex items-center gap-3 rounded-[10px] border p-3 transition-colors hover:bg-muted/40">
             {r.kind === "link" ? (
               <Link2 className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             ) : (

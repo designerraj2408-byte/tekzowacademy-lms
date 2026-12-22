@@ -15,7 +15,7 @@ type Row = {
 export function RosterTable({ rows }: { rows: Row[] }) {
   if (rows.length === 0) return <p className="text-sm text-muted-foreground">No students enrolled yet.</p>;
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card">
+    <div className="overflow-x-auto surface">
       <table className="w-full text-sm">
         <caption className="sr-only">Enrolled students and their progress</caption>
         <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">

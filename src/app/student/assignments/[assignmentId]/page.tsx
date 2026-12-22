@@ -64,7 +64,7 @@ async function Assignment({ params }: { params: PageProps<"/student/assignments/
       </div>
 
       {a.instructions ? (
-        <section className="grid gap-3 rounded-xl border bg-card p-5 text-sm leading-relaxed">
+        <section className="grid gap-3 surface p-5 text-sm leading-relaxed">
           <h2 className="font-semibold">Instructions</h2>
           {toParagraphs(a.instructions).map((p, i) => (
             <p key={i} className="whitespace-pre-line">
@@ -75,7 +75,7 @@ async function Assignment({ params }: { params: PageProps<"/student/assignments/
       ) : null}
 
       {s ? (
-        <section className="grid gap-3 rounded-xl border bg-card p-5">
+        <section className="grid gap-3 surface p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold">Your submission</h2>
             {graded ? (
@@ -102,7 +102,7 @@ async function Assignment({ params }: { params: PageProps<"/student/assignments/
       ) : null}
 
       {canSubmit ? (
-        <section className="grid gap-3 rounded-xl border bg-card p-5">
+        <section className="grid gap-3 surface p-5">
           <h2 className="font-semibold">{s ? "Resubmit" : "Submit your work"}</h2>
           {s && graded ? (
             <p className="text-sm text-warning">Resubmitting replaces your graded work and clears the current grade.</p>

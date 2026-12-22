@@ -57,7 +57,7 @@ async function Certificates() {
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2">
               {(certs ?? []).map((c) => (
-                <li key={c.id} className="flex items-start gap-3 rounded-xl border bg-card p-4">
+                <li key={c.id} className="flex items-start gap-3 surface p-4">
                   <Award className="mt-0.5 size-6 shrink-0 text-brand-blue-deep" aria-hidden="true" />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{c.course_title}</p>
@@ -81,7 +81,7 @@ async function Certificates() {
             <h2 id="progress-title" className="font-semibold">In progress</h2>
             <ul className="grid gap-2">
               {inProgress.map((c) => (
-                <li key={c.courseId} className="rounded-xl border bg-card p-4">
+                <li key={c.courseId} className="surface p-4">
                   <div className="flex justify-between text-sm"><span className="font-medium">{c.title}</span><span>{c.progress.percent}%</span></div>
                   <div className="mt-2 h-2 rounded-full bg-muted"><div className="h-full rounded-full bg-brand-blue-deep" style={{ width: `${c.progress.percent}%` }} /></div>
                 </li>

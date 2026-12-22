@@ -28,7 +28,7 @@ async function Quizzes() {
       {items.length === 0 ? (
         <EmptyState icon={FileQuestion} title="No quizzes yet" description="Quizzes from your courses will appear here." />
       ) : (
-        <ul className="divide-y rounded-xl border bg-card">
+        <ul className="divide-y surface">
           {items.map((q) => (
             <li key={q.id}>
               <Link
