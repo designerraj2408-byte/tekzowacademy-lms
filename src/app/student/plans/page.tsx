@@ -44,7 +44,7 @@ async function Plans({ searchParams }: { searchParams: PageProps<"/student/plans
         </div>
       ) : null}
       {orders.length === 0 ? (
-        <EmptyState title="No purchases yet" description="Courses you buy will appear here with their invoices." action={<Link href="/courses" className={cn(buttonVariants(), "h-9 px-4")}>Browse courses</Link>} />
+        <EmptyState art="generic" title="No purchases yet" description="Courses you buy will appear here with their invoices." action={<Link href="/courses" className={cn(buttonVariants(), "h-9 px-4")}>Browse courses</Link>} />
       ) : (
         <ul className="grid gap-3">
           {orders.map((o) => {

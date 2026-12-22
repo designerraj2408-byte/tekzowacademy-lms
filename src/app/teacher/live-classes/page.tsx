@@ -38,7 +38,7 @@ async function LiveClasses() {
         </Link>
       </div>
       {rows.length === 0 ? (
-        <EmptyState icon={Video} title="No live classes yet" description="Schedule a class for one of your courses." />
+        <EmptyState art="live" icon={Video} title="No live classes yet" description="Schedule a class for one of your courses." />
       ) : (
         <div className="grid gap-6">
           {[

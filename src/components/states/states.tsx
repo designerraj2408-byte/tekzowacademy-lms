@@ -3,18 +3,27 @@ import { Inbox, ShieldAlert, type LucideIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+const ART = {
+  courses: "/brand/illustrations/empty-courses.webp",
+  live: "/brand/illustrations/empty-live-class.webp",
+  generic: "/brand/illustrations/empty-generic.webp",
+} as const;
+
 export function EmptyState({
   icon: Icon = Inbox,
   title,
   description,
   action,
   className,
+  art,
 }: {
   icon?: LucideIcon;
   title: string;
   description?: string;
   action?: React.ReactNode;
   className?: string;
+  /** Optional illustration instead of the icon. */
+  art?: "courses" | "live" | "generic";
 }) {
   return (
     <div
@@ -23,9 +32,14 @@ export function EmptyState({
         className,
       )}
     >
-      <span className="grid size-12 place-items-center rounded-2xl bg-accent text-brand-blue-deep ring-8 ring-accent/40">
-        <Icon className="size-5" aria-hidden="true" />
-      </span>
+      {art ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={ART[art]} alt="" width={220} height={165} className="animate-in-up h-auto w-44 sm:w-52" />
+      ) : (
+        <span className="grid size-12 place-items-center rounded-2xl bg-accent text-brand-blue-deep ring-8 ring-accent/40">
+          <Icon className="size-5" aria-hidden="true" />
+        </span>
+      )}
       <p className="mt-4 text-[0.9375rem] font-semibold text-foreground">{title}</p>
       {description ? <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}

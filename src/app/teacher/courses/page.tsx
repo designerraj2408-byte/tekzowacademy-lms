@@ -36,7 +36,7 @@ async function Courses() {
         </Link>
       </div>
       {courses.length === 0 ? (
-        <EmptyState icon={FolderKanban} title="No courses yet" description="Create your first course to start building lessons." />
+        <EmptyState art="courses" icon={FolderKanban} title="No courses yet" description="Create your first course to start building lessons." />
       ) : (
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {courses.map((c) => {

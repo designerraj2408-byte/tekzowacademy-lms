@@ -121,6 +121,7 @@ export function HeroBanner({
   image,
   imageAlt = "",
   aside,
+  photo,
 }: {
   eyebrow?: string;
   title: React.ReactNode;
@@ -129,7 +130,24 @@ export function HeroBanner({
   image?: string;
   imageAlt?: string;
   aside?: React.ReactNode;
+  /** Full-bleed banner photo (subject on the right, light space on the left). */
+  photo?: string;
 }) {
+  if (photo) {
+    return (
+      <section className="animate-in-up relative isolate overflow-hidden rounded-2xl border border-[#d6ebf7] bg-[#eef8fe] shadow-card">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photo} alt="" className="absolute inset-0 -z-10 size-full object-cover object-[78%_center] transition-transform duration-[1.2s] ease-out hover:scale-[1.02]" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#eef8fe] via-[#eef8fe]/85 to-transparent sm:via-[#eef8fe]/40 lg:from-[#eef8fe]/90 lg:via-transparent" aria-hidden="true" />
+        <div className="max-w-xl p-6 sm:p-8 lg:min-h-64 lg:p-10">
+          {eyebrow ? <p className="text-sm font-medium text-brand-blue-deep">{eyebrow}</p> : null}
+          <h1 className="mt-1 text-[1.75rem] leading-tight font-bold text-brand-navy sm:text-[2.125rem]">{title}</h1>
+          {description ? <p className="mt-2 max-w-md text-[0.9375rem] text-[#3b4a68]">{description}</p> : null}
+          {actions ? <div className="mt-6 flex flex-wrap gap-3">{actions}</div> : null}
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="animate-in-up relative isolate overflow-hidden rounded-2xl border border-[#d6ebf7] bg-gradient-to-r from-[#e3f4fd] via-[#eef8fe] to-[#f7fbff] shadow-card">
       {/* Diagonal brand stripes */}

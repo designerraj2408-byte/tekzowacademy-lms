@@ -69,7 +69,7 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
 
   const purchase = (
     <div className="surface overflow-hidden shadow-raised">
-      <CourseThumbnail path={course.thumbnail_path} title={course.title} priority sizes="(min-width: 1024px) 380px, 100vw" />
+      <CourseThumbnail path={course.thumbnail_path} title={course.title} category={course.category.name} priority sizes="(min-width: 1024px) 380px, 100vw" />
       <div className="grid gap-4 p-5 sm:p-6">
         <PriceTag size="lg" priceMinor={course.pricing?.price_minor} saleMinor={course.pricing?.sale_price_minor} currency={course.pricing?.currency} />
         <Suspense fallback={<EnrollCtaFallback />}>

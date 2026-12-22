@@ -53,7 +53,7 @@ async function Certificates() {
         <section aria-labelledby="earned-title" className="grid gap-3">
           <h2 id="earned-title" className="font-semibold">Earned</h2>
           {(certs ?? []).length === 0 ? (
-            <EmptyState title="No certificates yet" description="Finish a course to earn your first certificate." />
+            <EmptyState art="courses" title="No certificates yet" description="Finish a course to earn your first certificate." />
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2">
               {(certs ?? []).map((c) => (

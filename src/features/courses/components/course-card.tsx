@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Clock, GraduationCap, MonitorPlay } from "lucide-react";
+import { ArrowRight, BookOpen, Clock, MonitorPlay } from "lucide-react";
 import { publicStorageUrl } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { FORMAT_LABEL, LEVEL_LABEL } from "../constants";
@@ -29,32 +29,51 @@ export function LevelBadge({ level, className }: { level: CatalogCourse["level"]
   );
 }
 
+/** Category artwork used when a course has no uploaded thumbnail. */
+const CATEGORY_ART: [RegExp, string][] = [
+  [/full.?stack|web|develop|programm|coding/i, "full-stack"],
+  [/business|management|entrepreneur/i, "business"],
+  [/marketing|social/i, "digital-marketing"],
+  [/cloud|devops|aws/i, "cloud"],
+  [/robot|iot|electronic/i, "robotics"],
+  [/personality|soft skill|communication|english|spoken/i, "personality"],
+  [/graphic/i, "graphic-design"],
+  [/ui|ux|product design/i, "uiux"],
+  [/3d|blender|maya/i, "3d-design"],
+  [/vfx|video|film|animation/i, "vfx"],
+  [/game/i, "game-dev"],
+  [/hack|cyber|security/i, "ethical-hacking"],
+];
+
+export function categoryArt(category?: string | null): string {
+  const hit = category ? CATEGORY_ART.find(([re]) => re.test(category)) : undefined;
+  return `/brand/thumbnails/${hit?.[1] ?? "full-stack"}.webp`;
+}
+
 export function CourseThumbnail({
   path,
   title,
   categoryName,
+  category,
   priority = false,
   sizes,
   className,
 }: {
   path: string | null;
   title: string;
+  /** Shown as a badge on the image. */
   categoryName?: string;
+  /** Picks the fallback artwork when there's no uploaded thumbnail. */
+  category?: string | null;
   priority?: boolean;
   sizes: string;
   className?: string;
 }) {
-  const url = publicStorageUrl("course-thumbnails", path);
+  const url = publicStorageUrl("course-thumbnails", path) ?? categoryArt(category ?? categoryName);
   return (
     <div className={cn("relative aspect-[16/9] overflow-hidden bg-brand-navy", className)}>
-      {url ? (
-        <Image src={url} alt="" fill sizes={sizes} priority={priority} className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-      ) : (
-        <div className="flex h-full items-end bg-[radial-gradient(circle_at_80%_15%,rgba(26,199,251,0.30),transparent_55%)] p-4">
-          <GraduationCap className="size-8 text-brand-cyan" aria-hidden="true" />
-          <span className="sr-only">{title}</span>
-        </div>
-      )}
+      <Image src={url} alt="" fill sizes={sizes} priority={priority} className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+      <span className="sr-only">{title}</span>
       {categoryName ? (
         <span className="absolute top-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-medium text-brand-navy shadow-card backdrop-blur">
           {categoryName}
@@ -115,6 +134,7 @@ export function CourseCard({ course, priority = false, layout = "grid" }: { cour
         <CourseThumbnail
           path={course.thumbnail_path}
           title={course.title}
+          category={course.category_name}
           priority={priority}
           sizes="(min-width: 640px) 288px, 100vw"
           className="shrink-0 sm:aspect-auto sm:w-72"

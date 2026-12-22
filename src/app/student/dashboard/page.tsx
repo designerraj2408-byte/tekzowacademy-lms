@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, Bell, CalendarClock, CheckCircle2, ClipboardList, Clock, Compass, GraduationCap, PlayCircle, Trophy, Video } from "lucide-react";
@@ -96,7 +97,7 @@ async function StudentDashboard() {
               ? "You've finished all your courses. Ready for your next challenge?"
               : "Start your learning journey with Tekzow Academy. Pick your first course to begin."
         }
-        image="/brand/hero-1.png"
+        photo="/brand/dashboard/hero-student.webp"
         actions={
           <>
             {next ? (
@@ -126,6 +127,7 @@ async function StudentDashboard() {
               <FeaturedCourse course={next} />
             ) : (
               <EmptyState
+                art="courses"
                 className="border-0 bg-transparent py-6"
                 icon={PlayCircle}
                 title={courses.length ? "All caught up" : "No courses yet"}
@@ -209,9 +211,8 @@ async function StudentDashboard() {
           </Panel>
 
           <section className="animate-in-up relative overflow-hidden rounded-2xl border border-[#d6ebf7] bg-gradient-to-br from-[#e3f4fd] to-[#f3faff] p-5">
-            <Trophy className="pointer-events-none absolute -right-3 -bottom-3 size-24 text-brand-cyan/15" aria-hidden="true" />
-            <div className="relative flex items-start gap-3">
-              <span className="animate-float grid size-11 shrink-0 place-items-center rounded-xl bg-brand-navy text-[#f2c14e]"><Trophy className="size-5" aria-hidden="true" /></span>
+            <div className="relative flex items-center gap-4">
+              <Image src="/brand/illustrations/trophy.webp" alt="" width={88} height={88} className="animate-float size-20 shrink-0 drop-shadow-[0_8px_16px_rgba(17,30,70,0.18)]" />
               <div>
                 <p className="font-semibold text-brand-navy">{(certs.count ?? 0) > 0 ? "You're doing great!" : completedCourses ? "Almost there!" : "Keep going!"}</p>
                 <p className="mt-0.5 text-sm text-[#3b4a68]">

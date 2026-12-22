@@ -63,7 +63,7 @@ async function AdminDashboard({ searchParams }: PageProps<"/admin/dashboard">) {
         eyebrow="Admin workspace"
         title={<>Welcome back, {access.user.fullName.split(" ")[0] || "Admin"}!</>}
         description="Live numbers for Tekzow Academy. Nothing here is estimated."
-        image="/brand/hero-2.png"
+        photo="/brand/dashboard/hero-admin.webp"
         actions={
           <>
             <Link href="/admin/reports" className={cn(buttonVariants({ variant: "brand", size: "lg" }), "shine")}>Open reports <ArrowRight aria-hidden="true" /></Link>

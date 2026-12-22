@@ -30,7 +30,7 @@ async function Assignments() {
     <>
       <PageHeader title="Assignments" description="Work to submit for your enrolled courses." />
       {items.length === 0 ? (
-        <EmptyState icon={ClipboardList} title="No assignments yet" description="Assignments from your courses will appear here." />
+        <EmptyState art="generic" icon={ClipboardList} title="No assignments yet" description="Assignments from your courses will appear here." />
       ) : (
         <ul className="divide-y surface">
           {items.map((a) => {

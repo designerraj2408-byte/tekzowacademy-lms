@@ -45,7 +45,7 @@ export function MyCourseRow({ course }: { course: MyCourse }) {
       className="group flex items-center gap-4 rounded-xl p-3 transition-colors hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
     >
       <div className="w-28 shrink-0 overflow-hidden rounded-lg sm:w-36">
-        <CourseThumbnail path={course.thumbnailPath} title={course.title} sizes="144px" />
+        <CourseThumbnail path={course.thumbnailPath} title={course.title} category={course.categoryName} sizes="144px" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-foreground">{course.title}</p>
@@ -75,7 +75,7 @@ export function FeaturedCourse({ course }: { course: MyCourse }) {
   return (
     <div className="grid gap-5 sm:grid-cols-[minmax(0,15rem)_1fr] sm:items-center">
       <Link href={href} className="group relative block overflow-hidden rounded-xl focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none">
-        <CourseThumbnail path={course.thumbnailPath} title={course.title} sizes="240px" />
+        <CourseThumbnail path={course.thumbnailPath} title={course.title} category={course.categoryName} sizes="240px" />
         <span className="absolute top-3 left-3 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-brand-navy shadow-card">{percent}% complete</span>
         <span className="absolute inset-0 grid place-items-center bg-brand-navy/20 transition-colors group-hover:bg-brand-navy/35">
           <span className="grid size-12 place-items-center rounded-full border-2 border-white/90 bg-brand-navy/60 text-white backdrop-blur transition-transform duration-300 group-hover:scale-110">
@@ -112,7 +112,7 @@ export function MyCourseTile({ course }: { course: MyCourse }) {
   return (
     <article className="group surface hover-lift flex flex-col overflow-hidden">
       <div className="relative">
-        <CourseThumbnail path={course.thumbnailPath} title={course.title} sizes="(min-width: 1280px) 260px, 50vw" />
+        <CourseThumbnail path={course.thumbnailPath} title={course.title} category={course.categoryName} sizes="(min-width: 1280px) 260px, 50vw" />
         <span className={cn("absolute top-2.5 right-2.5 rounded-full px-2.5 py-0.5 text-xs font-semibold shadow-card", state.cls)}>{state.label}</span>
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">

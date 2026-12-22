@@ -26,7 +26,7 @@ async function Quizzes() {
     <>
       <PageHeader title="Quizzes" description="Check your understanding. Scores are calculated on the server." />
       {items.length === 0 ? (
-        <EmptyState icon={FileQuestion} title="No quizzes yet" description="Quizzes from your courses will appear here." />
+        <EmptyState art="generic" icon={FileQuestion} title="No quizzes yet" description="Quizzes from your courses will appear here." />
       ) : (
         <ul className="divide-y surface">
           {items.map((q) => (

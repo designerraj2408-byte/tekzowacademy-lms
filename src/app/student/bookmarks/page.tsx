@@ -26,7 +26,7 @@ async function Bookmarks() {
     <>
       <PageHeader title="Bookmarks" description="Lessons you've saved to revisit." />
       {bookmarks.length === 0 ? (
-        <EmptyState icon={Bookmark} title="No bookmarks yet" description="Use the Bookmark button on any lesson to save it here." />
+        <EmptyState art="generic" icon={Bookmark} title="No bookmarks yet" description="Use the Bookmark button on any lesson to save it here." />
       ) : (
         <ul className="divide-y surface">
           {bookmarks.map((b) => (

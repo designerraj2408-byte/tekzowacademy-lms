@@ -59,7 +59,7 @@ async function TeacherDashboard() {
             ? <>You have <span className="font-semibold text-brand-navy">{stats.to_grade} {stats.to_grade === 1 ? "submission" : "submissions"}</span> waiting for grading.</>
             : "Build courses, run live classes and follow how your students are doing."
         }
-        image="/brand/cta.png"
+        photo="/brand/dashboard/hero-instructor.webp"
         actions={
           <>
             <Link href="/teacher/courses/new" className={cn(buttonVariants({ variant: "brand", size: "lg" }), "shine")}><Plus aria-hidden="true" /> Create course</Link>
@@ -80,6 +80,7 @@ async function TeacherDashboard() {
           <Panel title="My courses" action={<PanelLink href="/teacher/courses">All courses</PanelLink>} bodyClassName="p-0">
             {courses.length === 0 ? (
               <EmptyState
+                art="courses"
                 className="m-5"
                 icon={FolderKanban}
                 title="No courses yet"
@@ -92,7 +93,7 @@ async function TeacherDashboard() {
                   <li key={c.id}>
                     <Link href={`/teacher/courses/${c.id}`} className="flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-muted/50">
                       <div className="hidden w-24 shrink-0 overflow-hidden rounded-lg sm:block">
-                        <CourseThumbnail path={c.thumbnailPath} title={c.title} sizes="96px" />
+                        <CourseThumbnail path={c.thumbnailPath} title={c.title} category={c.categoryName} sizes="96px" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-foreground">{c.title}</p>

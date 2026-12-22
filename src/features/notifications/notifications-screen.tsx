@@ -29,7 +29,7 @@ export async function NotificationsScreen({ portal }: { portal: Portal }) {
         actions={unread ? <MarkAllRead /> : undefined}
       />
       {items.length === 0 ? (
-        <EmptyState icon={Bell} title="No notifications yet" description="Grades, enrolments, class updates and replies will show up here." />
+        <EmptyState art="generic" icon={Bell} title="No notifications yet" description="Grades, enrolments, class updates and replies will show up here." />
       ) : (
         <ul className="surface divide-y overflow-hidden">
           {items.map((n) => {

@@ -99,7 +99,7 @@ async function LiveClasses() {
         </div>
       ) : null}
       {rows.length === 0 ? (
-        <EmptyState icon={Video} title="No live classes yet" description="When your instructors schedule a class it will appear here, and you'll get a notification." />
+        <EmptyState art="live" icon={Video} title="No live classes yet" description="When your instructors schedule a class it will appear here, and you'll get a notification." />
       ) : (
         <Tabs defaultValue="upcoming">
           <TabsList className="mb-5">
@@ -108,7 +108,7 @@ async function LiveClasses() {
           </TabsList>
           <TabsContent value="upcoming">
             {upcoming.length === 0 ? (
-              <EmptyState icon={CalendarClock} title="Nothing scheduled right now" description="Check back soon, or watch your notifications." />
+              <EmptyState art="live" icon={CalendarClock} title="Nothing scheduled right now" description="Check back soon, or watch your notifications." />
             ) : (
               <ul className="grid gap-3">{upcoming.map((r) => <ClassCard key={r.id} r={r} now={now} />)}</ul>
             )}

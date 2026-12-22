@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BarChart3, GraduationCap, SquarePlus } from "lucide-react";
 import type { Portal } from "@/lib/permissions/roles";
@@ -15,9 +16,13 @@ export function SidebarPromo({ portal, onNavigate }: { portal: Portal; onNavigat
   return (
     <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#1a2b63] to-[#0f1c45] p-4 text-center">
       <div className="pointer-events-none absolute -top-10 -right-10 size-28 rounded-full bg-brand-cyan/20 blur-2xl" aria-hidden="true" />
-      <span className="animate-float mx-auto grid size-11 place-items-center rounded-xl bg-brand-cyan/15 text-brand-cyan">
-        <Icon className="size-6" aria-hidden="true" />
-      </span>
+      {portal === "student" ? (
+        <Image src="/brand/illustrations/sidebar-promo.webp" alt="" width={96} height={96} className="animate-float mx-auto size-20 drop-shadow-[0_10px_20px_rgba(26,199,251,0.35)]" />
+      ) : (
+        <span className="animate-float mx-auto grid size-11 place-items-center rounded-xl bg-brand-cyan/15 text-brand-cyan">
+          <Icon className="size-6" aria-hidden="true" />
+        </span>
+      )}
       <p className="mt-3 text-sm font-semibold text-white">{p.title}</p>
       <p className="mt-0.5 text-xs text-white/60">{p.text}</p>
       <Link

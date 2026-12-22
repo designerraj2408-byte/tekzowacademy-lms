@@ -29,6 +29,7 @@ async function MyCourses() {
       <PageHeader title="My Courses" description="Courses you're enrolled in." />
       {courses.length === 0 ? (
         <EmptyState
+          art="courses"
           icon={BookOpen}
           title="You haven't enrolled in a course yet"
           description="Browse the catalogue to find your first course."

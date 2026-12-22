@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Award, BadgeCheck, PlayCircle } from "lucide-react";
 import { BrandMark } from "@/components/layout/brand-mark";
-import { STATS, TESTIMONIALS } from "@/features/marketing/site-content";
+import { STATS } from "@/features/marketing/site-content";
 
 const POINTS = [
   { icon: PlayCircle, text: "Video lessons, notes and resources you can resume anywhere" },
@@ -11,7 +11,6 @@ const POINTS = [
 ];
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
-  const t = TESTIMONIALS[2];
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <main id="main" className="flex flex-col px-4 py-6 sm:px-10">
@@ -30,7 +29,8 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         </p>
       </main>
       <aside aria-hidden="true" className="relative hidden overflow-hidden bg-brand-navy p-12 text-white lg:flex lg:flex-col">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_10%,rgba(26,199,251,0.28),transparent_50%),radial-gradient(circle_at_10%_100%,rgba(65,118,186,0.35),transparent_45%)]" />
+        <Image src="/brand/auth-panel.webp" alt="" fill sizes="50vw" className="animate-in-fade object-cover object-bottom" priority />
+        <div className="absolute inset-0 bg-gradient-to-b from-brand-navy from-15% via-brand-navy/10 via-50% to-brand-navy/80" />
         <div className="relative max-w-lg">
           <p className="text-xs font-semibold tracking-[0.08em] text-brand-cyan uppercase">Tekzow Academy</p>
           <p className="mt-4 text-[2rem] leading-tight font-semibold">Learn. Build. Get hired.</p>
@@ -44,10 +44,6 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
           </ul>
         </div>
         <div className="relative mt-auto grid gap-6">
-          <figure className="max-w-lg rounded-2xl border border-white/10 bg-white/[0.06] p-6 backdrop-blur">
-            <blockquote className="text-[0.9375rem] leading-relaxed text-white/90">&ldquo;{t.quote}&rdquo;</blockquote>
-            <figcaption className="mt-4 text-sm"><span className="font-semibold">{t.name}</span> <span className="text-white/60">· {t.role}</span></figcaption>
-          </figure>
           <div className="flex items-end justify-between gap-6">
             <dl className="flex gap-8">
               {STATS.slice(0, 2).map((s) => (
@@ -57,7 +53,6 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
                 </div>
               ))}
             </dl>
-            <Image src="/brand/hero-2.png" alt="" width={400} height={486} className="-mb-12 h-56 w-auto" />
           </div>
         </div>
       </aside>
