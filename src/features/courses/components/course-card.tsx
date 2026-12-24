@@ -31,6 +31,8 @@ export function LevelBadge({ level, className }: { level: CatalogCourse["level"]
 
 /** Category artwork used when a course has no uploaded thumbnail. */
 const CATEGORY_ART: [RegExp, string][] = [
+  [/game/i, "game-dev"],
+  [/\bai\b|artificial|machine learning/i, "robotics"],
   [/full.?stack|web|develop|programm|coding/i, "full-stack"],
   [/business|management|entrepreneur/i, "business"],
   [/marketing|social/i, "digital-marketing"],
@@ -38,10 +40,9 @@ const CATEGORY_ART: [RegExp, string][] = [
   [/robot|iot|electronic/i, "robotics"],
   [/personality|soft skill|communication|english|spoken/i, "personality"],
   [/graphic/i, "graphic-design"],
-  [/ui|ux|product design/i, "uiux"],
+  [/\bui\b|\bux\b|product design/i, "uiux"],
   [/3d|blender|maya/i, "3d-design"],
   [/vfx|video|film|animation/i, "vfx"],
-  [/game/i, "game-dev"],
   [/hack|cyber|security/i, "ethical-hacking"],
 ];
 
@@ -177,25 +178,32 @@ export function CourseCard({ course, priority = false, layout = "grid" }: { cour
 
   return (
     <article className="group surface relative flex flex-col overflow-hidden hover-lift has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/40">
-      <CourseThumbnail
-        path={course.thumbnail_path}
-        title={course.title}
-        categoryName={course.category_name}
-        priority={priority}
-        sizes="(min-width: 1280px) 384px, (min-width: 640px) 50vw, 100vw"
-      />
-      <div className="flex flex-1 flex-col gap-3 p-5">
+      <div className="p-3 pb-0">
+        <CourseThumbnail
+          path={course.thumbnail_path}
+          title={course.title}
+          category={course.category_name}
+          priority={priority}
+          sizes="(min-width: 1280px) 384px, (min-width: 640px) 50vw, 100vw"
+          className="rounded-xl"
+        />
+      </div>
+      <div className="flex flex-1 flex-col gap-2.5 p-5 pt-4">
         <div className="flex items-center justify-between gap-2">
-          <LevelBadge level={course.level} />
-          <RatingBadge avg={course.rating_avg} count={course.rating_count} />
+          <span className="truncate rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-brand-blue-deep">{course.category_name}</span>
+          <LevelBadge level={course.level} className="shrink-0" />
         </div>
-        <h3 className="line-clamp-2 text-base leading-snug font-semibold text-foreground">{title}</h3>
+        <h3 className="line-clamp-2 text-[1.0625rem] leading-snug font-bold text-brand-navy-deep">{title}</h3>
+        {course.short_description ? <p className="line-clamp-2 text-[0.8125rem] leading-relaxed text-muted-foreground">{course.short_description}</p> : null}
         <Instructor names={course.instructors} />
         <Meta course={course} />
         <div className="mt-auto flex items-center justify-between gap-3 border-t pt-4">
           <PriceTag priceMinor={course.price_minor} saleMinor={course.sale_price_minor} currency={course.currency} />
-          <span className="inline-flex items-center gap-1 text-sm font-medium text-brand-blue-deep transition-colors group-hover:text-brand-navy">
-            {course.price_minor ? "Enrol now" : "View course"} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          <span className="flex items-center gap-3">
+            <RatingBadge avg={course.rating_avg} count={course.rating_count} />
+            <span className="grid size-9 place-items-center rounded-full bg-accent text-brand-blue transition-colors group-hover:bg-brand-blue group-hover:text-white" aria-hidden="true">
+              <ArrowRight className="size-4" />
+            </span>
           </span>
         </div>
       </div>

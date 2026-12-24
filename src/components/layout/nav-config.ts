@@ -50,8 +50,8 @@ export const PORTAL_NAV: Record<Portal, { title: string; groups: NavGroup[] }> =
     groups: [
       {
         items: [
-          { label: "Overview", href: "/student/dashboard", icon: LayoutDashboard },
-          { label: "My Learning", href: "/student/courses", icon: BookOpen },
+          { label: "Dashboard", href: "/student/dashboard", icon: LayoutDashboard },
+          { label: "My Courses", href: "/student/courses", icon: BookOpen },
           { label: "Explore Courses", href: "/courses", icon: Compass },
         ],
       },
@@ -62,6 +62,7 @@ export const PORTAL_NAV: Record<Portal, { title: string; groups: NavGroup[] }> =
           { label: "Assignments", href: "/student/assignments", icon: ClipboardList },
           { label: "Quizzes", href: "/student/quizzes", icon: FileQuestion },
           { label: "Certificates", href: "/student/certificates", icon: Award },
+          { label: "Learning Paths", href: "/student/learning-paths", icon: Route },
           { label: "Learning Progress", href: "/student/progress", icon: TrendingUp },
           { label: "Bookmarks", href: "/student/bookmarks", icon: Bookmark },
           { label: "Wishlist", href: "/student/wishlist", icon: Heart },

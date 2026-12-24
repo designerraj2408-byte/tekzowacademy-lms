@@ -60,20 +60,20 @@
 
 /*
  * Tekzow Academy design system.
- * Brand: navy #111E46, cyan #1AC7FB, blue #379ECD, accent blue #4176BA.
- * Neutral canvas #F7F9FC, white cards, #E8EDF4 hairlines, #172033 text.
+ * Brand: deep navy #04103F, bright blue #0A6CFF, sky #00A6FF.
+ * Canvas #F6FAFF, white cards, #DFE9F7 hairlines, #0B1A45 text.
  * Spacing follows the 8px grid (Tailwind 2 = 8px). Radius: 12px cards,
  * 16px feature panels, 10px controls. Semantic colours are for status only.
  */
 :root {
-  --brand-navy: #14234b;
-  --brand-navy-deep: #101b3d;
-  --brand-cyan: #35bceb;
-  --brand-blue: #3986c9;
-  --brand-blue-deep: #3986c9;
-  --brand-light: #eaf6fc;
-  --brand-canvas: #f5f7fc;
-  --text-strong: #172033;
+  --brand-navy: #071546;
+  --brand-navy-deep: #04103f;
+  --brand-cyan: #00a6ff;
+  --brand-blue: #0a6cff;
+  --brand-blue-deep: #0a5fe6;
+  --brand-light: #eaf4ff;
+  --brand-canvas: #f6faff;
+  --text-strong: #0b1a45;
 
   --success: #23966d;
   --success-foreground: #ffffff;
@@ -86,38 +86,38 @@
   --card-foreground: var(--text-strong);
   --popover: #ffffff;
   --popover-foreground: var(--text-strong);
-  --primary: var(--brand-navy);
+  --primary: var(--brand-blue);
   --primary-foreground: #ffffff;
-  --secondary: #eef3f9;
+  --secondary: #edf4fd;
   --secondary-foreground: var(--brand-navy);
-  --muted: #f1f4f9;
-  --muted-foreground: #68758a;
-  --accent: #eaf6fc;
+  --muted: #f0f5fc;
+  --muted-foreground: #56658a;
+  --accent: #e6f1ff;
   --accent-foreground: var(--brand-navy);
   --destructive: #d92d20;
-  --border: #e7ebf1;
-  --input: #dbe2ec;
+  --border: #dfe9f7;
+  --input: #cfdcf0;
   --ring: var(--brand-cyan);
   --chart-1: var(--brand-blue-deep);
   --chart-2: var(--brand-cyan);
   --chart-3: var(--brand-navy);
   --chart-4: var(--brand-blue);
   --chart-5: #94a3b8;
-  --radius: 0.75rem;
+  --radius: 0.875rem;
 
-  /* Navy brand sidebar with a cyan active pill. */
-  --sidebar: #0d1838;
+  /* Navy brand sidebar with a bright blue active pill. */
+  --sidebar: #04103f;
   --sidebar-foreground: #c3cde3;
-  --sidebar-primary: var(--brand-cyan);
-  --sidebar-primary-foreground: var(--brand-navy);
+  --sidebar-primary: var(--brand-blue);
+  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgb(255 255 255 / 0.07);
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: rgb(255 255 255 / 0.08);
   --sidebar-ring: var(--brand-cyan);
 
-  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-card: 0 1px 2px rgb(10 60 160 / 0.04), 0 4px 16px -6px rgb(10 60 160 / 0.07);
   --shadow-raised: 0 1px 2px rgb(16 24 40 / 0.04), 0 4px 12px -2px rgb(16 24 40 / 0.06);
-  --shadow-elevated: 0 12px 32px -8px rgb(16 24 40 / 0.14), 0 2px 6px rgb(16 24 40 / 0.05);
+  --shadow-elevated: 0 16px 36px -12px rgb(10 60 160 / 0.22), 0 2px 6px rgb(10 60 160 / 0.05);
 }
 
 @utility shadow-card {
@@ -135,6 +135,10 @@
   border: 1px solid var(--border);
   background: var(--card);
   box-shadow: var(--shadow-card);
+}
+/* Bright brand gradient for primary buttons, active pills and CTA banners. */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(100deg, #0a5cf5 0%, #0a6cff 45%, #0090ff 100%);
 }
 /* Small uppercase section label above headings. */
 @utility eyebrow {

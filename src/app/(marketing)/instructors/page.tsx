@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function InstructorsPage() {
   return (
     <>
-      <PageHero eyebrow="Our instructors" title="Learn From People Who Know the Industry" description="Trainers who teach the tools they use, run live classes and review your projects." />
+      <PageHero eyebrow="Our instructors" title="Learn From People Who" accent="Know the Industry" cutout={{ src: "/brand/art/instructor.webp", width: 1200, height: 800 }} description="Trainers who teach the tools they use, run live classes and review your projects." />
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <Suspense fallback={<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 4 }, (_, i) => <div key={i} className="h-72 animate-pulse rounded-xl bg-muted" />)}</div>}>
           <List />
@@ -40,7 +40,7 @@ async function List() {
               {photo ? (
                 <Image src={photo} alt="" width={112} height={112} className="size-24 rounded-full object-cover ring-4 ring-brand-light" />
               ) : (
-                <span className="grid size-24 place-items-center rounded-full bg-gradient-to-br from-brand-blue to-brand-navy text-2xl font-semibold text-white ring-4 ring-brand-light">{initialsOf(i.full_name)}</span>
+                <span className="grid size-24 place-items-center rounded-full bg-gradient-to-br from-brand-cyan to-brand-blue text-2xl font-semibold text-white ring-4 ring-brand-light">{initialsOf(i.full_name)}</span>
               )}
               <h2 className="mt-4 font-semibold text-foreground">{i.full_name}</h2>
               <p className="text-sm text-brand-blue">{i.headline || "Instructor"}</p>

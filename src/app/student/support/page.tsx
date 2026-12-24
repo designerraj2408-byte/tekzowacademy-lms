@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Mail, MessageCircle, Phone } from "lucide-react";
-import { PageHeader } from "@/components/layout/dashboard-parts";
+import { Award, BookOpen, ChevronRight, CircleHelp, CreditCard, FileText, Mail, MessageCircle, Phone, Ticket, Video } from "lucide-react";
+import { PageBanner, Panel } from "@/components/layout/dashboard-parts";
 import { PageLoading } from "@/components/states/states";
 import { Pill } from "@/features/admin/components/admin-parts";
 import { getSiteSettings } from "@/features/settings/queries";
 import { NewTicketForm } from "@/features/support/components/ticket-forms";
 import { TICKET_STATUS } from "@/features/support/components/ticket-thread";
-import { Card } from "@/features/teaching/components/form-kit";
 import { requirePortal } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Support" };
 
@@ -34,35 +34,69 @@ async function Support() {
   const c = settings.contact;
   return (
     <>
-      <PageHeader title="Support" description="Ask us anything about your courses, payments or certificates." />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="grid content-start gap-6">
-          <Card title="New ticket">
-            <NewTicketForm />
-          </Card>
-          <section aria-labelledby="tickets-title" className="grid gap-3">
-            <h2 id="tickets-title" className="font-semibold">Your tickets</h2>
+      <PageBanner crumb="Support" title="Support" accent="Centre" description="We're here to help. Find answers, raise a ticket or talk to our team." art="/brand/art/support.webp" artKind="object" />
+      <ul className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          { icon: Ticket, title: "Raise a Ticket", text: "Get help with a specific issue", href: "#new-ticket", tone: "bg-accent text-brand-blue" },
+          { icon: MessageCircle, title: "WhatsApp", text: "Chat with our team", href: `https://wa.me/${c.whatsapp}`, tone: "bg-success/10 text-success" },
+          { icon: CircleHelp, title: "FAQs", text: "Find answers to common questions", href: "/#faq", tone: "bg-violet-50 text-violet-600" },
+          { icon: BookOpen, title: "Help Guides", text: "Step-by-step help articles", href: "/help", tone: "bg-amber-50 text-amber-600" },
+        ].map((x) => (
+          <li key={x.title}>
+            <Link href={x.href as never} {...(x.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="group surface hover-lift flex h-full items-center gap-4 p-5">
+              <span className={cn("grid size-12 shrink-0 place-items-center rounded-full", x.tone)}><x.icon className="size-6" strokeWidth={1.75} aria-hidden="true" /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-bold text-brand-navy-deep">{x.title}</span>
+                <span className="block text-xs text-muted-foreground">{x.text}</span>
+              </span>
+              <ChevronRight className="size-4 text-brand-blue transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid min-w-0 gap-6">
+          <Panel title="Your Support Tickets" bodyClassName="p-0 pt-3">
             {!tickets?.length ? (
-              <p className="text-sm text-muted-foreground">No tickets yet.</p>
+              <p className="px-5 pb-5 text-sm text-muted-foreground">No tickets yet.</p>
             ) : (
-              <ul className="grid gap-2">
+              <ul className="divide-y border-t">
                 {tickets.map((t) => (
                   <li key={t.id}>
-                    <Link href={`/student/support/${t.id}`} className="flex flex-wrap items-center justify-between gap-2 surface p-4 hover:border-brand-cyan">
-                      <span><span className="text-xs text-muted-foreground">#{t.ticket_number}</span> <span className="font-medium">{t.subject}</span></span>
-                      <span className="flex items-center gap-2 text-xs text-muted-foreground">{dt.format(new Date(t.updated_at))}<Pill tone={TICKET_STATUS[t.status].tone}>{TICKET_STATUS[t.status].label}</Pill></span>
+                    <Link href={`/student/support/${t.id}`} className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 transition-colors hover:bg-accent/50">
+                      <span className="min-w-0"><span className="block text-xs text-muted-foreground">#{t.ticket_number}</span><span className="font-semibold text-brand-navy-deep">{t.subject}</span></span>
+                      <span className="flex items-center gap-3 text-xs text-muted-foreground">{dt.format(new Date(t.updated_at))}<Pill tone={TICKET_STATUS[t.status].tone}>{TICKET_STATUS[t.status].label}</Pill></span>
                     </Link>
                   </li>
                 ))}
               </ul>
             )}
-          </section>
+          </Panel>
+          <div id="new-ticket" className="scroll-mt-24">
+            <Panel title="Raise a Ticket" description="Tell us what's wrong and we'll reply here."><NewTicketForm /></Panel>
+          </div>
         </div>
-        <aside className="grid content-start gap-3 surface p-5 text-sm">
-          <h2 className="font-semibold">Other ways to reach us</h2>
-          <a href={`tel:${c.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-brand-blue-deep"><Phone className="size-4" aria-hidden="true" />{c.phone}</a>
-          <a href={`https://wa.me/${c.whatsapp}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-brand-blue-deep"><MessageCircle className="size-4" aria-hidden="true" />WhatsApp</a>
-          <a href={`mailto:${c.email}`} className="flex items-center gap-2 hover:text-brand-blue-deep"><Mail className="size-4" aria-hidden="true" />{c.email}</a>
+        <aside className="grid gap-5">
+          <Panel title="Popular Help Topics">
+            <ul className="grid gap-1">
+              {[
+                { icon: Video, label: "Live classes", href: "/student/live-classes" },
+                { icon: FileText, label: "Assignments", href: "/student/assignments" },
+                { icon: Award, label: "Certificates", href: "/student/certificates" },
+                { icon: CreditCard, label: "Orders and invoices", href: "/student/plans" },
+              ].map((t) => (
+                <li key={t.label}>
+                  <Link href={t.href as never} className="flex items-center gap-3 rounded-lg p-2 text-sm font-medium hover:bg-accent"><t.icon className="size-4 text-brand-blue" aria-hidden="true" /><span className="flex-1">{t.label}</span><ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" /></Link>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+          <section className="bg-brand-gradient rounded-2xl p-5 text-white">
+            <h2 className="font-bold">Need More Help?</h2>
+            <p className="mt-1 text-sm text-white/90">Call or email our team.</p>
+            <a href={`tel:${c.phone.replace(/\s/g, "")}`} className="mt-4 flex items-center gap-2 text-sm font-medium hover:underline"><Phone className="size-4" aria-hidden="true" />{c.phone}</a>
+            <a href={`mailto:${c.email}`} className="mt-2 flex items-center gap-2 text-sm font-medium break-all hover:underline"><Mail className="size-4 shrink-0" aria-hidden="true" />{c.email}</a>
+          </section>
         </aside>
       </div>
     </>

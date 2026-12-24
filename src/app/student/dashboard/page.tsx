@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight, Bell, CalendarClock, CheckCircle2, ClipboardList, Clock, Compass, GraduationCap, PlayCircle, Trophy, Video } from "lucide-react";
+import { ArrowRight, Bell, CalendarClock, CheckCircle2, ClipboardList, Clock, Compass, GraduationCap, PlayCircle, Video } from "lucide-react";
 import { Donut } from "@/components/charts/donut";
 import { BarChart } from "@/components/charts/bar-chart";
-import { HeroBanner, Panel, PanelLink, StatCard } from "@/components/layout/dashboard-parts";
+import { Panel, PanelLink, StatCard } from "@/components/layout/dashboard-parts";
 import { istDay, learningStreak } from "@/features/learning/streak";
 import { LocalTime } from "@/components/states/local-time";
 import { EmptyState, PageLoading } from "@/components/states/states";
@@ -21,7 +21,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requestNow } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Overview" };
+export const metadata: Metadata = { title: "Dashboard" };
 
 export default function StudentDashboardPage() {
   return (
@@ -58,9 +58,8 @@ async function StudentDashboard() {
   ]);
 
   const upcoming = classes.filter((c) => c.status === "scheduled" && new Date(c.ends_at).getTime() >= now).slice(0, 3);
-  const pending = assignments
-    .filter((a) => !a.submission && (!a.dueAt || new Date(a.dueAt).getTime() >= now || a.allowLate))
-    .slice(0, 4);
+  const pendingAll = assignments.filter((a) => !a.submission && (!a.dueAt || new Date(a.dueAt).getTime() >= now || a.allowLate));
+  const pending = pendingAll.slice(0, 4);
   const completedCourses = courses.filter((c) => c.progress.total > 0 && c.progress.percent >= 100).length;
   const inProgress = courses.filter((c) => c.progress.percent < 100).slice(0, 4);
   const rows = progress.data ?? [];
@@ -90,42 +89,59 @@ async function StudentDashboard() {
 
   return (
     <div className="grid gap-6">
-      <HeroBanner
-        eyebrow={`${greeting(now)} 👋`}
-        title={<>Welcome back, {firstName}!</>}
-        description={
-          next
-            ? <>Continue your learning journey in <span className="font-semibold text-brand-navy">{next.title}</span> and reach your goals.</>
-            : courses.length
-              ? "You've finished all your courses. Ready for your next challenge?"
-              : "Start your learning journey with Tekzow Academy. Pick your first course to begin."
-        }
-        photo="/brand/dashboard/hero-student.webp"
-        actions={
-          <>
-            {next ? (
-              <Link href={`/student/learn/${next.courseId}`} className={cn(buttonVariants({ variant: "brand", size: "lg" }), "shine")}>
-                Continue learning <ArrowRight aria-hidden="true" />
-              </Link>
-            ) : null}
-            <Link href="/courses" className={cn(buttonVariants({ variant: next ? "outline" : "brand", size: "lg" }), next ? "border-brand-navy/30 bg-white/70" : "shine")}>
-              <Compass aria-hidden="true" /> Explore courses
-            </Link>
-          </>
-        }
-      />
+      <section className="animate-in-up relative isolate overflow-hidden rounded-3xl border border-[#d3e6fd] bg-gradient-to-r from-[#eaf4ff] via-[#e3f0ff] to-[#cfe5ff]">
+        <div aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 hidden w-[58%] md:block">
+          <div className="absolute inset-y-0 right-[38%] w-[30%] -skew-x-[18deg] bg-gradient-to-b from-[#0090ff] to-[#0a5cf5]" />
+          <div className="absolute inset-y-0 right-[72%] w-[13%] -skew-x-[18deg] bg-[#8cc5ff]/60" />
+          <div className="absolute inset-y-0 right-[-10%] w-[30%] -skew-x-[18deg] bg-brand-navy-deep/90" />
+        </div>
+        <Image src="/brand/art/student-laptop.webp" alt="" width={1200} height={800} priority sizes="440px" className="absolute right-[22%] bottom-0 hidden h-[92%] w-auto xl:block" />
+        <div className="grid gap-6 p-5 sm:p-8 md:grid-cols-[1fr_16rem] xl:grid-cols-[1fr_17rem]">
+          <div className="max-w-lg xl:max-w-[24rem] 2xl:max-w-lg">
+            <p className="text-sm font-medium text-brand-blue-deep">{greeting(now)}</p>
+            <h1 className="mt-1 text-[1.75rem] leading-tight font-bold text-brand-navy-deep sm:text-[2.25rem]">Welcome Back, <span className="text-brand-blue">{firstName}</span> <span aria-hidden="true">👋</span></h1>
+            <p className="mt-2 text-sm leading-relaxed text-[#41507a] sm:text-[0.9375rem]">
+              {next
+                ? <>Continue your learning journey in <span className="font-semibold text-brand-navy-deep">{next.title}</span> and reach your goals.</>
+                : courses.length
+                  ? "You've finished all your courses. Ready for your next challenge?"
+                  : "Start your learning journey with Tekzow Academy. Pick your first course to begin."}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              {next ? (
+                <Link href={`/student/learn/${next.courseId}`} className={cn(buttonVariants({ size: "lg" }), "shine")}>Continue learning <ArrowRight aria-hidden="true" /></Link>
+              ) : null}
+              <Link href="/courses" className={cn(buttonVariants({ variant: next ? "outline" : "default", size: "lg" }))}><Compass aria-hidden="true" /> Explore courses</Link>
+            </div>
+          </div>
+          <div className="surface relative self-start p-5 shadow-elevated">
+            <h2 className="font-bold text-brand-navy-deep">Your Progress</h2>
+            <p className="mt-1 text-3xl font-bold text-brand-blue">{overall}%</p>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="bg-brand-gradient animate-grow h-full rounded-full" style={{ width: `${overall}%` }} /></div>
+            <dl className="mt-4 grid gap-2.5 text-sm">
+              {[
+                { label: "Courses completed", value: `${completedCourses} / ${courses.length}` },
+                { label: "Lessons completed", value: courses.reduce((s, c) => s + c.progress.completed, 0) },
+                { label: "Certificates earned", value: certs.count ?? 0 },
+              ].map((r) => (
+                <div key={r.label} className="flex items-center justify-between gap-2"><dt className="flex items-center gap-2 text-muted-foreground"><CheckCircle2 className="size-4 text-brand-blue" aria-hidden="true" />{r.label}</dt><dd className="font-bold text-brand-navy-deep tabular-nums">{r.value}</dd></div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </section>
 
       {/* Stats */}
       <section aria-label="Learning summary" className="stagger grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <StatCard tone="blue" label="Enrolled courses" value={courses.length} icon={GraduationCap} href="/student/courses" />
-        <StatCard tone="green" label="Completed courses" value={completedCourses} icon={CheckCircle2} />
-        <StatCard tone="purple" label="Learning hours" value={hours < 0.1 ? 0 : `${hours.toFixed(1)}h`} icon={Clock} note={streak.current ? `🔥 ${streak.current}-day learning streak` : "Learn today to start a streak"} href="/student/progress" />
-        <StatCard tone="amber" label="Certificates earned" value={certs.count ?? 0} icon={Trophy} href="/student/certificates" />
+        <StatCard tone="blue" label="Learning hours" value={hours < 0.1 ? 0 : hours.toFixed(1)} icon={Clock} note={streak.current ? `${streak.current}-day learning streak` : "Learn today to start a streak"} href="/student/progress" />
+        <StatCard tone="cyan" label="Courses enrolled" value={courses.length} icon={GraduationCap} href="/student/courses" />
+        <StatCard tone="green" label="Assignments pending" value={pendingAll.length} icon={ClipboardList} href="/student/assignments" />
+        <StatCard tone="purple" label="Live classes attended" value={classes.filter((c) => c.attended).length} icon={Video} href="/student/live-classes" />
       </section>
 
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="grid content-start gap-6 xl:col-span-2">
-          <Panel title="Continue learning" action={courses.length ? <PanelLink href="/student/courses">View all</PanelLink> : undefined} className="animate-in-up">
+          <Panel title="Continue Learning" action={courses.length ? <PanelLink href="/student/courses">View all</PanelLink> : undefined} className="animate-in-up">
             {next ? (
               <FeaturedCourse course={next} />
             ) : (
@@ -141,20 +157,20 @@ async function StudentDashboard() {
           </Panel>
 
           {courses.length ? (
-            <Panel title="My courses" action={<PanelLink href="/student/courses">View all</PanelLink>}>
+            <Panel title="My Courses" action={<PanelLink href="/student/courses">View all</PanelLink>}>
               <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {courses.slice(0, 3).map((c) => <MyCourseTile key={c.enrollmentId} course={c} />)}
               </div>
             </Panel>
           ) : null}
 
-          <Panel title="Learning activity" description={`${lessonsThisFortnight} ${lessonsThisFortnight === 1 ? "lesson" : "lessons"} completed in the last 14 days`}>
-            <BarChart bare title="Lessons completed per day" data={chart} color="#35BCEB" />
+          <Panel title="Learning Activity" description={`${lessonsThisFortnight} ${lessonsThisFortnight === 1 ? "lesson" : "lessons"} completed in the last 14 days`}>
+            <BarChart bare title="Lessons completed per day" data={chart} color="#00A6FF" />
           </Panel>
         </div>
 
         <div className="grid content-start gap-6">
-          <Panel title="Upcoming live class" action={<PanelLink href="/student/live-classes">View all</PanelLink>} className="relative overflow-hidden">
+          <Panel title="Upcoming Live Class" action={<PanelLink href="/student/live-classes">View all</PanelLink>} className="relative overflow-hidden">
             <div className="pointer-events-none absolute -right-12 -bottom-12 size-40 rounded-full bg-brand-cyan/10" aria-hidden="true" />
             {nextClass ? (
               <div className="relative">
@@ -182,7 +198,7 @@ async function StudentDashboard() {
             )}
           </Panel>
 
-          <Panel title="Learning progress">
+          <Panel title="Learning Progress">
             {courses.length ? (
               <div className="flex items-center gap-5">
                 <Donut
@@ -191,7 +207,7 @@ async function StudentDashboard() {
                   centerLabel="Overall progress"
                   segments={[
                     { value: pct(completedCourses), color: "#12805c" },
-                    { value: pct(started), color: "#35BCEB" },
+                    { value: pct(started), color: "#00A6FF" },
                   ]}
                 />
                 <ul className="grid flex-1 gap-3 text-sm">
@@ -213,12 +229,12 @@ async function StudentDashboard() {
             )}
           </Panel>
 
-          <section className="animate-in-up relative overflow-hidden rounded-2xl border border-[#d6ebf7] bg-gradient-to-br from-[#e3f4fd] to-[#f3faff] p-5">
+          <section className="animate-in-up relative overflow-hidden rounded-2xl border border-[#d3e6fd] bg-gradient-to-br from-[#dcecff] to-[#f3faff] p-5">
             <div className="relative flex items-center gap-4">
               <Image src="/brand/illustrations/trophy.webp" alt="" width={88} height={88} className="animate-float size-20 shrink-0 drop-shadow-[0_8px_16px_rgba(17,30,70,0.18)]" />
               <div>
                 <p className="font-semibold text-brand-navy">{(certs.count ?? 0) > 0 ? "You're doing great!" : completedCourses ? "Almost there!" : "Keep going!"}</p>
-                <p className="mt-0.5 text-sm text-[#3b4a68]">
+                <p className="mt-0.5 text-sm text-[#41507a]">
                   {(certs.count ?? 0) > 0 ? "Keep learning to unlock your next certificate." : "Finish a course to earn a certificate employers can verify."}
                 </p>
                 <Link href="/student/certificates" className={cn(buttonVariants({ size: "sm" }), "mt-3")}>View certificates <ArrowRight aria-hidden="true" /></Link>
@@ -226,7 +242,7 @@ async function StudentDashboard() {
             </div>
           </section>
 
-          <Panel title="Pending assignments" action={<PanelLink href="/student/assignments">All</PanelLink>} bodyClassName="p-0">
+          <Panel title="Pending Assignments" action={<PanelLink href="/student/assignments">All</PanelLink>} bodyClassName="p-0">
             {pending.length === 0 ? (
               <p className="flex items-center gap-3 px-5 py-6 text-sm text-muted-foreground"><ClipboardList className="size-5 opacity-60" aria-hidden="true" />Nothing due. Nice!</p>
             ) : (
@@ -252,7 +268,7 @@ async function StudentDashboard() {
             )}
           </Panel>
 
-          <Panel title="Recent activity" action={<PanelLink href="/student/notifications">All</PanelLink>} bodyClassName="p-0">
+          <Panel title="Recent Activity" action={<PanelLink href="/student/notifications">All</PanelLink>} bodyClassName="p-0">
             {(notifications.data ?? []).length === 0 ? (
               <p className="flex items-center gap-3 px-5 py-6 text-sm text-muted-foreground"><Bell className="size-5 opacity-60" aria-hidden="true" />No activity yet.</p>
             ) : (
@@ -276,7 +292,7 @@ async function StudentDashboard() {
       {recommended.length ? (
         <section aria-labelledby="recommended">
           <div className="mb-4 flex items-center justify-between">
-            <h2 id="recommended" className="flex items-center gap-2.5 text-lg font-semibold text-foreground"><span className="h-5 w-1 rounded-full bg-brand-cyan" aria-hidden="true" />Recommended for you</h2>
+            <h2 id="recommended" className="flex items-center gap-2.5 text-lg font-bold text-brand-navy-deep">Recommended For You</h2>
             <PanelLink href="/courses">Explore courses</PanelLink>
           </div>
           <div className="stagger grid gap-6 sm:grid-cols-2 xl:grid-cols-3">

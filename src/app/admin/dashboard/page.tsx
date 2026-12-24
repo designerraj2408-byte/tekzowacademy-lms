@@ -72,7 +72,7 @@ async function AdminDashboard({ searchParams }: PageProps<"/admin/dashboard">) {
         }
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2.5 text-lg font-semibold text-foreground"><span className="h-5 w-1 rounded-full bg-brand-cyan" aria-hidden="true" />Platform metrics</h2>
+        <h2 className="flex items-center gap-2.5 text-lg font-semibold text-foreground">Platform metrics</h2>
         <div className="[&>nav]:mb-0"><RangeNav range={range} base="/admin/dashboard" /></div>
       </div>
       <section aria-label="Platform metrics" className="stagger grid grid-cols-2 gap-4 xl:grid-cols-4">
@@ -89,14 +89,14 @@ async function AdminDashboard({ searchParams }: PageProps<"/admin/dashboard">) {
       {days.length ? (
         <div className="grid gap-6 xl:grid-cols-3">
           <Panel title="Revenue" description="Paid orders, last 30 days" className="xl:col-span-2">
-            <BarChart bare title="Revenue per day" data={days.map((d) => ({ label: d.label, value: d.revenue_minor }))} format={(v) => formatMoney(v)} color="#14234B" />
+            <BarChart bare title="Revenue per day" data={days.map((d) => ({ label: d.label, value: d.revenue_minor }))} format={(v) => formatMoney(v)} color="#071546" />
           </Panel>
           <div className="grid gap-6">
             <Panel title="New students" description="Sign-ups, last 30 days">
               <BarChart bare title="New users per day" data={days.map((d) => ({ label: d.label, value: d.new_users }))} />
             </Panel>
             <Panel title="Enrolments" description="Last 30 days">
-              <BarChart bare title="Enrolments per day" data={days.map((d) => ({ label: d.label, value: d.enrollments }))} color="#35BCEB" />
+              <BarChart bare title="Enrolments per day" data={days.map((d) => ({ label: d.label, value: d.enrollments }))} color="#00A6FF" />
             </Panel>
           </div>
         </div>

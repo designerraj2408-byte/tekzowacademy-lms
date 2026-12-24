@@ -4,34 +4,35 @@ import { buttonVariants } from "@/components/ui/button";
 import { CourseThumbnail } from "@/features/courses/components/course-card";
 import { cn } from "@/lib/utils";
 import type { MyCourse } from "../queries";
-import { ProgressBar } from "./curriculum-nav";
 
 export function MyCourseCard({ course }: { course: MyCourse }) {
-  const started = course.progress.completed > 0;
-  const done = course.progress.percent >= 100;
+  const { percent, completed, total } = course.progress;
+  const started = completed > 0;
+  const done = total > 0 && percent >= 100;
   return (
-    <article className="group surface hover-lift flex flex-col overflow-hidden">
-      <CourseThumbnail
-        path={course.thumbnailPath}
-        title={course.title}
-        categoryName={course.categoryName}
-        sizes="(min-width: 1280px) 384px, (min-width: 640px) 50vw, 100vw"
-      />
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        <h3 className="line-clamp-2 font-semibold text-foreground">{course.title}</h3>
-        {course.resume && !done ? (
-          <p className="line-clamp-1 text-sm text-muted-foreground">
-            <span className="font-medium text-foreground/80">Up next:</span> {course.resume.title}
-          </p>
-        ) : null}
-        <ProgressBar percent={course.progress.percent} label={`${course.progress.completed} of ${course.progress.total} lessons`} />
-        {course.expiresAt ? (
-          <p className="text-xs text-muted-foreground">Access until {new Date(course.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</p>
-        ) : null}
-        <Link href={`/student/learn/${course.courseId}`} className={cn(buttonVariants({ variant: done ? "outline" : "default" }), "mt-auto w-full")}>
-          {done ? <CheckCircle2 aria-hidden="true" /> : <PlayCircle aria-hidden="true" />}
-          {done ? "Review course" : started ? "Continue" : "Start course"}
-        </Link>
+    <article className="group surface hover-lift flex flex-col p-3">
+      <div className="relative">
+        <CourseThumbnail path={course.thumbnailPath} title={course.title} category={course.categoryName} sizes="(min-width: 1280px) 384px, (min-width: 640px) 50vw, 100vw" className="rounded-xl" />
+        <span className={cn("absolute top-2.5 left-2.5 rounded-full px-2.5 py-1 text-xs font-semibold", done ? "bg-[#d9f5e8] text-[#0f7a55]" : started ? "bg-[#dcecff] text-brand-blue-deep" : "bg-white text-brand-navy-deep")}>
+          {done ? "Completed" : started ? "In Progress" : "Not Started"}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col px-2 pt-4 pb-2">
+        <h3 className="line-clamp-2 font-bold text-brand-navy-deep">{course.title}</h3>
+        <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{course.resume && !done ? `Up next: ${course.resume.title}` : course.categoryName}</p>
+        <div className="mt-4">
+          <div className="flex items-center justify-between text-xs"><span className="font-semibold text-brand-navy-deep">{percent}% complete</span><span className="text-muted-foreground">{completed} / {total} lessons</span></div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={`${course.title} progress`}>
+            <div className={cn("animate-grow h-full rounded-full", done ? "bg-success" : "bg-brand-gradient")} style={{ width: `${percent}%` }} />
+          </div>
+        </div>
+        {course.expiresAt ? <p className="mt-3 text-xs text-muted-foreground">Access until {new Date(course.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</p> : null}
+        <div className="mt-auto pt-4">
+          <Link href={`/student/learn/${course.courseId}`} className={cn(buttonVariants({ variant: done ? "outline" : "default", size: "lg" }), "w-full")}>
+            {done ? <CheckCircle2 aria-hidden="true" /> : <PlayCircle aria-hidden="true" />}
+            {done ? "Review course" : started ? "Continue learning" : "Start course"}
+          </Link>
+        </div>
       </div>
     </article>
   );

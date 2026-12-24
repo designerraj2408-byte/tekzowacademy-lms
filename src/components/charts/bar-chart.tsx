@@ -6,7 +6,7 @@ export function BarChart({
   title,
   data,
   format = (v) => String(v),
-  color = "var(--color-brand-blue-deep, #4176BA)",
+  color = "var(--color-brand-blue-deep, #0A6CFF)",
   bare = false,
 }: {
   /** Render without the card frame (inside a Panel). */

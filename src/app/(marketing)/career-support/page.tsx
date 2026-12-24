@@ -25,7 +25,7 @@ const SERVICES = [
 export default function CareerSupportPage() {
   return (
     <>
-      <PageHero eyebrow="Career support" title="Turn Your Skills Into Career Opportunities" description="Guidance alongside your course so you can present your skills with confidence. We help you prepare; we don't promise guaranteed placements." image="/brand/home/certificate.webp">
+      <PageHero eyebrow="Career support" title="Turn Your Skills Into" accent="Career Opportunities" description="Guidance alongside your course so you can present your skills with confidence. We help you prepare; we don't promise guaranteed placements." cutout={{ src: "/brand/art/student-thumbs-up.webp", width: 960, height: 1200 }}>
         <Link href="/contact?subject=Career%20support" className={cn(buttonVariants({ size: "lg" }), "shine h-12 px-6")}>Talk to a career advisor <ArrowRight aria-hidden="true" /></Link>
         <Link href="/learning-paths" className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-12 bg-white px-6")}>Explore learning paths</Link>
       </PageHero>
@@ -43,7 +43,7 @@ export default function CareerSupportPage() {
           <div>
             <h2 className="text-2xl font-bold">Not sure where to start?</h2>
             <p className="mt-2 text-white/70">Tell us your background and goals. We&apos;ll suggest a course and a path that fits.</p>
-            <Link href="/contact?subject=Career%20counselling" className={cn(buttonVariants({ size: "lg" }), "mt-6 bg-brand-cyan text-brand-navy hover:bg-brand-cyan/90")}>Book career counselling</Link>
+            <Link href="/contact?subject=Career%20counselling" className={cn(buttonVariants({ size: "lg" }), "mt-6 bg-brand-gradient text-white hover:brightness-110")}>Book career counselling</Link>
           </div>
           <Image src="/brand/cta.png" alt="" width={360} height={420} className="mx-auto hidden h-56 w-auto object-contain md:block" />
         </div>

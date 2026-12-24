@@ -7,10 +7,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-card hover:bg-[#1b2a5c]",
-        brand: "bg-brand-cyan text-brand-navy shadow-card hover:bg-[#46d3fc]",
+        default: "bg-brand-gradient text-white shadow-[0_6px_16px_-6px_rgb(10_108_255/0.55)] hover:brightness-110",
+        navy: "bg-brand-navy-deep text-white shadow-card hover:bg-[#0c1f66]",
+        brand: "bg-brand-gradient text-white shadow-[0_6px_16px_-6px_rgb(10_108_255/0.55)] hover:brightness-110",
         outline:
-          "border-border bg-card shadow-card hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+          "border-[#bcd6fb] bg-card text-brand-blue-deep shadow-card hover:border-brand-blue hover:bg-accent hover:text-brand-blue-deep aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:

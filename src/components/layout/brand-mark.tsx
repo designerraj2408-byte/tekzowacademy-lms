@@ -29,11 +29,11 @@ export function BrandMark({
         <Image src="/brand/logo-mark.png" alt="Tekzow Academy" width={32} height={32} className="size-8" priority />
       ) : (
         <Image
-          src={inverted ? "/brand/logo-white.png" : "/brand/logo.png"}
+          src={inverted ? "/brand/logo-stacked-white.png" : "/brand/logo-stacked.png"}
           alt="Tekzow Academy"
-          width={715}
-          height={70}
-          className="h-6 w-auto sm:h-7"
+          width={400}
+          height={105}
+          className="h-9 w-auto sm:h-10"
           priority
         />
       )}

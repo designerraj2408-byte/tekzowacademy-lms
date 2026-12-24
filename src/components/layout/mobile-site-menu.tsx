@@ -21,13 +21,13 @@ export function MobileSiteMenu({ categories }: { categories: NavCategory[] }) {
       <SheetContent side="right" className="flex w-[20rem] flex-col gap-0 p-0">
         <SheetTitle className="sr-only">Menu</SheetTitle>
         <div className="flex h-16 shrink-0 items-center border-b px-5">
-          <BrandMark className="[&_img]:h-5" />
+          <BrandMark />
         </div>
         <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-4">
           <ul className="grid gap-0.5">
             {SITE_NAV.map((item) => {
               if ("menu" in item) {
-                const sub = item.menu === "courses" ? COURSE_MENU.map((m) => ({ label: m.label, href: m.href })) : categories.map((c) => ({ label: c.name, href: `/courses?category=${c.slug}` }));
+                const sub: { label: string; href: string }[] = [...COURSE_MENU.slice(0, 5), ...categories.map((c) => ({ label: c.name, href: `/courses?category=${c.slug}` }))];
                 const isOpen = expanded === item.menu;
                 return (
                   <li key={item.label}>

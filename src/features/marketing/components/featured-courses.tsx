@@ -42,7 +42,7 @@ export function FeaturedCourses({ courses }: { courses: CatalogCourse[] }) {
               onClick={() => setFilter(f.id)}
               className={cn(
                 "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors",
-                active ? "border-brand-navy bg-brand-navy text-white" : "bg-white text-muted-foreground hover:border-brand-blue hover:text-brand-blue",
+                active ? "border-brand-navy-deep bg-brand-navy-deep text-white" : "bg-white text-muted-foreground hover:border-brand-blue hover:text-brand-blue",
               )}
             >
               {f.label}

@@ -12,4 +12,4 @@ Source of truth: Tekzow Academy LMS Development Specification v1.0 (14 Dec 2026)
 - Next.js 16 with Cache Components: request-time reads (cookies, session, searchParams) must sit inside `<Suspense>`. Middleware is `src/proxy.ts`.
 - shadcn/ui here is the Base UI flavour: use `render={...}` instead of `asChild`; `cn` comes from the `cn` package.
 - Don't invent prices, durations, ratings, testimonials or placement claims; label dev seed data.
-- Brand: navy #111E46, cyan #1AC7FB, blue #379ECD/#4176BA, canvas #F4F8FC (tokens in `src/app/globals.css`).
+- Brand: navy #071546, deep navy #04103F, bright blue #0A6CFF (buttons fade #0A5CF5 → #0090FF), light #EAF4FF, canvas #F6FAFF (tokens in `src/app/globals.css`). Reuse `PageHero`, `section-parts` and `PageBanner` for new pages.

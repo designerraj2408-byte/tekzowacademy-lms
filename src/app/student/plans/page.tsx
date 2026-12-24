@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CheckCircle2 } from "lucide-react";
-import { PageHeader } from "@/components/layout/dashboard-parts";
+import { PageBanner } from "@/components/layout/dashboard-parts";
 import { EmptyState, PageLoading } from "@/components/states/states";
 import { buttonVariants } from "@/components/ui/button";
 import { Pill } from "@/features/admin/components/admin-parts";
@@ -33,7 +33,7 @@ async function Plans({ searchParams }: { searchParams: PageProps<"/student/plans
 
   return (
     <>
-      <PageHeader title="My Plans" description="Your purchases, payment status and invoices." />
+      <PageBanner crumb="Orders & invoices" title="Orders &" accent="Invoices" art="/brand/art/certificate.webp" artKind="object" description="Your purchases, payment status and invoices." />
       {paid ? (
         <div role="status" className="mb-5 flex items-start gap-3 rounded-xl border border-success/30 bg-success/10 p-4 text-sm">
           <CheckCircle2 className="mt-0.5 size-5 text-success" aria-hidden="true" />

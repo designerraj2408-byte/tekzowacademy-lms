@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Heart } from "lucide-react";
-import { PageHeader } from "@/components/layout/dashboard-parts";
+import { PageBanner } from "@/components/layout/dashboard-parts";
 import { EmptyState, PageLoading } from "@/components/states/states";
 import { buttonVariants } from "@/components/ui/button";
 import { CourseCard } from "@/features/courses/components/course-card";
@@ -30,7 +30,7 @@ async function Wishlist() {
   const courses = ids.map((id) => found.find((c) => c.id === id)).filter((c) => c !== undefined);
   return (
     <>
-      <PageHeader title="Wishlist" description="Courses you've saved for later." />
+      <PageBanner crumb="Wishlist" title="Your" accent="Wishlist" art="/brand/art/bookmark.webp" artKind="object" description="Courses you've saved for later." />
       {courses.length === 0 ? (
         <EmptyState
           art="courses"

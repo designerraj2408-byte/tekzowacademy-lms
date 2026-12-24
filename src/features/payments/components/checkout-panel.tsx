@@ -82,7 +82,7 @@ export function CheckoutPanel({ courseId, initial }: { courseId: string; initial
         description: r.courseTitle,
         image: `${window.location.origin}/brand/logo-mark.png`,
         prefill: { name: r.name, email: r.email },
-        theme: { color: "#14234B" },
+        theme: { color: "#071546" },
         modal: { ondismiss: () => setPaying(false) },
         handler: async (resp: RazorpayResponse) => {
           setMessage({ tone: "info", text: "Confirming your payment…" });

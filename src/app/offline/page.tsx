@@ -19,7 +19,7 @@ export default function OfflinePage() {
         padding: "64px 16px",
         textAlign: "center",
         background: "#F4F8FC",
-        color: "#14234B",
+        color: "#071546",
         fontFamily: "var(--font-poppins), system-ui, sans-serif",
       }}
     >
@@ -35,7 +35,7 @@ export default function OfflinePage() {
           marginTop: 24,
           padding: "10px 18px",
           borderRadius: 8,
-          background: "#14234B",
+          background: "#071546",
           color: "#fff",
           fontSize: 14,
           fontWeight: 500,

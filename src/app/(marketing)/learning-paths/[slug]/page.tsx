@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -7,6 +8,7 @@ import { Breadcrumbs } from "@/components/layout/dashboard-parts";
 import { buttonVariants } from "@/components/ui/button";
 import { CourseCard } from "@/features/courses/components/course-card";
 import { LEVEL_LABEL } from "@/features/courses/constants";
+import { pathArt } from "@/features/marketing/format";
 import { getLearningPath, getLearningPaths } from "@/features/marketing/queries";
 import { cn } from "@/lib/utils";
 
@@ -41,14 +43,15 @@ async function PathContent({ params }: { params: PageProps<"/learning-paths/[slu
 
   return (
     <>
-      <section className="border-b bg-gradient-to-br from-brand-navy to-brand-navy-deep text-white">
+      <section className="border-b relative isolate overflow-hidden bg-gradient-to-br from-brand-navy-deep to-[#0a2f8f] text-white">
+        <Image src={pathArt(path.title)} alt="" fill priority sizes="100vw" className="-z-10 object-cover object-right opacity-40 [mask-image:linear-gradient(to_right,transparent_30%,black)]" />
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-          <Breadcrumbs items={[{ label: "Learning paths", href: "/learning-paths" }, { label: path.title }]} className="[&_a]:text-white/70 [&_a:hover]:text-white [&_li]:text-white/50" />
+          <Breadcrumbs items={[{ label: "Learning paths", href: "/learning-paths" }, { label: path.title }]} className="[&_a]:text-white/70 [&_a:hover]:text-white [&_li]:text-white/75 [&_span]:text-white" />
           <div className="mt-6 flex items-start gap-4">
-            <span className="hidden size-14 shrink-0 place-items-center rounded-2xl bg-brand-cyan text-brand-navy sm:grid"><Route className="size-7" aria-hidden="true" /></span>
+            <span className="hidden size-14 shrink-0 place-items-center rounded-2xl bg-brand-gradient text-white sm:grid"><Route className="size-7" aria-hidden="true" /></span>
             <div className="max-w-3xl">
               <h1 className="text-[2rem] leading-tight font-bold sm:text-[2.5rem]">{path.title}</h1>
-              <p className="mt-3 text-white/70 sm:text-lg">{path.summary}</p>
+              <p className="mt-3 text-white/85 sm:text-lg">{path.summary}</p>
               <div className="mt-6 flex flex-wrap gap-3 text-sm">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1"><Clock className="size-4 text-brand-cyan" aria-hidden="true" />{path.duration_label ?? "Self-paced and live options"}</span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1">Beginner → Advanced</span>
@@ -68,7 +71,7 @@ async function PathContent({ params }: { params: PageProps<"/learning-paths/[slu
               {stages.map((s, i) => (
                 <li key={s.lvl}>
                   <p className="flex items-center gap-3 text-sm font-semibold text-brand-navy">
-                    <span className="grid size-7 place-items-center rounded-full bg-brand-cyan text-xs text-brand-navy">{i + 1}</span>
+                    <span className="grid size-7 place-items-center rounded-full bg-brand-blue text-xs text-white">{i + 1}</span>
                     {LEVEL_LABEL[s.lvl]} stage
                   </p>
                   <div className="mt-4 grid gap-5 sm:grid-cols-2">

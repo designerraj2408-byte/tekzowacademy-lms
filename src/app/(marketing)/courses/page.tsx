@@ -22,12 +22,12 @@ export const metadata: Metadata = {
 export default function CoursesPage({ searchParams }: PageProps<"/courses">) {
   return (
     <>
-      <section className="relative isolate overflow-hidden border-b bg-[#eef7fd]">
+      <section className="relative isolate overflow-hidden border-b bg-[#eaf4ff]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/courses-banner.webp" alt="" className="absolute inset-0 -z-10 size-full object-cover object-right opacity-30 sm:opacity-100" />
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-          <p className="eyebrow">Course catalogue</p>
-          <h1 className="mt-3 text-3xl font-semibold text-foreground sm:text-4xl">Explore courses</h1>
+          <p className="inline-flex rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-blue-deep shadow-card">Course catalogue</p>
+          <h1 className="mt-4 text-[2.125rem] leading-tight font-bold text-brand-navy-deep sm:text-[2.75rem]">Explore <span className="text-brand-blue">Courses</span></h1>
           <p className="mt-3 max-w-2xl text-muted-foreground">Career-focused programmes in development, design, security and marketing. Filter by what matters to you.</p>
           <div className="mt-6 max-w-2xl">
             <Suspense fallback={<div className="h-12 animate-pulse rounded-xl bg-muted" />}>

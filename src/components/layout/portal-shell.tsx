@@ -48,17 +48,17 @@ export function PortalShell({ portal, userMenu, children }: { portal: Portal; us
     <div className="flex min-h-dvh">
       <aside
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden bg-sidebar bg-gradient-to-b from-[#14234B] to-[#101B3D] transition-[width] duration-200 lg:flex in-data-[focus=true]:lg:hidden",
+          "sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden bg-sidebar bg-gradient-to-b from-[#04103f] to-[#061a5c] transition-[width] duration-200 lg:flex in-data-[focus=true]:lg:hidden",
           collapsed ? "w-[4.5rem]" : "w-64",
         )}
       >
-        <div className={cn("flex h-16 shrink-0 items-center", collapsed ? "justify-center" : "px-5")}>
+        <div className={cn("flex h-[4.5rem] shrink-0 items-center", collapsed ? "justify-center" : "px-5")}>
           {collapsed ? (
             <Link href={home} aria-label="Tekzow Academy home" className="rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
               <Image src="/brand/logo-mark.png" alt="" width={32} height={32} className="size-8" />
             </Link>
           ) : (
-            <BrandMark href={home} inverted className="[&_img]:h-5!" />
+            <BrandMark href={home} inverted />
           )}
         </div>
         {!collapsed ? (
@@ -92,15 +92,15 @@ export function PortalShell({ portal, userMenu, children }: { portal: Portal; us
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-white/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-[4.5rem] items-center gap-2 border-b bg-white/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
             <SheetTrigger render={<Button variant="ghost" size="icon" className="-ml-1 lg:hidden in-data-[focus=true]:lg:inline-flex" aria-label="Open navigation" />}>
               <Menu aria-hidden="true" />
             </SheetTrigger>
-            <SheetContent side="left" className="flex w-[18rem] flex-col gap-0 border-none bg-gradient-to-b from-[#14234B] to-[#101B3D] p-0 text-white [&_[data-slot=sheet-close]]:text-white/70 [&_[data-slot=sheet-close]]:hover:bg-white/10 [&_[data-slot=sheet-close]]:hover:text-white">
+            <SheetContent side="left" className="flex w-[18rem] flex-col gap-0 border-none bg-gradient-to-b from-[#04103f] to-[#061a5c] p-0 text-white [&_[data-slot=sheet-close]]:text-white/70 [&_[data-slot=sheet-close]]:hover:bg-white/10 [&_[data-slot=sheet-close]]:hover:text-white">
               <SheetTitle className="sr-only">{nav.title} navigation</SheetTitle>
-              <div className="flex h-16 shrink-0 items-center px-5">
-                <BrandMark href={home} inverted className="[&_img]:h-5!" />
+              <div className="flex h-[4.5rem] shrink-0 items-center px-5">
+                <BrandMark href={home} inverted />
               </div>
               <nav aria-label={`${nav.title} navigation`} className="flex-1 overflow-y-auto px-3 pb-4">
                 <SidebarNav groups={nav.groups} onNavigate={() => setDrawerOpen(false)} />
@@ -112,14 +112,14 @@ export function PortalShell({ portal, userMenu, children }: { portal: Portal; us
             </SheetContent>
           </Sheet>
           <div className="min-w-0 lg:hidden in-data-[focus=true]:lg:block">
-            <BrandMark href={home} className="[&_img]:h-5" />
+            <BrandMark href={home} />
           </div>
           <div className="hidden flex-1 lg:block in-data-[focus=true]:lg:hidden">
             <HeaderSearch portal={portal} />
           </div>
           <div className="ml-auto flex items-center gap-1.5">{userMenu}</div>
         </header>
-        <main id="main" className="animate-in-fade mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 in-data-[focus=true]:max-w-[1600px] in-data-[focus=true]:lg:py-6">
+        <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6 in-data-[focus=true]:max-w-[1600px] in-data-[focus=true]:lg:py-6">
           {children}
         </main>
       </div>

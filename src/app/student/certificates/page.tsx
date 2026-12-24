@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Award } from "lucide-react";
-import { PageHeader } from "@/components/layout/dashboard-parts";
+import { Award, BookOpenCheck, CalendarDays, Download, Hash, Loader, ShieldCheck, Trophy } from "lucide-react";
+import { PageBanner, PromoBanner, StatCard } from "@/components/layout/dashboard-parts";
 import { EmptyState, PageLoading } from "@/components/states/states";
 import { buttonVariants } from "@/components/ui/button";
 import { ClaimCertificateButton } from "@/features/certificates/components/claim-button";
@@ -25,49 +25,71 @@ async function Certificates() {
   const access = await requirePortal("student", "/student/certificates");
   if (!access.ok) return null;
   const supabase = await createClient();
-  const [{ data: certs }, courses] = await Promise.all([
-    supabase.from("certificates").select("id, serial, course_id, course_title, issued_at, revoked_at").order("issued_at", { ascending: false }),
+  const [{ data }, courses] = await Promise.all([
+    supabase.from("certificates").select("id, serial, course_id, course_title, issued_at, revoked_at").eq("student_id", access.user.id).order("issued_at", { ascending: false }),
     getMyCourses(access.user.id),
   ]);
-  const issued = new Set((certs ?? []).filter((c) => !c.revoked_at).map((c) => c.course_id));
+  const certs = data ?? [];
+  const valid = certs.filter((c) => !c.revoked_at);
+  const issued = new Set(valid.map((c) => c.course_id));
   const ready = courses.filter((c) => c.progress.total > 0 && c.progress.percent === 100 && !issued.has(c.courseId));
   const inProgress = courses.filter((c) => c.progress.percent < 100 && !issued.has(c.courseId));
-  const dt = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" });
+  const dt = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
 
   return (
     <>
-      <PageHeader title="Certificates" description="Complete every required lesson in a course to earn its certificate." />
+      <PageBanner
+        crumb="Certificates"
+        title="Your Achievements,"
+        accent="Your Future"
+        description="View and download your certificates of completion. Show your skills, prove your progress."
+        art="/brand/art/certificate.webp"
+        artKind="object"
+        stats={
+          <>
+            <StatCard label="Certificates earned" value={valid.length} icon={Award} tone="blue" />
+            <StatCard label="Ready to claim" value={ready.length} icon={Trophy} tone="amber" />
+            <StatCard label="Courses completed" value={courses.filter((c) => c.progress.total > 0 && c.progress.percent === 100).length} icon={BookOpenCheck} tone="green" />
+            <StatCard label="In progress" value={inProgress.length} icon={Loader} tone="purple" />
+          </>
+        }
+      />
       <div className="grid gap-8">
         {ready.length ? (
           <section aria-labelledby="ready-title" className="grid gap-3">
-            <h2 id="ready-title" className="font-semibold">Ready to claim</h2>
+            <h2 id="ready-title" className="text-lg font-bold text-brand-navy-deep">Ready to Claim</h2>
             {ready.map((c) => (
-              <div key={c.courseId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-success/40 bg-success/5 p-4">
-                <p className="font-medium">{c.title}</p>
+              <div key={c.courseId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-success/40 bg-success/5 p-5">
+                <p className="font-semibold">{c.title}</p>
                 <ClaimCertificateButton courseId={c.courseId} />
               </div>
             ))}
           </section>
         ) : null}
 
-        <section aria-labelledby="earned-title" className="grid gap-3">
-          <h2 id="earned-title" className="font-semibold">Earned</h2>
-          {(certs ?? []).length === 0 ? (
-            <EmptyState art="courses" title="No certificates yet" description="Finish a course to earn your first certificate." />
+        <section aria-labelledby="earned-title">
+          <h2 id="earned-title" className="mb-4 text-lg font-bold text-brand-navy-deep">Your Certificates</h2>
+          {certs.length === 0 ? (
+            <EmptyState art="courses" title="No certificates yet" description="Complete every required lesson in a course to earn its certificate." />
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {(certs ?? []).map((c) => (
-                <li key={c.id} className="flex items-start gap-3 surface p-4">
-                  <Award className="mt-0.5 size-6 shrink-0 text-brand-blue-deep" aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold">{c.course_title}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {c.revoked_at ? "Revoked" : `Issued ${dt.format(new Date(c.issued_at))}`} · {c.serial}
-                    </p>
+            <ul className="stagger grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {certs.map((c) => (
+                <li key={c.id} className="surface hover-lift flex flex-col p-3">
+                  <div className={cn("relative grid aspect-[16/11] place-content-center overflow-hidden rounded-xl border bg-[radial-gradient(circle_at_100%_0%,#0a6cff_0_18%,#cfe5ff_18.5%_24%,transparent_24.5%),radial-gradient(circle_at_0%_100%,#04103f_0_16%,#cfe5ff_16.5%_22%,transparent_22.5%)] px-8 text-center", c.revoked_at && "opacity-50 grayscale")} aria-hidden="true">
+                    <p className="text-[10px] font-semibold tracking-[0.2em] text-brand-blue uppercase">Certificate of completion</p>
+                    <p className="mt-2 text-base font-bold text-brand-navy-deep">{access.user.fullName}</p>
+                    <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{c.course_title}</p>
+                    <Award className="mx-auto mt-2 size-7 text-amber-500" />
+                  </div>
+                  <div className="flex flex-1 flex-col px-2 pt-4 pb-2">
+                    <h3 className="font-bold text-brand-navy-deep">{c.course_title}</h3>
+                    <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground"><CalendarDays className="size-3.5 text-brand-blue" aria-hidden="true" />{c.revoked_at ? "Revoked" : `Issued on ${dt.format(new Date(c.issued_at))}`}</p>
+                    <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><Hash className="size-3.5 text-brand-blue" aria-hidden="true" />{c.serial}</p>
                     {!c.revoked_at ? (
-                      <Link href={`/student/certificates/${c.serial}`} className={cn(buttonVariants({ variant: "outline" }), "mt-3 h-8 px-3")}>
-                        View &amp; download
-                      </Link>
+                      <div className="mt-4 flex gap-2">
+                        <Link href={`/student/certificates/${c.serial}`} className={cn(buttonVariants(), "flex-1")}><Download aria-hidden="true" /> View &amp; download</Link>
+                        <Link href={`/verify/${c.serial}` as never} aria-label={`Public verification page for ${c.course_title}`} title="Public verification page" className={buttonVariants({ variant: "outline", size: "icon" })}><ShieldCheck aria-hidden="true" /></Link>
+                      </div>
                     ) : null}
                   </div>
                 </li>
@@ -77,19 +99,20 @@ async function Certificates() {
         </section>
 
         {inProgress.length ? (
-          <section aria-labelledby="progress-title" className="grid gap-3">
-            <h2 id="progress-title" className="font-semibold">In progress</h2>
-            <ul className="grid gap-2">
+          <section aria-labelledby="progress-title">
+            <h2 id="progress-title" className="mb-4 text-lg font-bold text-brand-navy-deep">On the Way</h2>
+            <ul className="grid gap-3 md:grid-cols-2">
               {inProgress.map((c) => (
-                <li key={c.courseId} className="surface p-4">
-                  <div className="flex justify-between text-sm"><span className="font-medium">{c.title}</span><span>{c.progress.percent}%</span></div>
-                  <div className="mt-2 h-2 rounded-full bg-muted"><div className="h-full rounded-full bg-brand-blue-deep" style={{ width: `${c.progress.percent}%` }} /></div>
+                <li key={c.courseId} className="surface p-5">
+                  <div className="flex justify-between gap-3 text-sm"><span className="font-semibold">{c.title}</span><span className="font-semibold text-brand-blue">{c.progress.percent}%</span></div>
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="bg-brand-gradient h-full rounded-full" style={{ width: `${c.progress.percent}%` }} /></div>
                 </li>
               ))}
             </ul>
           </section>
         ) : null}
       </div>
+      <PromoBanner title="Keep Learning, Keep Growing" text="Take on your next course to earn more certificates and strengthen your profile." action={<Link href="/courses" className="inline-flex h-10 items-center rounded-lg bg-white px-5 text-sm font-semibold text-brand-blue-deep hover:bg-white/90">Explore more courses</Link>} />
     </>
   );
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BookOpenCheck, CheckCircle2, Clock, Flame, Trophy } from "lucide-react";
-import { PageHeader, Panel, StatCard } from "@/components/layout/dashboard-parts";
+import { PageBanner, Panel, StatCard } from "@/components/layout/dashboard-parts";
 import { EmptyState, PageLoading } from "@/components/states/states";
 import { getMyCourses } from "@/features/learning/queries";
 import { istDay, learningStreak, minutesPerDay } from "@/features/learning/streak";
@@ -45,7 +45,7 @@ async function Progress() {
 
   return (
     <>
-      <PageHeader title="Learning progress" description="Your streak, weekly study time and progress in each course." />
+      <PageBanner crumb="Learning Progress" title="Learning" accent="Progress" art="/brand/art/student-thumbs-up.webp" description="Your streak, weekly study time and progress in each course." />
       <section className="stagger mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard tone="amber" label="Current streak" value={`${streak.current} ${streak.current === 1 ? "day" : "days"}`} icon={Flame} note={`Best: ${streak.best} ${streak.best === 1 ? "day" : "days"}`} />
         <StatCard tone="blue" label="This week" value={`${weekTotal} min`} icon={Clock} note="Video watch time, last 7 days" />
@@ -56,11 +56,11 @@ async function Progress() {
         <Panel title="Weekly study time" description="Minutes of video watched per day (IST)">
           <div className="flex h-48 items-end gap-3" role="img" aria-label={week.map((d) => `${d.label}: ${d.minutes} minutes`).join(", ")}>
             {week.map((d, i) => (
-              <div key={d.key} className="flex flex-1 flex-col items-center gap-2">
+              <div key={d.key} className="flex h-full flex-1 flex-col items-center gap-2">
                 <span className="text-[11px] text-muted-foreground tabular-nums">{d.minutes || ""}</span>
                 <div className="flex w-full flex-1 items-end">
                   <div
-                    className={`animate-grow w-full origin-bottom rounded-t-lg ${i === week.length - 1 ? "bg-gradient-to-t from-brand-blue to-brand-cyan" : "bg-brand-light"}`}
+                    className={`animate-grow w-full origin-bottom rounded-t-lg ${i === week.length - 1 ? "bg-gradient-to-t from-brand-blue to-brand-cyan" : "bg-[#b9d9ff]"}`}
                     style={{ height: `${Math.max(4, (d.minutes / max) * 100)}%` }}
                   />
                 </div>

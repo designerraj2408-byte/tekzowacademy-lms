@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { FileQuestion } from "lucide-react";
-import { PageHeader } from "@/components/layout/dashboard-parts";
+import { PageBanner } from "@/components/layout/dashboard-parts";
 import { EmptyState, PageLoading } from "@/components/states/states";
 import { StatusBadge } from "@/features/assessments/components/status-badge";
 import { listMyQuizzes } from "@/features/assessments/queries";
@@ -24,7 +24,7 @@ async function Quizzes() {
   const items = await listMyQuizzes(access.user.id);
   return (
     <>
-      <PageHeader title="Quizzes" description="Check your understanding. Scores are calculated on the server." />
+      <PageBanner crumb="Quizzes" title="Your" accent="Quizzes" art="/brand/art/clipboard.webp" artKind="object" description="Check your understanding. Scores are calculated on the server." />
       {items.length === 0 ? (
         <EmptyState art="generic" icon={FileQuestion} title="No quizzes yet" description="Quizzes from your courses will appear here." />
       ) : (

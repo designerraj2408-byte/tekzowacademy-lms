@@ -74,7 +74,7 @@ export function LiveClassPreview({ classes }: { classes: PublicClass[] }) {
             No public sessions are scheduled right now. Enrolled students see every class for their courses on their dashboard.
           </p>
         )}
-        <Link href="/student/live-classes" className={cn(buttonVariants({ size: "lg" }), "shine mt-6 bg-brand-cyan text-brand-navy hover:bg-brand-cyan/90")}>
+        <Link href="/student/live-classes" className={cn(buttonVariants({ size: "lg" }), "shine mt-6 bg-brand-gradient text-white hover:brightness-110")}>
           Join Live Class <ArrowRight aria-hidden="true" />
         </Link>
       </div>

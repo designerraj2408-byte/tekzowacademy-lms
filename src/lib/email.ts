@@ -35,14 +35,14 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 export function emailLayout(title: string, paragraphs: string[], cta?: { label: string; url: string }) {
   const body = paragraphs.map((p) => `<p style="margin:0 0 12px;line-height:1.6">${esc(p)}</p>`).join("");
   const button = cta
-    ? `<p style="margin:20px 0"><a href="${esc(cta.url)}" style="background:#14234B;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">${esc(cta.label)}</a></p>`
+    ? `<p style="margin:20px 0"><a href="${esc(cta.url)}" style="background:#071546;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">${esc(cta.label)}</a></p>`
     : "";
   const site = resolveSiteUrl()?.replace(/\/$/, "");
   // Header banner (JPEG for email-client support); plain text logo if the site URL isn't known.
   const header = site
-    ? `<div style="position:relative;border-radius:12px 12px 0 0;overflow:hidden;background:#14234B"><img src="${esc(site)}/brand/email-header.jpg" width="512" alt="" style="display:block;width:100%;height:auto;border:0"><p style="margin:0;padding:0 24px 16px;font-size:18px;font-weight:700;color:#fff;background:#14234B">TEKZOW <span style="color:#35BCEB">ACADEMY</span></p></div>`
-    : `<p style="font-size:18px;font-weight:700;margin:0 0 16px">TEKZOW <span style="color:#379ECD">ACADEMY</span></p>`;
-  return `<!doctype html><html><body style="margin:0;background:#F4F8FC;font-family:Arial,sans-serif;color:#14234B">
+    ? `<div style="position:relative;border-radius:12px 12px 0 0;overflow:hidden;background:#071546"><img src="${esc(site)}/brand/email-header.jpg" width="512" alt="" style="display:block;width:100%;height:auto;border:0"><p style="margin:0;padding:0 24px 16px;font-size:18px;font-weight:700;color:#fff;background:#071546">TEKZOW <span style="color:#00A6FF">ACADEMY</span></p></div>`
+    : `<p style="font-size:18px;font-weight:700;margin:0 0 16px">TEKZOW <span style="color:#0A6CFF">ACADEMY</span></p>`;
+  return `<!doctype html><html><body style="margin:0;background:#F4F8FC;font-family:Arial,sans-serif;color:#071546">
 <div style="max-width:560px;margin:0 auto;padding:24px">
 ${header}
 <div style="background:#fff;border-radius:${site ? "0 0 12px 12px" : "12px"};padding:24px"><h1 style="font-size:20px;margin:0 0 16px">${esc(title)}</h1>${body}${button}</div>

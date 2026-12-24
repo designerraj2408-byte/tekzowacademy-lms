@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CalendarClock, CheckCircle2, Clock, ExternalLink, History, PlayCircle, Radio, UserRound, Video } from "lucide-react";
-import { PageHeader } from "@/components/layout/dashboard-parts";
+import { CalendarClock, CalendarPlus, CheckCircle2, Clock, ExternalLink, History, PlayCircle, Radio, UserCheck, UserRound, Video } from "lucide-react";
+import { PageBanner, PromoBanner, StatCard } from "@/components/layout/dashboard-parts";
 import { LocalTime } from "@/components/states/local-time";
 import { EmptyState, PageLoading } from "@/components/states/states";
 import { buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { googleCalendarUrl } from "@/features/learning/calendar";
+import { ClassCalendar } from "@/features/learning/components/class-calendar";
+import { istDay } from "@/features/learning/streak";
 import { listStudentLiveClasses } from "@/features/teaching/queries";
 import { requirePortal } from "@/lib/auth/session";
 import { requestNow } from "@/lib/time";
@@ -51,9 +54,9 @@ function ClassCard({ r, now }: { r: Row; now: number }) {
   return (
     <li className="surface flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 gap-4">
-        <span className="grid w-14 shrink-0 self-start overflow-hidden rounded-xl border text-center" aria-hidden="true">
-          <span className="bg-brand-navy py-1 text-[11px] font-semibold text-white uppercase">{d.toLocaleDateString("en-IN", { month: "short", timeZone: "Asia/Kolkata" })}</span>
-          <span className="py-1.5 text-xl leading-none font-semibold text-foreground">{d.toLocaleDateString("en-IN", { day: "numeric", timeZone: "Asia/Kolkata" })}</span>
+        <span className="grid size-16 shrink-0 place-content-center self-start rounded-xl bg-accent text-center" aria-hidden="true">
+          <span className="text-2xl leading-none font-bold text-brand-blue">{d.toLocaleDateString("en-IN", { day: "numeric", timeZone: "Asia/Kolkata" })}</span>
+          <span className="mt-1 text-xs font-medium text-brand-navy-deep">{d.toLocaleDateString("en-IN", { month: "short", timeZone: "Asia/Kolkata" })}</span>
         </span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -64,7 +67,7 @@ function ClassCard({ r, now }: { r: Row; now: number }) {
             <span className="text-xs text-muted-foreground">{PROVIDER[r.meeting_provider] ?? "Online meeting"}</span>
             {r.attended ? <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success"><CheckCircle2 className="size-3" aria-hidden="true" />Attended</span> : null}
           </div>
-          <p className="mt-1.5 font-semibold text-foreground">{r.title}</p>
+          <p className="mt-1.5 font-bold text-brand-navy-deep">{r.title}</p>
           <p className="text-sm text-muted-foreground">{r.courses.title}</p>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5"><CalendarClock className="size-3.5" aria-hidden="true" /><LocalTime iso={r.starts_at} /></span>
@@ -84,7 +87,12 @@ function ClassCard({ r, now }: { r: Row; now: number }) {
             <PlayCircle aria-hidden="true" /> Watch recording
           </a>
         ) : s.label === "Scheduled" ? (
-          <p className="text-xs text-muted-foreground">Join button appears<br className="hidden sm:block" /> 15 min before start</p>
+          <div className="grid gap-1.5">
+            <a href={googleCalendarUrl({ title: r.title, course: r.courses.title, startsAt: r.starts_at, endsAt: r.ends_at })} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "outline" }), "w-full sm:w-auto")}>
+              <CalendarPlus aria-hidden="true" /> Add to calendar
+            </a>
+            <p className="text-center text-xs text-muted-foreground">Join opens 15 min before</p>
+          </div>
         ) : null}
       </div>
     </li>
@@ -100,9 +108,30 @@ async function LiveClasses({ joinError }: { joinError?: string }) {
   const past = rows.filter((r) => new Date(r.ends_at).getTime() < now).reverse().slice(0, 30);
   const liveNow = upcoming.filter((r) => r.status === "scheduled" && new Date(r.starts_at).getTime() <= now).length;
 
+  const recorded = past.filter((r) => r.recording_url);
+  const held = rows.filter((r) => r.status !== "cancelled" && new Date(r.ends_at).getTime() < now);
+  const attendedCount = held.filter((r) => r.attended).length;
+  const attendedHours = held.filter((r) => r.attended).reduce((m, r) => m + minutes(r.starts_at, r.ends_at), 0) / 60;
+  const days: Record<string, string[]> = {};
+  for (const r of rows) if (r.status !== "cancelled") (days[istDay(new Date(r.starts_at))] ??= []).push(r.title);
+
   return (
     <>
-      <PageHeader title="Live classes" description="Sessions for the courses you're enrolled in. Times are shown in your device's time zone." />
+      <PageBanner
+        crumb="Live Classes"
+        title="Live"
+        accent="Classes"
+        description="Join interactive sessions with expert instructors. Learn, ask and grow in real time."
+        art="/brand/art/instructor.webp"
+        stats={
+          <>
+            <StatCard label="Upcoming classes" value={upcoming.filter((r) => r.status === "scheduled").length} icon={CalendarClock} tone="blue" />
+            <StatCard label="Past classes" value={held.length} icon={Video} tone="green" />
+            <StatCard label="Live hours attended" value={attendedHours ? attendedHours.toFixed(1) : 0} icon={Clock} tone="purple" />
+            <StatCard label="Attendance rate" value={held.length ? `${Math.round((attendedCount / held.length) * 100)}%` : null} icon={UserCheck} tone="amber" />
+          </>
+        }
+      />
       {joinError ? (
         <div className="mb-6 rounded-xl border border-warning/30 bg-warning/5 px-4 py-3 text-sm text-warning" role="alert">
           {joinError === "closed" ? "That class isn't open right now. The Join button works from 15 minutes before the start until it ends." : "You can only join classes for courses you're enrolled in."}
@@ -116,10 +145,13 @@ async function LiveClasses({ joinError }: { joinError?: string }) {
       {rows.length === 0 ? (
         <EmptyState art="live" icon={Video} title="No live classes yet" description="When your instructors schedule a class it will appear here, and you'll get a notification." />
       ) : (
-        <Tabs defaultValue="upcoming">
-          <TabsList className="mb-5">
+        <div className="grid items-start gap-6 xl:grid-cols-[21rem_minmax(0,1fr)]">
+        <ClassCalendar today={istDay(new Date(now))} days={days} />
+        <Tabs defaultValue="upcoming" className="min-w-0">
+          <TabsList className="mb-4 h-11! p-1">
             <TabsTrigger value="upcoming">Upcoming <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">{upcoming.length}</span></TabsTrigger>
             <TabsTrigger value="past">Past <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">{past.length}</span></TabsTrigger>
+            <TabsTrigger value="recorded">Recorded <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">{recorded.length}</span></TabsTrigger>
           </TabsList>
           <TabsContent value="upcoming">
             {upcoming.length === 0 ? (
@@ -138,8 +170,17 @@ async function LiveClasses({ joinError }: { joinError?: string }) {
               </>
             )}
           </TabsContent>
+          <TabsContent value="recorded">
+            {recorded.length === 0 ? (
+              <EmptyState icon={PlayCircle} title="No recordings yet" description="Recordings appear here when your instructor shares them." />
+            ) : (
+              <ul className="grid gap-3">{recorded.map((r) => <ClassCard key={r.id} r={r} now={now} />)}</ul>
+            )}
+          </TabsContent>
         </Tabs>
+        </div>
       )}
+      <PromoBanner title="Can't attend live?" text="When your instructor shares a recording, you can watch it here anytime." art="/brand/art/instructor.webp" />
     </>
   );
 }

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Award, Check, ClipboardList, Clock, FileQuestion, FileText, Globe, Infinity, Layers, Lock, PlayCircle, Radio, Smartphone, Video } from "lucide-react";
+import { Award, Check, CircleHelp, ClipboardList, Clock, FileQuestion, FileText, Globe, Infinity, Layers, LayoutGrid, Lock, PlayCircle, Radio, Smartphone, Star, UserRound, Video } from "lucide-react";
 import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
 import { TrackRecentlyViewed } from "@/features/wishlist/components/recently-viewed";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -15,6 +16,9 @@ import { EnrollCta, EnrollCtaFallback } from "@/features/learning/components/enr
 import { CourseReviews } from "@/features/community/components/course-reviews";
 import { FORMAT_LABEL, LEVEL_LABEL } from "@/features/courses/constants";
 import { getCourseBySlug, getPublishedCourseSlugs, searchCatalog, type CourseDetail } from "@/features/courses/queries";
+import { HeroShapes } from "@/features/marketing/components/page-hero";
+import { CtaBanner } from "@/features/marketing/components/section-parts";
+import { cn } from "@/lib/utils";
 import { publicStorageUrl } from "@/lib/storage";
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -69,15 +73,16 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
   const quizCount = countType("quiz");
   const duration = formatDuration(course.duration_minutes);
   const anchors = [
-    { id: "overview", label: "Overview" },
-    { id: "curriculum", label: "Curriculum" },
-    ...(course.instructors.length ? [{ id: "instructor", label: "Instructor" }] : []),
-    { id: "reviews", label: "Reviews" },
+    { id: "overview", label: "Overview", icon: LayoutGrid },
+    { id: "curriculum", label: "Curriculum", icon: Layers },
+    ...(course.instructors.length ? [{ id: "instructor", label: "Instructor", icon: UserRound }] : []),
+    ...(course.faq.length ? [{ id: "faq", label: "FAQ", icon: CircleHelp }] : []),
+    { id: "reviews", label: "Reviews", icon: Star },
   ];
 
   const purchase = (
-    <div className="surface overflow-hidden shadow-raised">
-      <CourseThumbnail path={course.thumbnail_path} title={course.title} category={course.category.name} priority sizes="(min-width: 1024px) 380px, 100vw" />
+    <div className="surface relative overflow-hidden rounded-3xl shadow-elevated">
+      <div className="p-3 pb-0"><CourseThumbnail path={course.thumbnail_path} title={course.title} category={course.category.name} priority sizes="(min-width: 1024px) 380px, 100vw" className="rounded-2xl" /></div>
       <div className="grid gap-4 p-5 sm:p-6">
         <PriceTag size="lg" priceMinor={course.pricing?.price_minor} saleMinor={course.pricing?.sale_price_minor} currency={course.pricing?.currency} />
         <Suspense fallback={<EnrollCtaFallback />}>
@@ -99,7 +104,7 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
             </li>
           ) : null}
           {lessonCount ? (
-            <li className="flex items-center gap-2.5"><PlayCircle className="size-4 text-brand-blue-deep" aria-hidden="true" />{lessonCount} lessons{previewCount ? ` · ${previewCount} free preview` : ""}</li>
+            <li className="flex items-center gap-2.5"><PlayCircle className="size-4 text-brand-blue-deep" aria-hidden="true" />{lessonCount} {lessonCount === 1 ? "lesson" : "lessons"}{previewCount ? ` · ${previewCount} free preview` : ""}</li>
           ) : null}
           {duration ? <li className="flex items-center gap-2.5"><Clock className="size-4 text-brand-blue-deep" aria-hidden="true" />{duration} of learning</li> : null}
           {course.format !== "self_paced" ? <li className="flex items-center gap-2.5"><Radio className="size-4 text-brand-blue-deep" aria-hidden="true" />Live classes with your instructor</li> : null}
@@ -117,16 +122,16 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
     <>
       <CourseJsonLd course={course} />
       <TrackRecentlyViewed slug={course.slug} title={course.title} />
-      <section className="relative overflow-hidden border-b bg-white">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(50rem_24rem_at_90%_-20%,rgba(53,188,235,0.10),transparent_60%)]" />
+      <section className="relative overflow-hidden border-b bg-gradient-to-br from-[#dcecff] via-[#eef6ff] to-white">
+        <HeroShapes className="left-[45%] hidden opacity-90 lg:block" />
         <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12 lg:px-8 lg:py-14">
           <div>
             <Breadcrumbs items={[{ label: "Courses", href: "/courses" }, { label: course.category.name, href: `/courses?category=${course.category.slug}` }, { label: course.title }]} />
             <div className="mt-5 flex flex-wrap items-center gap-2">
               <LevelBadge level={course.level} />
-              <span className="inline-flex h-6 items-center rounded-full bg-muted px-2.5 text-xs font-medium text-muted-foreground">{FORMAT_LABEL[course.format]}</span>
+              <span className="inline-flex h-6 items-center rounded-full bg-white px-2.5 text-xs font-medium text-brand-blue-deep">{course.category.name}</span>
             </div>
-            <h1 className="mt-4 text-3xl leading-tight font-semibold text-foreground sm:text-4xl">{course.title}</h1>
+            <h1 className="mt-4 text-[2rem] leading-[1.12] font-bold text-brand-navy-deep sm:text-[2.75rem]">{course.title}</h1>
             {course.short_description ? <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">{course.short_description}</p> : null}
             {course.instructors.length ? (
               <p className="mt-6 flex items-center gap-3 text-sm text-muted-foreground">
@@ -144,16 +149,18 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
               <Fact icon={Clock} label="Duration" value={duration ?? "Self-paced"} />
               <Fact icon={Globe} label="Language" value={course.language} />
             </dl>
+            <Image src="/brand/art/student-laptop.webp" alt="" width={1200} height={800} loading="eager" sizes="480px" className="mt-8 -mb-14 ml-auto hidden w-[30rem] lg:block" />
           </div>
-          <div className="lg:pt-2">{purchase}</div>
+          <div className="lg:self-start lg:pt-2">{purchase}</div>
         </div>
       </section>
 
-      <nav aria-label="On this page" className="sticky top-16 z-30 border-b bg-white/90 backdrop-blur-md">
-        <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6 lg:px-8">
-          {anchors.map((a) => (
+      <nav aria-label="On this page" className="sticky top-[4.5rem] z-30 border-b bg-white/95 backdrop-blur-md">
+        <ul className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] sm:px-6 lg:px-8">
+          {anchors.map((a, i) => (
             <li key={a.id}>
-              <a href={`#${a.id}`} className="inline-flex h-12 items-center border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:border-brand-cyan hover:text-foreground">
+              <a href={`#${a.id}`} className={cn("inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors", i === 0 ? "bg-brand-gradient text-white" : "text-brand-navy-deep hover:bg-accent hover:text-brand-blue")}>
+                <a.icon className="size-4" aria-hidden="true" />
                 {a.label}
               </a>
             </li>
@@ -163,9 +170,9 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
 
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12 lg:px-8 lg:py-12">
         <div className="grid min-w-0 gap-12">
-          <div id="overview" className="grid scroll-mt-32 gap-12">
+          <div id="overview" className="grid scroll-mt-40 gap-12">
             {course.outcomes.length ? (
-              <Section title="What you'll learn">
+              <Section title="What You'll" accent="Learn">
                 <ul className="surface grid gap-x-6 gap-y-3 p-5 sm:grid-cols-2 sm:p-6">
                   {course.outcomes.map((o) => (
                     <li key={o} className="flex gap-3 text-sm text-foreground">
@@ -177,14 +184,14 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
               </Section>
             ) : null}
             {course.skills.length ? (
-              <Section title="Skills you'll gain">
+              <Section title="Skills You'll" accent="Gain">
                 <ul className="flex flex-wrap gap-2">
                   {course.skills.map((sk) => <li key={sk} className="rounded-full border bg-white px-3 py-1.5 text-sm font-medium text-foreground">{sk}</li>)}
                 </ul>
               </Section>
             ) : null}
             {course.description ? (
-              <Section title="About this course">
+              <Section title="About This" accent="Course">
                 <div className="grid max-w-3xl gap-4 text-[0.9375rem] leading-relaxed text-foreground/85">
                   {course.description.split(/\n{2,}/).map((para, i) => <p key={i} className="whitespace-pre-line">{para}</p>)}
                 </div>
@@ -201,7 +208,7 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
             ) : null}
           </div>
 
-          <Section id="curriculum" title="Curriculum" description={course.sections.length ? `${course.sections.length} ${course.sections.length === 1 ? "module" : "modules"} · ${lessonCount} ${lessonCount === 1 ? "lesson" : "lessons"}${duration ? ` · ${duration}` : ""}` : undefined}>
+          <Section id="curriculum" title="Course" accent="Curriculum" description={course.sections.length ? `${course.sections.length} ${course.sections.length === 1 ? "module" : "modules"} · ${lessonCount} ${lessonCount === 1 ? "lesson" : "lessons"}${duration ? ` · ${duration}` : ""}` : undefined}>
             {course.sections.length === 0 ? (
               <p className="surface p-5 text-sm text-muted-foreground">The syllabus will be published soon.</p>
             ) : (
@@ -210,7 +217,7 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
                   <AccordionItem key={s.id} value={s.id}>
                     <AccordionTrigger className="items-center gap-4 rounded-none px-5 py-4 hover:bg-muted/40">
                       <span className="flex min-w-0 flex-1 items-center gap-3">
-                        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-muted text-xs font-semibold text-muted-foreground tabular-nums">{i + 1}</span>
+                        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent text-xs font-bold text-brand-blue-deep tabular-nums">{i + 1}</span>
                         <span className="truncate text-[0.9375rem] font-semibold text-foreground">{s.title}</span>
                       </span>
                       <span className="mr-2 shrink-0 text-xs font-normal text-muted-foreground">
@@ -250,7 +257,7 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
           </Section>
 
           {course.instructors.length ? (
-            <Section id="instructor" title={course.instructors.length > 1 ? "Your instructors" : "Your instructor"}>
+            <Section id="instructor" title="Meet Your" accent={course.instructors.length > 1 ? "Instructors" : "Instructor"}>
               <ul className="grid gap-4 sm:grid-cols-2">
                 {course.instructors.map((i) => (
                   <li key={i.name} className="surface flex items-center gap-4 p-5">
@@ -266,7 +273,7 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
           ) : null}
 
           {course.faq.length ? (
-            <Section title="Frequently asked questions">
+            <Section id="faq" title="Frequently Asked" accent="Questions">
               <Accordion className="surface px-5">
                 {course.faq.map((f) => (
                   <AccordionItem key={f.question} value={f.question}>
@@ -278,7 +285,7 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
             </Section>
           ) : null}
 
-          <Section id="reviews" title="Student reviews">
+          <Section id="reviews" title="Student" accent="Reviews">
             <Suspense fallback={<div className="surface h-24 animate-pulse bg-muted/60" aria-hidden="true" />}>
               <CourseReviews courseId={course.id} slug={course.slug} />
             </Suspense>
@@ -286,7 +293,7 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
         </div>
 
         <aside className="hidden lg:block" aria-label="Enrol">
-          <div className="surface sticky top-32 grid gap-4 p-5">
+          <div className="surface sticky top-40 grid gap-4 p-5">
             <p className="line-clamp-2 text-sm font-semibold text-foreground">{course.title}</p>
             <PriceTag priceMinor={course.pricing?.price_minor} saleMinor={course.pricing?.sale_price_minor} currency={course.pricing?.currency} />
             <Suspense fallback={<EnrollCtaFallback />}>
@@ -304,6 +311,7 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
       <Suspense fallback={null}>
         <RelatedCourses categorySlug={course.category.slug} excludeId={course.id} />
       </Suspense>
+      <CtaBanner className="pt-14" title="Ready to Start Learning?" description="Enrol today, learn at your pace and earn a certificate anyone can verify." primary={{ href: "/courses", label: "Explore all courses" }} secondary={{ href: "/contact", label: "Talk to an advisor" }} />
     </>
   );
 }
@@ -315,7 +323,7 @@ async function RelatedCourses({ categorySlug, excludeId }: { categorySlug: strin
   return (
     <section aria-labelledby="related-title" className="border-t bg-white py-14">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 id="related-title" className="text-xl font-semibold text-foreground">Related courses</h2>
+        <h2 id="related-title" className="text-[1.375rem] font-bold text-brand-navy-deep">Related <span className="text-brand-blue">Courses</span></h2>
         <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {related.map((c) => <CourseCard key={c.id} course={c} />)}
         </div>
@@ -330,18 +338,21 @@ function initials(name: string) {
 
 function Fact({ icon: Icon, label, value }: { icon: typeof Clock; label: string; value: string }) {
   return (
-    <div className="surface flex flex-col-reverse gap-1 p-3.5">
-      <dd className="text-sm font-semibold text-foreground">{value}</dd>
-      <dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><Icon className="size-3.5 text-brand-blue-deep" aria-hidden="true" />{label}</dt>
+    <div className="flex items-center gap-3">
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-brand-blue shadow-card"><Icon className="size-5" aria-hidden="true" /></span>
+      <div className="flex min-w-0 flex-col-reverse">
+        <dd className="text-sm font-bold text-brand-navy-deep">{value}</dd>
+        <dt className="text-xs text-[#41507a]">{label}</dt>
+      </div>
     </div>
   );
 }
 
-function Section({ id, title, description, children }: { id?: string; title: string; description?: string; children: React.ReactNode }) {
+function Section({ id, title, accent, description, children }: { id?: string; title: string; accent?: string; description?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-32">
+    <section id={id} className="scroll-mt-40">
       <div className="mb-5">
-        <h2 className="text-xl font-semibold text-foreground">{title}</h2>
+        <h2 className="text-[1.375rem] font-bold text-brand-navy-deep">{title}{accent ? <> <span className="text-brand-blue">{accent}</span></> : null}</h2>
         {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
       </div>
       {children}

@@ -11,11 +11,13 @@ export function ProfileForm({ fullName, phone, timezone, email }: { fullName: st
   const [state, action] = useActionState(updateProfileAction, IDLE);
   const zones = ZONES.includes(timezone) ? ZONES : [timezone, ...ZONES];
   return (
-    <form action={action} className="grid gap-3">
+    <form action={action} className="grid gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
       <TextField label="Email" name="email" value={email} readOnly disabled hint="Contact support to change your email." />
       <TextField label="Full name" name="fullName" state={state} required maxLength={120} defaultValue={fullName} hint="Printed on your certificates." autoComplete="name" />
       <TextField label="Phone" name="phone" state={state} maxLength={20} defaultValue={phone} type="tel" autoComplete="tel" />
       <SelectField label="Time zone" name="timezone" state={state} defaultValue={timezone} options={zones.map((z) => ({ value: z, label: z }))} hint="Used for live class times." />
+      </div>
       <FormFooter state={state} />
     </form>
   );

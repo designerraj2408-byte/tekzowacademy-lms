@@ -15,7 +15,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <main id="main" className="flex flex-col px-4 py-6 sm:px-10">
         <div className="flex items-center justify-between">
-          <BrandMark className="[&_img]:h-6" />
+          <BrandMark />
           <Link href="/" className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-medium text-muted-foreground hover:text-foreground">
             <ArrowLeft className="size-4" aria-hidden="true" /> <span className="sr-only sm:not-sr-only">Back to site</span>
           </Link>

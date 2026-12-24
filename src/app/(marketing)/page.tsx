@@ -20,9 +20,7 @@ import {
   FileCode2,
   FolderKanban,
   Gamepad2,
-  GraduationCap,
   Hammer,
-  Laptop,
   Megaphone,
   MessagesSquare,
   MonitorPlay,
@@ -30,12 +28,9 @@ import {
   PenTool,
   Presentation,
   Radio,
-  RefreshCcw,
-  Route,
   Search,
   ShieldCheck,
   Sparkles,
-  Star,
   UserRound,
   Users,
   Video,
@@ -47,19 +42,19 @@ import { CourseCardSkeleton } from "@/features/courses/components/course-card";
 import { getActiveCategories } from "@/features/courses/queries";
 import { FeaturedCourses } from "@/features/marketing/components/featured-courses";
 import { LiveClassPreview } from "@/features/marketing/components/live-class-preview";
-import { initialsOf } from "@/features/marketing/format";
 import {
   getCategoryCourseCounts,
   getFeaturedCourses,
   getLearningPaths,
   getPlatformCounts,
-  getPublicInstructors,
   getPublicUpcomingClasses,
-  getTestimonials,
 } from "@/features/marketing/queries";
 import { PARTNERS } from "@/features/marketing/site-content";
 import { getSiteSettings } from "@/features/settings/queries";
-import { publicStorageUrl } from "@/lib/storage";
+import { InstructorsSection, StoriesSection } from "@/features/marketing/components/people-sections";
+import { HeroShapes } from "@/features/marketing/components/page-hero";
+import { Container, CtaBanner, FeatureTile, SectionTitle } from "@/features/marketing/components/section-parts";
+import { pathArt } from "@/features/marketing/format";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -87,12 +82,11 @@ const CATEGORY_META: Record<string, { icon: LucideIcon; tone: string; blurb: str
 };
 
 const BENEFITS = [
-  { icon: GraduationCap, title: "Industry-focused curriculum", body: "Courses built around the tools and skills employers hire for today." },
-  { icon: Users, title: "Experienced instructors", body: "Learn from trainers who work in the fields they teach." },
-  { icon: Radio, title: "Live interactive classes", body: "Scheduled sessions where you can ask questions in real time." },
-  { icon: Hammer, title: "Practical hands-on projects", body: "Assignments and portfolio projects reviewed by your mentors." },
-  { icon: Laptop, title: "Flexible online learning", body: "Recorded lessons on any device, resumed exactly where you stopped." },
-  { icon: Award, title: "Career guidance & certification", body: "Verifiable certificates plus guidance on resumes, portfolios and interviews." },
+  { icon: MonitorPlay, title: "Live & Recorded Classes", body: "Attend live sessions or learn from recorded lessons anytime." },
+  { icon: Hammer, title: "Hands-on Projects", body: "Practise with assignments and portfolio projects your mentors review." },
+  { icon: Users, title: "Industry Mentors", body: "Learn from trainers who work in the fields they teach." },
+  { icon: Briefcase, title: "Career Support", body: "Guidance on resumes, portfolios and interview preparation." },
+  { icon: Award, title: "Verified Certificates", body: "Each certificate has an ID that anyone can check online." },
 ];
 
 const STEPS = [
@@ -131,42 +125,34 @@ const FAQ = [
 function SectionHeading({ eyebrow, title, description, align = "left", id, dark = false }: { eyebrow?: string; title: React.ReactNode; description?: string; align?: "left" | "center"; id?: string; dark?: boolean }) {
   return (
     <div className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}>
-      {eyebrow ? <p className={cn("eyebrow", dark && "text-brand-cyan")}>{eyebrow}</p> : null}
-      <h2 id={id} className={cn("mt-3 text-[1.75rem] leading-tight font-semibold sm:text-[2.125rem]", dark ? "text-white" : "text-foreground")}>{title}</h2>
-      {description ? <p className={cn("mt-3 text-base leading-relaxed", dark ? "text-white/65" : "text-muted-foreground")}>{description}</p> : null}
+      {eyebrow ? <p className={cn("eyebrow", dark && "text-[#7cc4ff]")}>{eyebrow}</p> : null}
+      <h2 id={id} className={cn("mt-2 text-[1.625rem] leading-tight font-bold sm:text-[2rem]", dark ? "text-white" : "text-brand-navy-deep")}>{title}</h2>
+      {description ? <p className={cn("mt-2.5 text-[0.9375rem] leading-relaxed", dark ? "text-white/75" : "text-muted-foreground")}>{description}</p> : null}
     </div>
   );
-}
-
-function Container({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("mx-auto max-w-7xl px-4 sm:px-6 lg:px-8", className)}>{children}</div>;
 }
 
 export default function HomePage() {
   return (
     <>
       {/* 1. Hero */}
-      <section className="relative overflow-hidden border-b bg-gradient-to-b from-brand-light/70 via-white to-white">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_30rem_at_85%_-10%,rgba(53,188,235,0.14),transparent_60%)]" />
-        <Container className="relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:py-24">
-          <div className="animate-in-up">
-            <p className="inline-flex items-center gap-2 rounded-full border border-brand-blue/20 bg-white px-3 py-1 text-xs font-medium text-brand-blue shadow-card">
-              <Sparkles className="size-3.5" aria-hidden="true" />
+      <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#dcecff] via-[#eef6ff] to-white">
+        <Container className="grid items-center gap-x-8 lg:grid-cols-[1.1fr_1fr]">
+          <div className="animate-in-up relative z-10 py-12 sm:py-16 lg:py-20">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-brand-blue-deep shadow-card">
               Learn Today. Build Your Future.
             </p>
-            <h1 className="mt-6 text-[2.125rem] leading-[1.15] font-bold tracking-tight text-brand-navy sm:text-[2.75rem] xl:text-[3.125rem]">
-              Learn{" "}
-              <span className="bg-gradient-to-r from-brand-blue to-brand-cyan bg-clip-text text-transparent">Industry-Ready Skills.</span>{" "}
-              Build a Career That Matters.
+            <h1 className="mt-6 text-[2.375rem] leading-[1.1] font-bold tracking-tight text-brand-navy-deep sm:text-[3.25rem]">
+              Learn Industry-Ready Skills. Build a <span className="text-brand-blue">Future-Ready Career.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#41507a] sm:text-[1.0625rem]">
               Master in-demand technologies through expert-led training, practical projects, live classes and career-focused learning programmes.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/courses" className={cn(buttonVariants({ size: "lg" }), "shine h-12 px-6")}>
+              <Link href="/courses" className={cn(buttonVariants({ size: "lg" }), "shine h-12 rounded-full px-7")}>
                 Explore Courses <ArrowRight aria-hidden="true" />
               </Link>
-              <Link href="/live-classes" className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-12 bg-white px-6")}>
+              <Link href="/live-classes" className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-12 rounded-full px-7")}>
                 <Video aria-hidden="true" /> Join Live Classes
               </Link>
             </div>
@@ -174,21 +160,19 @@ export default function HomePage() {
               <HeroStats />
             </Suspense>
           </div>
-          <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
-            <div className="animate-in-up relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-brand-navy to-brand-navy-deep shadow-elevated">
-              <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_75%_20%,rgba(53,188,235,0.35),transparent_55%)]" />
-              <div aria-hidden="true" className="absolute -right-16 -bottom-16 size-72 rounded-full border-[28px] border-brand-cyan/15" />
-              <div className="relative flex justify-center px-6 pt-8">
-                <Image src="/brand/home/hero-students.webp" alt="Two smiling Tekzow Academy students holding a laptop and notebooks" width={900} height={1050} priority className="h-auto w-[78%] max-w-sm" sizes="(min-width: 1024px) 400px, 70vw" />
-              </div>
-            </div>
-            <div className="animate-float absolute top-[38%] -left-4 hidden size-28 overflow-hidden rounded-full border-4 border-white bg-brand-light shadow-elevated sm:block lg:-left-10 lg:size-32">
-              <Image src="/brand/home/hero-float.webp" alt="" width={360} height={360} className="size-full object-cover object-top" sizes="128px" />
-            </div>
-            <FloatChip className="-top-4 -right-2 sm:-right-4" icon={Radio} tone="bg-rose-50 text-rose-600" title="Live learning" sub="Available every week" pulse />
-            <FloatChip className="top-[18%] -left-3 hidden lg:flex lg:-left-12" icon={Users} tone="bg-accent text-brand-blue" title="Expert instructors" sub="From the industry" />
-            <FloatChip className="right-2 bottom-[22%] hidden sm:flex lg:-right-8" icon={Hammer} tone="bg-amber-50 text-amber-600" title="Industry projects" sub="Portfolio-ready work" />
-            <FloatChip className="-bottom-5 -left-3 sm:-left-6" icon={BadgeCheck} tone="bg-success/10 text-success" title="Verified certificates" sub="On every completed course" />
+          <div className="relative min-h-[24rem] self-stretch sm:min-h-[30rem]">
+            <HeroShapes className="-right-[12%] left-[-4%]" />
+            <Image
+              src="/brand/home/hero-students.webp"
+              alt="Two smiling students holding a laptop and notebooks"
+              width={900}
+              height={1050}
+              priority
+              sizes="(min-width: 1024px) 560px, 90vw"
+              className="absolute inset-x-0 bottom-0 mx-auto h-[96%] w-full object-contain object-bottom"
+            />
+            <FloatChip className="top-[14%] right-0 hidden sm:flex" icon={Radio} tone="bg-rose-50 text-rose-600" title="Live learning" sub="Ask questions in real time" pulse />
+            <FloatChip className="bottom-[10%] left-0 hidden sm:flex" icon={BadgeCheck} tone="bg-success/10 text-success" title="Verified certificates" sub="On every completed course" />
           </div>
         </Container>
       </section>
@@ -198,30 +182,10 @@ export default function HomePage() {
         <Partners />
       </Suspense>
 
-      {/* 3. Categories */}
-      <section id="categories" aria-labelledby="categories-title" className="scroll-mt-20 py-16 sm:py-24">
-        <Container>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <SectionHeading id="categories-title" eyebrow="Categories" title="Explore Our Learning Categories" description="Discover the right skills and technologies to shape your future." />
-            <Link href="/courses" className="inline-flex items-center gap-1 text-sm font-medium text-brand-blue hover:text-brand-navy">
-              Browse all courses <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-          </div>
-          <Suspense fallback={<TileSkeleton count={8} />}>
-            <Categories />
-          </Suspense>
-        </Container>
-      </section>
-
       {/* 4. Featured courses */}
-      <section aria-labelledby="featured-title" className="border-y bg-white py-16 sm:py-24">
+      <section aria-labelledby="featured-title" className="py-14 sm:py-20">
         <Container>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <SectionHeading id="featured-title" eyebrow="Featured courses" title="Discover Courses That Move Your Career Forward" />
-            <Link href="/courses" className={cn(buttonVariants({ variant: "outline" }), "self-start sm:self-auto")}>
-              View all courses <ArrowRight aria-hidden="true" />
-            </Link>
-          </div>
+          <SectionTitle id="featured-title" title="Explore Our" accent="Popular Programs" description="Choose from our latest industry-focused programmes." link={{ href: "/courses", label: "View all courses" }} />
           <Suspense
             fallback={
               <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -234,10 +198,35 @@ export default function HomePage() {
         </Container>
       </section>
 
-      {/* 5. Self-paced vs live */}
-      <section aria-labelledby="modes-title" className="py-16 sm:py-24">
+      {/* 4. Learning experience */}
+      <section aria-labelledby="why-title" className="bg-white py-14 sm:py-20">
         <Container>
-          <SectionHeading id="modes-title" eyebrow="Two ways to learn" title="Learn at your pace, or live with your trainer" description="Every course is online. Choose recorded lessons, live sessions, or a hybrid of both." align="center" />
+          <SectionTitle id="why-title" title="A Complete" accent="Learning Experience" description="Everything you need to go from first lesson to finished project." align="center" />
+          <ul className="stagger mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {BENEFITS.map((b) => <FeatureTile key={b.title} {...b} />)}
+          </ul>
+        </Container>
+      </section>
+
+      {/* 3. Categories */}
+      <section id="categories" aria-labelledby="categories-title" className="scroll-mt-20 py-14 sm:py-20">
+        <Container>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <SectionHeading id="categories-title" eyebrow="Categories" title={<>Explore Our <span className="text-brand-blue">Learning Categories</span></>} description="Discover the right skills and technologies to shape your future." />
+            <Link href="/courses" className="inline-flex items-center gap-1 text-sm font-medium text-brand-blue hover:text-brand-navy">
+              Browse all courses <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <Suspense fallback={<TileSkeleton count={8} />}>
+            <Categories />
+          </Suspense>
+        </Container>
+      </section>
+
+      {/* 5. Self-paced vs live */}
+      <section aria-labelledby="modes-title" className="py-14 sm:py-20">
+        <Container>
+          <SectionHeading id="modes-title" eyebrow="Two ways to learn" title={<>Learn at Your Pace, or <span className="text-brand-blue">Live With Your Trainer</span></>} description="Every course is online. Choose recorded lessons, live sessions, or a hybrid of both." align="center" />
           <div className="mt-12 grid gap-6 lg:grid-cols-[1fr_1fr_1.1fr]">
             <ModeCard icon={MonitorPlay} tone="bg-accent text-brand-blue" title="Self-paced online learning" items={SELF_PACED} image="/brand/home/study-flatlay.webp" />
             <ModeCard icon={Video} tone="bg-rose-50 text-rose-600" title="Instructor-led live classes" items={LIVE} image="/brand/home/live-class.webp" />
@@ -249,10 +238,10 @@ export default function HomePage() {
       </section>
 
       {/* 6. Learning paths */}
-      <section aria-labelledby="paths-title" className="border-y bg-white py-16 sm:py-24">
+      <section aria-labelledby="paths-title" className="border-y bg-white py-14 sm:py-20">
         <Container>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <SectionHeading id="paths-title" eyebrow="Learning paths" title="Choose Your Career Path" description="Structured beginner-to-advanced routes with the skills, courses and projects for each role." />
+            <SectionHeading id="paths-title" eyebrow="Learning paths" title={<>Choose Your <span className="text-brand-blue">Career Path</span></>} description="Structured beginner-to-advanced routes with the skills, courses and projects for each role." />
             <Link href="/learning-paths" className="inline-flex items-center gap-1 text-sm font-medium text-brand-blue hover:text-brand-navy">
               All learning paths <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
@@ -260,33 +249,6 @@ export default function HomePage() {
           <Suspense fallback={<TileSkeleton count={4} />}>
             <Paths />
           </Suspense>
-        </Container>
-      </section>
-
-      {/* 7. Why choose */}
-      <section aria-labelledby="why-title" className="py-16 sm:py-24">
-        <Container className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <div className="grid grid-cols-5 gap-4">
-            <Image src="/brand/why-1.png" alt="Tekzow Academy classroom training" width={340} height={349} className="col-span-3 h-full w-full rounded-2xl object-cover" />
-            <div className="col-span-2 grid content-end gap-4">
-              <Image src="/brand/home/certificate.webp" alt="Graduate holding a certificate" width={1100} height={825} className="aspect-square w-full rounded-2xl object-cover" />
-              <Image src="/brand/why-2.png" alt="Students at a Tekzow workshop" width={267} height={198} className="w-full rounded-2xl object-cover" />
-            </div>
-          </div>
-          <div>
-            <SectionHeading id="why-title" eyebrow="Why Tekzow Academy" title="More Than Courses. A Complete Learning Experience." />
-            <ul className="stagger mt-8 grid gap-4 sm:grid-cols-2">
-              {BENEFITS.map((b) => (
-                <li key={b.title} className="surface hover-lift flex gap-4 p-5">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-brand-blue"><b.icon className="size-5" aria-hidden="true" /></span>
-                  <div>
-                    <p className="text-sm font-semibold text-foreground">{b.title}</p>
-                    <p className="mt-1 text-[0.8125rem] leading-relaxed text-muted-foreground">{b.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
         </Container>
       </section>
 
@@ -298,10 +260,10 @@ export default function HomePage() {
             <div aria-hidden="true" className="absolute top-7 right-[12%] left-[12%] hidden h-px bg-gradient-to-r from-transparent via-brand-cyan/50 to-transparent lg:block" />
             {STEPS.map((s, i) => (
               <li key={s.title} className="relative text-center">
-                <span className="relative mx-auto grid size-14 place-items-center rounded-2xl bg-brand-cyan text-brand-navy shadow-[0_0_0_8px_rgba(53,188,235,0.12)]">
+                <span className="relative mx-auto grid size-14 place-items-center rounded-2xl bg-brand-gradient text-white shadow-[0_0_0_8px_rgba(0,140,255,0.15)]">
                   <s.icon className="size-6" aria-hidden="true" />
                 </span>
-                <p className="mt-5 text-xs font-semibold tracking-[0.12em] text-brand-cyan">0{i + 1}</p>
+                <p className="mt-5 text-xs font-semibold tracking-[0.12em] text-[#7cc4ff]">0{i + 1}</p>
                 <h3 className="mt-1 text-lg font-semibold">{s.title}</h3>
                 <p className="mx-auto mt-2 max-w-60 text-sm leading-relaxed text-white/65">{s.body}</p>
               </li>
@@ -312,23 +274,23 @@ export default function HomePage() {
 
       {/* 9. Instructors */}
       <Suspense fallback={null}>
-        <Instructors />
+        <InstructorsSection description="Real trainers. Practical insight. Personal guidance." className="bg-white" />
       </Suspense>
 
       {/* 10. Testimonials */}
       <Suspense fallback={null}>
-        <Testimonials />
+        <StoriesSection />
       </Suspense>
 
       {/* 11. Career support */}
-      <section aria-labelledby="career-title" className="py-16 sm:py-24">
+      <section aria-labelledby="career-title" className="py-14 sm:py-20">
         <Container>
           <div className="surface grid overflow-hidden lg:grid-cols-[1fr_1.1fr]">
             <div className="relative min-h-64 bg-brand-light">
               <Image src="/brand/home/certificate.webp" alt="Tekzow Academy graduate holding a certificate" fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
             </div>
             <div className="p-6 sm:p-10">
-              <SectionHeading id="career-title" eyebrow="Career & placement support" title="Turn Your Skills Into Career Opportunities" description="Guidance that helps you present your skills with confidence. We support your preparation; we don't promise guaranteed placements." />
+              <SectionHeading id="career-title" eyebrow="Career & placement support" title={<>Turn Your Skills Into <span className="text-brand-blue">Career Opportunities</span></>} description="Guidance that helps you present your skills with confidence. We support your preparation; we don't promise guaranteed placements." />
               <ul className="mt-8 grid gap-3 sm:grid-cols-2">
                 {CAREER.map((c) => (
                   <li key={c.title} className="flex items-center gap-3 text-sm font-medium text-foreground">
@@ -346,10 +308,10 @@ export default function HomePage() {
       </section>
 
       {/* 12. FAQ */}
-      <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 border-t bg-white py-16 sm:py-24">
+      <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 border-t bg-white py-14 sm:py-20">
         <Container className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>
-            <SectionHeading id="faq-title" eyebrow="FAQ" title="Frequently asked questions" description="Can't find what you're looking for? Our team is happy to help." />
+            <SectionHeading id="faq-title" eyebrow="FAQ" title={<>Frequently Asked <span className="text-brand-blue">Questions</span></>} description="Can't find what you're looking for? Our team is happy to help." />
             <Link href="/contact" className={cn(buttonVariants({ variant: "outline" }), "mt-6")}>Contact support</Link>
           </div>
           <Accordion className="surface px-5">
@@ -364,26 +326,13 @@ export default function HomePage() {
       </section>
 
       {/* 13. Final CTA */}
-      <section className="px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-brand-navy via-brand-navy-deep to-[#1d4a86] px-6 py-12 text-white sm:px-12 sm:py-16">
-          <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_90%_10%,rgba(53,188,235,0.35),transparent_45%)]" />
-          <div className="relative grid items-center gap-8 md:grid-cols-[1.4fr_1fr]">
-            <div>
-              <h2 className="text-[1.75rem] leading-tight font-bold sm:text-[2.25rem]">Your Future Starts With the Right Skills.</h2>
-              <p className="mt-3 max-w-xl text-white/70">Start learning with Tekzow Academy and build the skills that today&apos;s industries demand.</p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link href="/courses" className={cn(buttonVariants({ size: "lg" }), "shine h-12 bg-brand-cyan px-6 text-brand-navy hover:bg-brand-cyan/90")}>
-                  Explore All Courses <ArrowRight aria-hidden="true" />
-                </Link>
-                <Link href="/register" className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-12 border-white/30 bg-transparent px-6 text-white hover:bg-white/10 hover:text-white")}>
-                  Create Free Account
-                </Link>
-              </div>
-            </div>
-            <Image src="/brand/cta.png" alt="" width={360} height={420} className="mx-auto hidden h-64 w-auto object-contain md:block" />
-          </div>
-        </div>
-      </section>
+      <CtaBanner
+        className="pt-14"
+        title="Ready to Build Your Career in Tech?"
+        description="Start learning with Tekzow Academy and build the skills that today's industries demand."
+        primary={{ href: "/courses", label: "Enroll now" }}
+        secondary={{ href: "/register", label: "Create free account" }}
+      />
     </>
   );
 }
@@ -412,11 +361,11 @@ async function HeroStats() {
     .slice(0, 4);
   if (!stats.length) return null;
   return (
-    <dl className="mt-10 grid max-w-xl grid-cols-2 gap-6 border-t pt-6 sm:grid-cols-4">
+    <dl className="mt-10 grid max-w-xl grid-cols-2 gap-5 sm:grid-cols-4">
       {stats.map((s) => (
-        <div key={s.label}>
-          <dt className="text-xs text-muted-foreground">{s.label}</dt>
-          <dd className="mt-1 text-xl font-bold text-brand-navy tabular-nums sm:text-2xl">{s.value}</dd>
+        <div key={s.label} className="flex flex-col-reverse justify-end border-l-2 border-brand-blue/25 pl-3">
+          <dt className="text-xs text-[#41507a]">{s.label}</dt>
+          <dd className="text-xl font-bold text-brand-navy-deep tabular-nums sm:text-2xl">{s.value}</dd>
         </div>
       ))}
     </dl>
@@ -519,8 +468,8 @@ async function Paths() {
     <ul className="stagger mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {paths.map((p) => (
         <li key={p.id}>
-          <Link href={`/learning-paths/${p.slug}`} className="group surface hover-lift flex h-full flex-col p-5">
-            <span className="grid size-11 place-items-center rounded-xl bg-brand-navy text-brand-cyan"><Route className="size-5" aria-hidden="true" /></span>
+          <Link href={`/learning-paths/${p.slug}`} className="group surface hover-lift flex h-full flex-col p-4">
+            <span className="relative block aspect-[16/9] overflow-hidden rounded-xl"><Image src={pathArt(p.title)} alt="" fill sizes="(min-width: 1024px) 280px, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" /></span>
             <h3 className="mt-4 font-semibold text-foreground">{p.title}</h3>
             <p className="mt-1.5 line-clamp-2 text-[0.8125rem] leading-relaxed text-muted-foreground">{p.summary}</p>
             <ul className="mt-4 flex flex-wrap gap-1.5">
@@ -537,80 +486,6 @@ async function Paths() {
         </li>
       ))}
     </ul>
-  );
-}
-
-async function Instructors() {
-  const list = (await getPublicInstructors()).slice(0, 4);
-  if (!list.length) return null;
-  return (
-    <section aria-labelledby="instructors-title" className="border-b bg-white py-16 sm:py-24">
-      <Container>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <SectionHeading id="instructors-title" eyebrow="Instructors" title="Learn From People Who Know the Industry" />
-          <Link href="/instructors" className="inline-flex items-center gap-1 text-sm font-medium text-brand-blue hover:text-brand-navy">
-            View all instructors <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
-        <ul className="stagger mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {list.map((i) => {
-            const photo = publicStorageUrl("avatars", i.avatar_path);
-            return (
-              <li key={i.id}>
-                <Link href={`/instructors/${i.id}`} className="group surface hover-lift flex h-full flex-col items-center p-6 text-center">
-                  {photo ? (
-                    <Image src={photo} alt="" width={96} height={96} className="size-20 rounded-full object-cover ring-4 ring-brand-light" />
-                  ) : (
-                    <span className="grid size-20 place-items-center rounded-full bg-gradient-to-br from-brand-blue to-brand-navy text-xl font-semibold text-white ring-4 ring-brand-light">{initialsOf(i.full_name)}</span>
-                  )}
-                  <h3 className="mt-4 font-semibold text-foreground">{i.full_name}</h3>
-                  <p className="text-sm text-brand-blue">{i.headline || "Instructor"}</p>
-                  {i.expertise.length ? <p className="mt-2 line-clamp-1 text-xs text-muted-foreground">{i.expertise.slice(0, 3).join(" · ")}</p> : null}
-                  <div className="mt-auto flex w-full justify-center gap-4 border-t pt-4 text-xs text-muted-foreground">
-                    <span>{i.course_count} {i.course_count === 1 ? "course" : "courses"}</span>
-                    {i.years_experience ? <span>{i.years_experience}+ yrs experience</span> : null}
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </Container>
-    </section>
-  );
-}
-
-async function Testimonials() {
-  const items = (await getTestimonials()).slice(0, 6);
-  if (!items.length) return null;
-  return (
-    <section aria-labelledby="testimonials-title" className="py-16 sm:py-24">
-      <Container>
-        <SectionHeading id="testimonials-title" eyebrow="Student stories" title="Real Learning. Real Growth." align="center" />
-        <ul className="stagger mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {items.map((t) => (
-            <li key={t.id} className="surface hover-lift flex flex-col p-6">
-              {t.rating ? (
-                <div className="flex gap-0.5" aria-label={`${t.rating} out of 5`}>
-                  {Array.from({ length: 5 }, (_, i) => <Star key={i} className={cn("size-4", i < t.rating! ? "fill-amber-400 text-amber-400" : "text-muted")} aria-hidden="true" />)}
-                </div>
-              ) : (
-                <span className="font-serif text-4xl leading-none text-brand-cyan" aria-hidden="true">&ldquo;</span>
-              )}
-              <blockquote className="mt-3 flex-1 text-[0.9375rem] leading-relaxed text-foreground">{t.quote}</blockquote>
-              {t.outcome ? <p className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success"><RefreshCcw className="size-3" aria-hidden="true" />{t.outcome}</p> : null}
-              <div className="mt-5 flex items-center gap-3 border-t pt-4">
-                <span className="grid size-10 place-items-center rounded-full bg-brand-light text-sm font-semibold text-brand-navy">{initialsOf(t.name)}</span>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-foreground">{t.name}</p>
-                  <p className="truncate text-xs text-muted-foreground">{[t.course_title, t.role].filter(Boolean).join(" · ")}</p>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Container>
-    </section>
   );
 }
 
