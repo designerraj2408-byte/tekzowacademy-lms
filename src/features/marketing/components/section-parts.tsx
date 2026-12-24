@@ -134,7 +134,7 @@ export function CtaBanner({
             </h2>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-white/90 sm:text-[0.9375rem]">{description}</p>
           </div>
-          <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:shrink-0 lg:flex-nowrap">
             <Link href={primary.href as never} className={cn(buttonVariants({ size: "lg" }), "shine h-12 rounded-full bg-white bg-none px-7 text-brand-navy-deep shadow-none hover:bg-white/90")}>
               {primary.label} <ArrowRight className="text-brand-blue" aria-hidden="true" />
             </Link>

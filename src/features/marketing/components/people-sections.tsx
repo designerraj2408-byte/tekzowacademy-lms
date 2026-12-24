@@ -58,7 +58,7 @@ export async function StoriesSection({ title = "What Our", accent = "Learners Sa
         <SectionTitle title={title} accent={accent} align="center" />
         <ul className="stagger mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {items.map((t) => (
-            <li key={t.id} className="surface hover-lift flex flex-col p-6">
+            <li key={t.id} className="surface hover-lift flex min-w-0 flex-col p-6">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-sm font-bold text-brand-blue-deep">{initialsOf(t.name)}</span>

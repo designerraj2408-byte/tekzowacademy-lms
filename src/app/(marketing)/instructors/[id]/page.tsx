@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/instructors/[id]"
   const { id } = await params;
   const data = UUID_RE.test(id) ? await getPublicInstructor(id) : null;
   if (!data) return { title: "Instructor not found", robots: { index: false } };
-  return { title: `${data.instructor.full_name} — instructor`, description: data.instructor.headline || undefined };
+  return { title: `${data.instructor.full_name} — instructor`, description: data.instructor.headline || `Meet ${data.instructor.full_name}, an instructor at Tekzow Academy, and see the courses they teach.` };
 }
 
 export default function InstructorPage({ params }: PageProps<"/instructors/[id]">) {
