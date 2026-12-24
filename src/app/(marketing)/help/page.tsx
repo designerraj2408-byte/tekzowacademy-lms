@@ -65,7 +65,7 @@ const TOPICS = [
 export default function HelpPage() {
   return (
     <>
-      <PageHero eyebrow="Help centre" title="How can we help?" description="Quick answers about your account, courses, live classes, payments and certificates.">
+      <PageHero eyebrow="Help centre" title="How Can We" accent="Help You?" description="Quick answers about your account, courses, live classes, payments and certificates." cutout={{ src: "/brand/art/support-agent.webp", width: 1200, height: 977 }}>
         <Link href="/student/support" className={cn(buttonVariants({ size: "lg" }), "h-12 px-6")}><LifeBuoy aria-hidden="true" /> Raise a support ticket</Link>
         <Link href="/contact" className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-12 bg-white px-6")}><Phone aria-hidden="true" /> Contact us</Link>
       </PageHero>

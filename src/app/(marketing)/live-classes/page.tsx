@@ -6,8 +6,8 @@ import { ArrowRight, BellRing, CalendarClock, CalendarDays, MessagesSquare, Play
 import { buttonVariants } from "@/components/ui/button";
 import { PageHero } from "@/features/marketing/components/page-hero";
 import { InstructorsSection, StoriesSection } from "@/features/marketing/components/people-sections";
-import { Container, CtaBanner, FeatureStrip, SectionTitle } from "@/features/marketing/components/section-parts";
-import { providerLabel } from "@/features/marketing/format";
+import { Container, CtaBanner, FeatureStrip, IconColumns, SectionTitle } from "@/features/marketing/components/section-parts";
+import { pathArt, providerLabel } from "@/features/marketing/format";
 import { getPublicUpcomingClasses } from "@/features/marketing/queries";
 import { cn } from "@/lib/utils";
 
@@ -36,7 +36,7 @@ export default function LiveClassesPage() {
     <>
       <PageHero
         crumbs={[{ label: "Home", href: "/" }, { label: "Live classes" }]}
-        eyebrow="Live Learning. Real Impact."
+        eyebrow="Live Learning"
         title="Interactive Live Classes with"
         accent="Industry Experts"
         description="Join live, instructor-led sessions, ask questions, and gain practical skills that prepare you for real work."
@@ -55,22 +55,15 @@ export default function LiveClassesPage() {
       </section>
 
       <section aria-labelledby="why-title" className="bg-white py-14 sm:py-20">
-        <Container className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <Container className="grid items-center gap-10 lg:grid-cols-[1.6fr_1fr] lg:gap-12">
           <div>
-            <SectionTitle id="why-title" title="A More Engaging and" accent="Effective Way to Learn" description="Live classes give you the space to interact, collaborate and learn better together." />
-            <ul className="mt-7 grid gap-5">
-              {WHY.map((w) => (
-                <li key={w.title} className="flex gap-4">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-brand-blue"><w.icon className="size-6" strokeWidth={1.75} aria-hidden="true" /></span>
-                  <div>
-                    <p className="font-semibold text-brand-navy-deep">{w.title}</p>
-                    <p className="mt-0.5 text-sm text-muted-foreground">{w.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <SectionTitle id="why-title" eyebrow="Why live learning?" title="A More Engaging and" accent="Effective Way to Learn" description="Live classes give you the space to interact, collaborate and learn better together." />
+            <IconColumns items={WHY} className="mt-8" />
           </div>
-          <Image src="/brand/home/live-class.webp" alt="A live online class on a laptop screen" width={1100} height={825} sizes="(min-width: 1024px) 560px, 100vw" className="w-full rounded-3xl object-cover shadow-elevated" />
+          <div className="relative overflow-hidden rounded-3xl shadow-elevated lg:-skew-x-3">
+            <Image src="/brand/home/live-class.webp" alt="A live online class on a laptop screen" width={1100} height={825} sizes="(min-width: 1024px) 460px, 100vw" className="aspect-[4/3] w-full object-cover lg:scale-110 lg:skew-x-3" />
+            <span className="absolute top-4 left-5 inline-flex items-center gap-1.5 rounded-full bg-[#d92d20] px-3 py-1 text-xs font-bold text-white"><span className="size-1.5 rounded-full bg-white" aria-hidden="true" />LIVE</span>
+          </div>
         </Container>
       </section>
 
@@ -97,22 +90,23 @@ async function Schedule() {
   return (
     <ul className="stagger mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {classes.map((c) => (
-        <li key={c.id} className="surface hover-lift flex flex-col p-5">
-          <div className="flex items-center gap-3">
-            <span className="grid size-14 shrink-0 place-content-center rounded-xl bg-accent text-center">
-              <span className="text-xl leading-none font-bold text-brand-blue">{part(c.starts_at, { day: "numeric" })}</span>
+        <li key={c.id} className="surface hover-lift flex flex-col p-3">
+          <span className="relative block aspect-[16/9] overflow-hidden rounded-xl">
+            <Image src={pathArt(c.course_title)} alt="" fill sizes="(min-width: 1024px) 290px, 50vw" className="object-cover" />
+          </span>
+          <div className="relative z-10 -mt-7 flex items-end gap-3 px-2">
+            <span className="grid size-16 shrink-0 place-content-center rounded-xl bg-white text-center shadow-elevated">
+              <span className="text-2xl leading-none font-bold text-brand-blue">{part(c.starts_at, { day: "numeric" })}</span>
               <span className="mt-0.5 text-[11px] font-medium text-brand-navy-deep">{part(c.starts_at, { month: "short" })}</span>
             </span>
-            <div className="text-xs text-muted-foreground">
-              <p className="font-semibold text-brand-navy-deep">{part(c.starts_at, { weekday: "long" })}</p>
-              <p>{part(c.starts_at, { hour: "numeric", minute: "2-digit" })} IST</p>
-              <p>{providerLabel(c.meeting_provider)}</p>
-            </div>
+            <p className="pb-0.5 text-xs text-muted-foreground">{part(c.starts_at, { weekday: "short", hour: "numeric", minute: "2-digit" })} IST · {providerLabel(c.meeting_provider)}</p>
           </div>
+          <div className="flex flex-1 flex-col px-2 pb-2">
           <h3 className="mt-4 line-clamp-2 font-bold text-brand-navy-deep">{c.title}</h3>
           <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{c.course_title}</p>
           <p className="mt-1 text-xs text-muted-foreground">with {c.instructor_name}</p>
-          <Link href={`/courses/${c.course_slug}`} className={cn(buttonVariants(), "mt-5 w-full rounded-full")}><Video aria-hidden="true" /> View course</Link>
+          <div className="mt-auto pt-4"><Link href={`/courses/${c.course_slug}`} className={cn(buttonVariants({ variant: "outline" }), "w-full rounded-full border-transparent bg-accent")}><Video aria-hidden="true" /> View course</Link></div>
+          </div>
         </li>
       ))}
     </ul>

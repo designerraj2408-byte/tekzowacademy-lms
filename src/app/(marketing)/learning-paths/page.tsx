@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, Award, BookOpen, Briefcase, CheckCircle2, FolderKanban, Hammer, Layers, Rocket, Sprout, TrendingUp } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { CourseCard } from "@/features/courses/components/course-card";
+import { CourseThumbnail } from "@/features/courses/components/course-card";
 import { PageHero } from "@/features/marketing/components/page-hero";
 import { StoriesSection } from "@/features/marketing/components/people-sections";
 import { ArrowDot, Container, CtaBanner, FeatureStrip, SectionTitle } from "@/features/marketing/components/section-parts";
@@ -42,6 +42,11 @@ export default function LearningPathsPage() {
         accent="Future-Ready Careers"
         description="Follow industry-aligned learning paths designed to take you from beginner to job-ready professional."
         cutout={{ src: "/brand/home/hero-students.webp", width: 900, height: 1050 }}
+        aside={
+          <ol className="grid gap-3.5 rounded-2xl bg-white p-5 shadow-elevated">
+            {STAGES.map((s) => <li key={s.title} className="flex items-center gap-2.5 text-sm font-semibold text-brand-navy-deep"><CheckCircle2 className="size-5 fill-brand-blue text-white" aria-hidden="true" />{s.title}</li>)}
+          </ol>
+        }
       >
         <Link href="#paths" className={cn(buttonVariants({ size: "lg" }), "shine h-12 rounded-full px-7")}>Explore learning paths <ArrowRight aria-hidden="true" /></Link>
         <Link href="/career-support" className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-12 rounded-full px-7")}>Career support</Link>
@@ -50,7 +55,7 @@ export default function LearningPathsPage() {
 
       <section id="paths" aria-labelledby="paths-title" className="scroll-mt-24 py-14 sm:py-20">
         <Container>
-          <SectionTitle id="paths-title" title="Explore" accent="Learning Paths" description="Choose a path, build the right skills, and move towards your career goals." />
+          <SectionTitle id="paths-title" align="center" eyebrow="Explore paths" title="Choose Your" accent="Learning Path" description="Choose a path, build the right skills, and move towards your career goals." />
           <Suspense fallback={<div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 4 }, (_, i) => <div key={i} className="h-72 animate-pulse rounded-2xl bg-muted" />)}</div>}>
             <Paths />
           </Suspense>
@@ -59,16 +64,19 @@ export default function LearningPathsPage() {
 
       <section aria-labelledby="stages-title" className="bg-white py-14 sm:py-20">
         <Container>
-          <SectionTitle id="stages-title" title="Your Journey, Your" accent="Progress" align="center" />
-          <ol className="stagger relative mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            <div aria-hidden="true" className="absolute top-8 right-[12%] left-[12%] hidden border-t-2 border-dashed border-brand-blue/30 lg:block" />
-            {STAGES.map((s) => (
-              <li key={s.title} className="relative text-center">
-                <span className={cn("mx-auto grid size-16 place-items-center rounded-full ring-8 ring-white", s.tone)}><s.icon className="size-7" strokeWidth={1.75} aria-hidden="true" /></span>
-                <p className="mt-4 font-bold text-brand-navy-deep">{s.title}</p>
-                <p className="mx-auto mt-1 max-w-52 text-sm text-muted-foreground">{s.body}</p>
-              </li>
-            ))}
+          <SectionTitle id="stages-title" eyebrow="Learning progression" title="Your Journey, Your" accent="Progress" description="Every path moves through the same four stages." />
+          <ol className="stagger mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {STAGES.map((s, i) => {
+              const last = i === STAGES.length - 1;
+              return (
+                <li key={s.title} className={cn("surface relative p-5", last && "bg-brand-gradient border-transparent text-white")}>
+                  <span className={cn("grid size-12 place-items-center rounded-full", last ? "bg-white/20" : s.tone)}><s.icon className="size-6" strokeWidth={1.75} aria-hidden="true" /></span>
+                  <p className={cn("mt-4 font-bold", !last && "text-brand-navy-deep")}>{s.title}</p>
+                  <p className={cn("mt-1 text-sm", last ? "text-white" : "text-muted-foreground")}>{s.body}</p>
+                  {last ? null : <span aria-hidden="true" className="absolute top-1/2 -right-[1.4rem] z-10 hidden size-6 -translate-y-1/2 place-items-center rounded-full bg-white text-brand-blue shadow-card lg:grid"><ArrowRight className="size-3.5" /></span>}
+                </li>
+              );
+            })}
           </ol>
         </Container>
       </section>
@@ -111,23 +119,39 @@ async function Paths() {
 
 async function SkillsAndCourses() {
   const [paths, courses] = await Promise.all([getLearningPaths(), getFeaturedCourses(3)]);
-  const skills = [...new Set(paths.flatMap((p) => p.skills))].slice(0, 18);
+  const skills = [...new Set(paths.flatMap((p) => p.skills))].slice(0, 12);
   if (!skills.length && !courses.length) return null;
   return (
     <section aria-label="Skills and courses" className="py-14 sm:py-20">
-      <Container className="grid gap-12">
+      <Container className="grid gap-6 lg:grid-cols-2">
         {skills.length ? (
-          <div>
-            <SectionTitle title="Skills You'll" accent="Gain" />
-            <ul className="mt-6 flex flex-wrap gap-2.5">
-              {skills.map((s) => <li key={s} className="inline-flex items-center gap-2 rounded-full border bg-white px-4 py-2 text-sm font-medium text-brand-navy-deep"><CheckCircle2 className="size-4 text-brand-blue" aria-hidden="true" />{s}</li>)}
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#dcebff] to-[#eef6ff] p-6 sm:p-8 sm:pr-52">
+            <h2 className="text-2xl font-bold text-brand-navy-deep">Skills You&apos;ll <span className="text-brand-blue">Gain</span></h2>
+            <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
+              {skills.map((s) => <li key={s} className="flex items-start gap-2 text-sm font-medium text-brand-navy-deep"><CheckCircle2 className="mt-0.5 size-4 shrink-0 fill-brand-blue text-white" aria-hidden="true" />{s}</li>)}
             </ul>
+            <Image src="/brand/art/student-books.webp" alt="" width={960} height={1200} sizes="210px" className="absolute right-0 bottom-0 hidden w-52 sm:block" />
           </div>
         ) : null}
         {courses.length ? (
-          <div>
-            <SectionTitle title="Recommended" accent="Courses" link={{ href: "/courses", label: "View all courses" }} />
-            <div className="stagger mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{courses.map((c) => <CourseCard key={c.id} course={c} />)}</div>
+          <div className="rounded-3xl bg-gradient-to-br from-[#eef6ff] to-[#dcebff] p-6 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-2xl font-bold text-brand-navy-deep">Recommended <span className="text-brand-blue">Courses</span></h2>
+              <Link href="/courses" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-blue-deep hover:text-brand-navy">View all courses <ArrowRight className="size-4" aria-hidden="true" /></Link>
+            </div>
+            <ul className="mt-5 grid gap-4 sm:grid-cols-3">
+              {courses.map((c) => (
+                <li key={c.id}>
+                  <Link href={`/courses/${c.slug}` as never} className="group surface hover-lift flex h-full flex-col p-2 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+                    <CourseThumbnail path={c.thumbnail_path} title={c.title} category={c.category_name} sizes="(min-width: 640px) 200px, 100vw" className="rounded-lg" />
+                    <span className="flex flex-1 flex-col px-1.5 pt-3 pb-1.5">
+                      <span className="line-clamp-2 text-sm font-bold text-brand-navy-deep">{c.title}</span>
+                      <span className="mt-auto flex items-center justify-between gap-2 pt-3 text-xs text-muted-foreground"><span className="line-clamp-1">{c.category_name}</span><ArrowDot className="size-7" /></span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         ) : null}
       </Container>

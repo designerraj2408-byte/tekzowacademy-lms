@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, CheckCircle2, FolderKanban, Route, Star, TrendingUp } from "lucide-react";
+import { RoadSteps } from "@/components/layout/road-steps";
 import { FilterPills, PageBanner, PromoBanner, StatCard } from "@/components/layout/dashboard-parts";
 import { EmptyState, PageLoading } from "@/components/states/states";
 import { buttonVariants } from "@/components/ui/button";
@@ -47,6 +48,7 @@ async function Paths({ searchParams }: { searchParams: PageProps<"/student/learn
         accent="Paths"
         description="Follow a structured path from beginner to advanced and build skills for the role you want."
         art="/brand/art/student-thumbs-up.webp"
+        aside={<RoadSteps />}
         stats={
           <>
             <StatCard label="Available paths" value={paths.length} icon={Route} tone="blue" />
@@ -65,10 +67,12 @@ async function Paths({ searchParams }: { searchParams: PageProps<"/student/learn
         ]}
       />
       {shown.length ? (
-        <ul className="stagger mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <ul className="stagger mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((p) => (
             <li key={p.path.id} className="surface hover-lift flex flex-col p-3">
-              <span className="relative block aspect-[16/9] overflow-hidden rounded-xl"><Image src={pathArt(p.path.title)} alt="" fill sizes="(min-width: 1280px) 360px, 50vw" className="object-cover" /></span>
+              <span className="relative block aspect-[16/9] overflow-hidden rounded-xl"><Image src={pathArt(p.path.title)} alt="" fill sizes="(min-width: 1280px) 360px, 50vw" className="object-cover" />
+                {p.state !== "none" ? <span className={cn("absolute top-2.5 left-2.5 rounded-full px-2.5 py-1 text-xs font-semibold", p.state === "completed" ? "bg-[#d9f5e8] text-[#0f7a55]" : "bg-[#dcecff] text-brand-blue-deep")}>{p.state === "completed" ? "Completed" : "In Progress"}</span> : null}
+              </span>
               <div className="flex flex-1 flex-col px-2 pt-4 pb-2">
                 <h2 className="font-bold text-brand-navy-deep">{p.path.title}</h2>
                 <p className="mt-1 line-clamp-2 text-[0.8125rem] text-muted-foreground">{p.path.summary}</p>
@@ -96,7 +100,7 @@ async function Paths({ searchParams }: { searchParams: PageProps<"/student/learn
       ) : (
         <EmptyState className="mt-6" icon={Route} title={tab === "all" ? "Learning paths are being prepared" : "Nothing here yet"} description={tab === "all" ? "Check back soon." : "A path starts when you enrol in one of its courses."} />
       )}
-      <PromoBanner title="Not sure which path fits you?" text="Tell us your goal and our team will help you choose where to start." action={<Link href="/contact?type=meeting&subject=Choosing%20a%20learning%20path" className="inline-flex h-10 items-center rounded-lg bg-white px-5 text-sm font-semibold text-brand-blue-deep hover:bg-white/90">Book a meeting</Link>} />
+      <PromoBanner title="Not sure which path fits you?" text="Tell us your goal and our team will help you choose where to start." action={<Link href="/contact?type=meeting&subject=Choosing%20a%20learning%20path" className="bg-brand-gradient shine inline-flex h-11 items-center rounded-lg px-6 text-sm font-semibold text-white shadow-card">Book a meeting</Link>} />
     </>
   );
 }

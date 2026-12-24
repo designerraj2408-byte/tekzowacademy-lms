@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, type LucideIcon } from "lucide-react";
+import { CheckCircle2, ChevronRight, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type Crumb = { label: string; href?: string };
@@ -52,9 +52,10 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
 }
 
 /**
- * Full-width light-blue page banner used across the student portal:
- * breadcrumb, two-tone title and artwork on the right. Stat cards passed as
- * `stats` overlap its bottom edge.
+ * Full-bleed light-blue page banner used across the student portal: it sits
+ * directly under the top bar with a breadcrumb, two-tone title, artwork and an
+ * optional white card on the right. Stat cards passed as `stats` overlap its
+ * bottom edge.
  */
 export function PageBanner({
   title,
@@ -64,6 +65,7 @@ export function PageBanner({
   art,
   artKind = "photo",
   actions,
+  aside,
   stats,
 }: {
   title: string;
@@ -76,39 +78,67 @@ export function PageBanner({
   art?: string;
   artKind?: "photo" | "object";
   actions?: React.ReactNode;
+  /** Small card or list to the right of the artwork, on wide screens. */
+  aside?: React.ReactNode;
   stats?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6">
-      <section className={cn("animate-in-up relative isolate overflow-hidden rounded-3xl border border-[#d3e6fd] bg-gradient-to-r from-[#eaf4ff] via-[#e3f0ff] to-[#cfe5ff]", stats && "pb-10")}>
-        <div aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 hidden w-[46%] overflow-hidden sm:block">
-          <div className="absolute inset-y-0 right-[4%] w-[34%] -skew-x-[18deg] bg-gradient-to-b from-[#0090ff] to-[#0a5cf5]" />
-          <div className="absolute inset-y-0 right-[42%] w-[16%] -skew-x-[18deg] bg-[#8cc5ff]/60" />
-          <div className="absolute inset-y-0 right-[-14%] w-[16%] -skew-x-[18deg] bg-brand-navy-deep" />
+    <div className="mb-7">
+      <section className={cn("relative isolate -mx-4 -mt-5 overflow-hidden bg-gradient-to-r from-[#eef6ff] via-[#e0efff] to-[#c9e2ff] sm:-mx-6 lg:-mx-8 lg:-mt-6", stats && "pb-12")}>
+        <BannerShapes />
+        <div className="relative flex min-h-52 items-center lg:min-h-64">
+          <div className="animate-in-up max-w-2xl px-4 py-8 sm:max-w-[56%] sm:px-6 lg:px-8 xl:max-w-[46%]">
+            {crumb ? <Breadcrumbs items={[{ label: "Dashboard", href: "/student/dashboard" }, { label: crumb }]} className="mb-3" /> : null}
+            <h1 className="text-[1.875rem] leading-[1.12] font-bold tracking-tight text-brand-navy-deep sm:text-[2.5rem]">
+              {title}
+              {accent ? <> <span className="text-brand-blue">{accent}</span></> : null}
+            </h1>
+            {description ? <p className="mt-3 max-w-md text-sm leading-relaxed text-[#41507a] sm:text-[0.9375rem]">{description}</p> : null}
+            {actions ? <div className="mt-5 flex flex-wrap gap-3">{actions}</div> : null}
+          </div>
+          {art ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={art}
+              alt=""
+              className={cn(
+                "absolute -z-[5] hidden w-auto object-contain sm:block",
+                aside ? "right-[4%] max-w-[38%] xl:right-[27%] xl:max-w-[30%]" : "right-[7%] max-w-[40%]",
+                artKind === "photo" ? cn("bottom-0 h-[94%] object-bottom", stats && "-bottom-12 h-[112%]") : "animate-float top-[10%] h-[84%]",
+              )}
+            />
+          ) : null}
+          {aside ? <div className="absolute top-1/2 right-8 hidden w-[17rem] -translate-y-1/2 xl:block">{aside}</div> : null}
         </div>
-        <div className="relative max-w-2xl px-5 py-7 sm:max-w-[58%] sm:px-8 sm:py-9">
-          {crumb ? <Breadcrumbs items={[{ label: "Dashboard", href: "/student/dashboard" }, { label: crumb }]} className="mb-3" /> : null}
-          <h1 className="text-[1.75rem] leading-tight font-bold text-brand-navy-deep sm:text-[2.25rem]">
-            {title}
-            {accent ? <> <span className="text-brand-blue">{accent}</span></> : null}
-          </h1>
-          {description ? <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#41507a] sm:text-[0.9375rem]">{description}</p> : null}
-          {actions ? <div className="mt-5 flex flex-wrap gap-3">{actions}</div> : null}
-        </div>
-        {art ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={art}
-            alt=""
-            className={cn(
-              "absolute right-[4%] -z-[5] hidden w-auto max-w-[40%] object-contain sm:block",
-              artKind === "photo" ? "bottom-0 h-[94%] object-bottom" : cn("animate-float top-[7%] h-[82%]", stats && "h-[70%]"),
-            )}
-          />
-        ) : null}
       </section>
-      {stats ? <div className="stagger relative z-10 -mt-10 grid grid-cols-2 gap-3 px-3 sm:gap-4 sm:px-6 xl:grid-cols-4">{stats}</div> : null}
+      {stats ? <div className="stagger relative z-10 -mt-12 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">{stats}</div> : null}
     </div>
+  );
+}
+
+/** Angled blue shapes behind banner artwork. */
+export function BannerShapes() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 hidden w-[56%] overflow-hidden sm:block">
+      <div className="absolute inset-y-0 right-[20%] w-[30%] -skew-x-[18deg] rounded-[2rem] bg-gradient-to-b from-[#0090ff] to-[#0a5cf5]" />
+      <div className="absolute inset-y-0 right-[52%] w-[13%] -skew-x-[18deg] rounded-[2rem] bg-[#8cc5ff]/55" />
+      <div className="absolute top-0 right-[68%] h-[58%] w-[5%] -skew-x-[18deg] rounded-2xl bg-white/70" />
+      <div className="absolute inset-y-0 right-[-12%] w-[22%] -skew-x-[18deg] rounded-[2rem] bg-brand-navy-deep" />
+    </div>
+  );
+}
+
+/** White card with ticked points, for a banner's `aside`. */
+export function BannerPoints({ items }: { items: string[] }) {
+  return (
+    <ul className="grid gap-3 rounded-2xl bg-white/95 p-5 shadow-elevated">
+      {items.map((t) => (
+        <li key={t} className="flex items-center gap-2.5 text-sm font-medium text-brand-navy-deep">
+          <CheckCircle2 className="size-5 shrink-0 fill-brand-blue text-white" aria-hidden="true" />
+          {t}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -134,16 +164,16 @@ export function FilterPills({ items, label }: { items: { label: string; href: st
   );
 }
 
-/** Blue banner with artwork that closes a portal page. */
+/** Light-blue banner with artwork that closes a portal page. */
 export function PromoBanner({ title, text, action, art = "/brand/art/cap-books.webp" }: { title: string; text: string; action?: React.ReactNode; art?: string }) {
   return (
-    <section className="bg-brand-gradient relative isolate mt-8 flex flex-col gap-4 overflow-hidden rounded-3xl px-6 py-6 text-white sm:flex-row sm:items-center sm:justify-between sm:pl-52">
-      <div aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 w-1/3 -skew-x-[18deg] bg-white/10" />
+    <section className="relative isolate mt-8 flex flex-col gap-4 overflow-hidden rounded-2xl border border-[#d3e6fd] bg-gradient-to-r from-[#e3f0ff] via-[#eef6ff] to-[#d3e8ff] px-6 py-6 sm:flex-row sm:items-center sm:justify-between sm:pr-10 sm:pl-52">
+      <div aria-hidden="true" className="absolute inset-y-0 right-[-3%] -z-10 w-1/4 -skew-x-[18deg] bg-[#0a6cff]/10" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={art} alt="" className="absolute bottom-0 left-4 hidden h-[104%] w-44 object-contain object-bottom sm:block" />
+      <img src={art} alt="" className="absolute bottom-0 left-4 hidden h-[96%] w-44 object-contain object-bottom sm:block" />
       <div>
-        <p className="text-lg font-bold">{title}</p>
-        <p className="mt-1 max-w-xl text-sm text-white/85">{text}</p>
+        <p className="text-lg font-bold text-brand-navy-deep sm:text-xl">{title}</p>
+        <p className="mt-1 max-w-xl text-sm text-[#41507a]">{text}</p>
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </section>
@@ -152,13 +182,13 @@ export function PromoBanner({ title, text, action, art = "/brand/art/cap-books.w
 
 export type Tone = "blue" | "green" | "purple" | "amber" | "cyan" | "rose";
 
-const TONE: Record<Tone, { chip: string; glow: string }> = {
-  blue: { chip: "bg-[#e0edff] text-[#0a5fe6]", glow: "from-[#0A6CFF]/10" },
-  green: { chip: "bg-[#e3f6ee] text-[#12805c]", glow: "from-[#12805c]/10" },
-  purple: { chip: "bg-[#efeafd] text-[#6d4ed8]", glow: "from-[#6d4ed8]/10" },
-  amber: { chip: "bg-[#fdf3e0] text-[#c27a06]", glow: "from-[#f2a516]/12" },
-  cyan: { chip: "bg-[#e2f7fe] text-[#0a8fbf]", glow: "from-[#00A6FF]/12" },
-  rose: { chip: "bg-[#fdeaec] text-[#c4314b]", glow: "from-[#c4314b]/10" },
+const TONE: Record<Tone, { chip: string }> = {
+  blue: { chip: "bg-[#e0edff] text-[#0a5fe6]" },
+  green: { chip: "bg-[#e3f6ee] text-[#12805c]" },
+  purple: { chip: "bg-[#efeafd] text-[#6d4ed8]" },
+  amber: { chip: "bg-[#fdf3e0] text-[#c27a06]" },
+  cyan: { chip: "bg-[#e2f7fe] text-[#0a8fbf]" },
+  rose: { chip: "bg-[#fdeaec] text-[#c4314b]" },
 };
 
 /**
@@ -183,16 +213,15 @@ export function StatCard({
   const t = TONE[tone];
   const body = (
     <>
-      <div className={cn("pointer-events-none absolute -top-8 -right-8 size-28 rounded-full bg-gradient-to-br to-transparent blur-xl", t.glow)} aria-hidden="true" />
       <div className="relative flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
         <span className={cn("grid size-11 shrink-0 sm:size-12 place-items-center rounded-full transition-transform duration-300 group-hover/stat:scale-110 group-hover/stat:-rotate-6", t.chip)}>
           <Icon className="size-6" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="text-sm leading-snug font-medium text-muted-foreground sm:truncate">{label}</p>
-          <p className="mt-1 text-[1.625rem] leading-none font-bold text-foreground tabular-nums">
+          <p className="text-[1.625rem] leading-none font-bold text-brand-navy-deep tabular-nums">
             {value ?? <span className="text-muted-foreground" aria-label="Not available yet">—</span>}
           </p>
+          <p className="mt-1.5 text-[0.8125rem] leading-snug font-medium text-muted-foreground sm:truncate">{label}</p>
         </div>
       </div>
       {note ? <p className="relative mt-3 truncate text-xs text-muted-foreground">{note}</p> : null}

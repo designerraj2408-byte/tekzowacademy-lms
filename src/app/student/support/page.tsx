@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Award, BookOpen, ChevronRight, CircleHelp, CreditCard, FileText, Mail, MessageCircle, Phone, Ticket, Video } from "lucide-react";
@@ -34,42 +35,47 @@ async function Support() {
   const c = settings.contact;
   return (
     <>
-      <PageBanner crumb="Support" title="Support" accent="Centre" description="We're here to help. Find answers, raise a ticket or talk to our team." art="/brand/art/support.webp" artKind="object" />
+      <PageBanner crumb="Support" title="Support" accent="Centre" description="We're here to help. Find answers, raise a ticket or talk to our team." art="/brand/art/support-agent.webp" aside={<Image src="/brand/art/support.webp" alt="" width={900} height={600} sizes="272px" className="animate-float w-full" />} />
       <ul className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { icon: Ticket, title: "Raise a Ticket", text: "Get help with a specific issue", href: "#new-ticket", tone: "bg-accent text-brand-blue" },
-          { icon: MessageCircle, title: "WhatsApp", text: "Chat with our team", href: `https://wa.me/${c.whatsapp}`, tone: "bg-success/10 text-success" },
-          { icon: CircleHelp, title: "FAQs", text: "Find answers to common questions", href: "/help#faq", tone: "bg-violet-50 text-violet-600" },
-          { icon: BookOpen, title: "Help Guides", text: "Step-by-step help articles", href: "/help", tone: "bg-amber-50 text-amber-600" },
+          { icon: Ticket, title: "Raise a Ticket", text: "Get help with a specific issue", href: "#new-ticket", tone: "bg-gradient-to-br from-[#0a5cf5] to-[#0090ff]" },
+          { icon: MessageCircle, title: "WhatsApp", text: "Chat with our team", href: `https://wa.me/${c.whatsapp}`, tone: "bg-gradient-to-br from-[#0b7a4b] to-[#128a58]" },
+          { icon: CircleHelp, title: "FAQs", text: "Find answers to common questions", href: "/help#faq", tone: "bg-gradient-to-br from-[#6236d9] to-[#7a4bea]" },
+          { icon: BookOpen, title: "Help Guides", text: "Step-by-step help articles", href: "/help", tone: "bg-gradient-to-br from-[#a8540a] to-[#b65f0c]" },
         ].map((x) => (
           <li key={x.title}>
-            <Link href={x.href as never} {...(x.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="group surface hover-lift flex h-full items-center gap-4 p-5">
-              <span className={cn("grid size-12 shrink-0 place-items-center rounded-full", x.tone)}><x.icon className="size-6" strokeWidth={1.75} aria-hidden="true" /></span>
+            <Link href={x.href as never} {...(x.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={cn("group hover-lift flex h-full items-center gap-4 rounded-2xl p-5 text-white shadow-card focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none", x.tone)}>
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white/20"><x.icon className="size-6" strokeWidth={1.75} aria-hidden="true" /></span>
               <span className="min-w-0 flex-1">
-                <span className="block font-bold text-brand-navy-deep">{x.title}</span>
-                <span className="block text-xs text-muted-foreground">{x.text}</span>
+                <span className="block font-bold">{x.title}</span>
+                <span className="block text-xs text-white">{x.text}</span>
               </span>
-              <ChevronRight className="size-4 text-brand-blue transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </li>
         ))}
       </ul>
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid min-w-0 gap-6">
-          <Panel title="Your Support Tickets" bodyClassName="p-0 pt-3">
+          <Panel title="My Support Tickets" bodyClassName="p-0 pt-3">
             {!tickets?.length ? (
               <p className="px-5 pb-5 text-sm text-muted-foreground">No tickets yet.</p>
             ) : (
-              <ul className="divide-y border-t">
+              <>
+              <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1fr)_7rem_7.5rem_4rem] gap-4 bg-[#e6f1ff] px-5 py-3 text-[0.8125rem] font-semibold text-brand-navy-deep sm:grid"><span>Subject</span><span>Updated</span><span>Status</span><span className="text-center">Action</span></div>
+              <ul className="divide-y">
                 {tickets.map((t) => (
                   <li key={t.id}>
-                    <Link href={`/student/support/${t.id}`} className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 transition-colors hover:bg-accent/50">
+                    <Link href={`/student/support/${t.id}`} className="grid items-center gap-x-4 gap-y-2 px-5 py-4 transition-colors hover:bg-accent/50 sm:grid-cols-[minmax(0,1fr)_7rem_7.5rem_4rem]">
                       <span className="min-w-0"><span className="block text-xs text-muted-foreground">#{t.ticket_number}</span><span className="font-semibold text-brand-navy-deep">{t.subject}</span></span>
-                      <span className="flex items-center gap-3 text-xs text-muted-foreground">{dt.format(new Date(t.updated_at))}<Pill tone={TICKET_STATUS[t.status].tone}>{TICKET_STATUS[t.status].label}</Pill></span>
+                      <span className="text-xs text-muted-foreground">{dt.format(new Date(t.updated_at))}</span>
+                      <span><Pill tone={TICKET_STATUS[t.status].tone}>{TICKET_STATUS[t.status].label}</Pill></span>
+                      <span className="hidden rounded-lg border border-brand-blue/40 py-1.5 text-center text-xs font-semibold text-brand-blue-deep sm:block">View</span>
                     </Link>
                   </li>
                 ))}
               </ul>
+              </>
             )}
           </Panel>
           <div id="new-ticket" className="scroll-mt-24">

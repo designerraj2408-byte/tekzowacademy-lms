@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BookOpen, CheckCircle2, Clock, Compass, Loader } from "lucide-react";
-import { FilterPills, PageBanner, StatCard } from "@/components/layout/dashboard-parts";
+import { BannerPoints, FilterPills, PageBanner, StatCard } from "@/components/layout/dashboard-parts";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState, PageLoading } from "@/components/states/states";
 import { MyCourseCard } from "@/features/learning/components/my-course-card";
@@ -42,7 +42,8 @@ async function MyCourses({ searchParams }: { searchParams: PageProps<"/student/c
         title="My"
         accent="Courses"
         description="Track your learning, continue where you left off, and build industry-ready skills."
-        art="/brand/art/student-books.webp"
+        art="/brand/art/student-laptop.webp"
+        aside={<BannerPoints items={["Learn at your own pace", "Work on real projects", "Earn certificates", "Move your career forward"]} />}
         actions={<Link href="/courses" className={buttonVariants({ size: "lg" })}><Compass aria-hidden="true" /> Browse more courses</Link>}
         stats={
           <>
@@ -72,7 +73,7 @@ async function MyCourses({ searchParams }: { searchParams: PageProps<"/student/c
             ]}
           />
           {shown.length ? (
-            <div className="stagger mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            <div className="stagger mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {shown.map((c) => <MyCourseCard key={c.enrollmentId} course={c} />)}
             </div>
           ) : (

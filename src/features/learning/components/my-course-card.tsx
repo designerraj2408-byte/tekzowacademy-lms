@@ -63,12 +63,6 @@ export function MyCourseRow({ course }: { course: MyCourse }) {
   );
 }
 
-function courseState(percent: number, completed: number) {
-  if (percent >= 100) return { label: "Completed", cls: "bg-success text-white" };
-  if (completed > 0) return { label: "In progress", cls: "bg-white text-brand-navy" };
-  return { label: "Not started", cls: "bg-brand-navy text-white" };
-}
-
 /** Big "continue learning" feature card for the dashboard. */
 export function FeaturedCourse({ course }: { course: MyCourse }) {
   const { percent, completed, total } = course.progress;
@@ -103,31 +97,5 @@ export function FeaturedCourse({ course }: { course: MyCourse }) {
         </Link>
       </div>
     </div>
-  );
-}
-
-/** Small course tile with status badge, for the dashboard grid. */
-export function MyCourseTile({ course }: { course: MyCourse }) {
-  const { percent, completed } = course.progress;
-  const state = courseState(percent, completed);
-  return (
-    <article className="group surface hover-lift flex flex-col overflow-hidden">
-      <div className="relative">
-        <CourseThumbnail path={course.thumbnailPath} title={course.title} category={course.categoryName} sizes="(min-width: 1280px) 260px, 50vw" />
-        <span className={cn("absolute top-2.5 right-2.5 rounded-full px-2.5 py-0.5 text-xs font-semibold shadow-card", state.cls)}>{state.label}</span>
-      </div>
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <h3 className="line-clamp-2 text-sm font-semibold text-foreground">{course.title}</h3>
-        <div className="mt-auto flex items-center gap-2">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-            <div className={cn("animate-grow h-full rounded-full", percent >= 100 ? "bg-success" : "bg-gradient-to-r from-brand-blue-deep to-brand-cyan")} style={{ width: `${percent}%` }} />
-          </div>
-          <span className="text-xs font-semibold text-foreground tabular-nums">{percent}%</span>
-        </div>
-        <Link href={`/student/learn/${course.courseId}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "w-full")}>
-          {percent >= 100 ? "Review course" : completed > 0 ? "Continue course" : "Start course"} <ArrowRight aria-hidden="true" />
-        </Link>
-      </div>
-    </article>
   );
 }

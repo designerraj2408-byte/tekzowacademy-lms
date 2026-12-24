@@ -61,14 +61,6 @@ export function PortalShell({ portal, userMenu, children }: { portal: Portal; us
             <BrandMark href={home} inverted />
           )}
         </div>
-        {!collapsed ? (
-          <div className="px-5 pb-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-2.5 py-0.5 text-[11px] font-semibold text-white/70">
-              <span className="size-1.5 rounded-full bg-brand-cyan" aria-hidden="true" />
-              {nav.title} workspace
-            </span>
-          </div>
-        ) : null}
         <nav aria-label={`${nav.title} navigation`} className="relative z-10 flex-1 overflow-y-auto px-3 py-2 [scrollbar-color:rgb(255_255_255/0.15)_transparent] [scrollbar-width:thin]">
           <SidebarNav groups={nav.groups} collapsed={collapsed} />
           {!collapsed ? <div className="mt-6 mb-2"><SidebarPromo portal={portal} /></div> : null}
@@ -119,7 +111,7 @@ export function PortalShell({ portal, userMenu, children }: { portal: Portal; us
           </div>
           <div className="ml-auto flex items-center gap-1.5">{userMenu}</div>
         </header>
-        <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6 in-data-[focus=true]:max-w-[1600px] in-data-[focus=true]:lg:py-6">
+        <main id="main" className="mx-auto w-full max-w-[1680px] flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6 in-data-[focus=true]:max-w-[1600px] in-data-[focus=true]:lg:py-6">
           {children}
         </main>
       </div>

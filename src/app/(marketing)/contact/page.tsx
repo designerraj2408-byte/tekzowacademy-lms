@@ -3,10 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, Award, CalendarCheck, CalendarDays, Headset, Mail, MapPin, MessageCircle, Navigation, Phone, Wallet } from "lucide-react";
+import { FooterSocial } from "@/components/layout/site-header";
 import { buttonVariants } from "@/components/ui/button";
 import { ContactForm } from "@/features/contact/contact-form";
 import { PageHero } from "@/features/marketing/components/page-hero";
-import { ArrowDot, Container, CtaBanner, SectionTitle } from "@/features/marketing/components/section-parts";
+import { Container, CtaBanner } from "@/features/marketing/components/section-parts";
 import { getSiteSettings } from "@/features/settings/queries";
 import { cn } from "@/lib/utils";
 
@@ -37,12 +38,12 @@ export default function ContactPage() {
         title="Contact"
         accent="Us"
         description="Let's connect! We're here to answer your questions, guide your learning, and help you get started."
-        cutout={{ src: "/brand/art/student-laptop.webp", width: 1200, height: 800 }}
+        cutout={{ src: "/brand/art/support-agent.webp", width: 1200, height: 977 }}
         extra={
-          <ul className="flex flex-wrap gap-x-7 gap-y-4">
+          <ul className="flex flex-wrap gap-x-4 gap-y-4 xl:flex-nowrap xl:divide-x xl:divide-[#b9d6fa] xl:[&>li:not(:last-child)]:pr-4">
             {POINTS.map((p) => (
-              <li key={p.title} className="flex items-center gap-3">
-                <span className="grid size-11 place-items-center rounded-full bg-white text-brand-blue shadow-card"><p.icon className="size-5" aria-hidden="true" /></span>
+              <li key={p.title} className="flex items-center gap-2.5">
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-brand-blue shadow-card"><p.icon className="size-5" aria-hidden="true" /></span>
                 <span>
                   <span className="block text-sm font-semibold text-brand-navy-deep">{p.title}</span>
                   <span className="block text-xs text-[#41507a]">{p.body}</span>
@@ -59,26 +60,26 @@ export default function ContactPage() {
       <Container className="pb-14">
         <Suspense fallback={null}><Visit /></Suspense>
       </Container>
-      <section aria-labelledby="topics-title" className="bg-white py-14 sm:py-16">
-        <Container>
-          <SectionTitle id="topics-title" title="Frequently Asked" accent="Questions" link={{ href: "/help", label: "Visit help centre" }} />
-          <ul className="stagger mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <Container className="pb-6">
+        <section aria-labelledby="topics-title" className="grid items-center gap-5 rounded-3xl bg-gradient-to-r from-[#dcebff] to-[#eef6ff] p-6 lg:grid-cols-[13rem_1fr]">
+          <h2 id="topics-title" className="text-xl leading-tight font-bold text-brand-navy-deep">Frequently Asked <span className="text-brand-blue">Questions</span></h2>
+          <ul className="grid gap-y-3 sm:grid-cols-2 xl:grid-cols-4 xl:divide-x xl:divide-[#b9d6fa]">
             {TOPICS.map((t) => (
-              <li key={t.title}>
-                <Link href={t.href as never} className="group surface hover-lift flex h-full items-center gap-3.5 p-5">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-brand-blue"><t.icon className="size-6" strokeWidth={1.75} aria-hidden="true" /></span>
+              <li key={t.title} className="xl:px-3">
+                <Link href={t.href as never} className="group flex h-full items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/70 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-brand-blue"><t.icon className="size-5" strokeWidth={1.75} aria-hidden="true" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold text-brand-navy-deep">{t.title}</span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">{t.body}</span>
+                    <span className="block text-xs text-[#41507a]">{t.body}</span>
                   </span>
-                  <ArrowDot />
+                  <ArrowRight className="size-4 shrink-0 text-brand-blue transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
               </li>
             ))}
           </ul>
-        </Container>
-      </section>
-      <CtaBanner className="pt-14" title="Not Sure Where to Start?" description="Browse the courses, or read the answers most students look for." primary={{ href: "/courses", label: "Explore courses" }} secondary={{ href: "/help#faq", label: "Read FAQs" }} />
+        </section>
+      </Container>
+      <CtaBanner className="pt-14" title="Still Have" accent="Questions?" description="Our team can help you pick a course, a batch and a payment option." primary={{ href: "/contact?type=meeting", label: "Talk to a counsellor" }} secondary={{ href: "/help#faq", label: "Read FAQs" }} />
     </>
   );
 }
@@ -110,6 +111,7 @@ async function Details() {
           </li>
         ))}
       </ul>
+      <FooterSocial light />
     </aside>
   );
 }
@@ -117,16 +119,19 @@ async function Details() {
 async function Visit() {
   const { contact: c } = await getSiteSettings();
   return (
-    <section aria-labelledby="visit-title" className="surface grid items-center gap-6 overflow-hidden bg-gradient-to-br from-white to-[#e3f0ff] p-6 md:grid-cols-[1fr_1.1fr] md:p-8">
+    <section aria-labelledby="visit-title" className="grid items-center gap-8 md:grid-cols-2 lg:gap-12">
+      <Image src="/brand/why-1.png" alt="A Tekzow Academy classroom session" width={340} height={349} className="h-72 w-full rounded-3xl object-cover shadow-card" />
       <div>
-        <h2 id="visit-title" className="text-xl font-bold text-brand-navy-deep">Visit Our Academy</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Meet our team and see our learning environment. Call before you visit so someone is there to help you.</p>
-        <p className="mt-4 flex items-start gap-2 text-sm font-medium text-brand-navy-deep"><MapPin className="mt-0.5 size-4 shrink-0 text-brand-blue" aria-hidden="true" />{c.address}</p>
-        <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Tekzow Academy, ${c.address}`)}`} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "lg" }), "mt-6 rounded-full")}>
-          <Navigation aria-hidden="true" /> Get directions <ArrowRight aria-hidden="true" />
-        </a>
+        <h2 id="visit-title" className="text-[1.625rem] font-bold text-brand-navy-deep sm:text-[2rem]">Visit Our <span className="text-brand-blue">Academy</span></h2>
+        <p className="mt-2 max-w-lg text-[0.9375rem] leading-relaxed text-muted-foreground">Meet our team and see our learning environment. Call before you visit so someone is there to help you.</p>
+        <div className="surface relative isolate mt-5 overflow-hidden p-5">
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(115deg,transparent_46%,#d3e8ff_46%_49%,transparent_49%),linear-gradient(20deg,transparent_60%,#dcecff_60%_63%,transparent_63%),repeating-linear-gradient(90deg,#f0f6ff_0_46px,#fff_46px_50px)]" />
+          <p className="flex items-start gap-3 font-medium text-brand-navy-deep"><span className="bg-brand-gradient grid size-11 shrink-0 place-items-center rounded-full text-white"><MapPin className="size-5" aria-hidden="true" /></span><span className="self-center">{c.address}</span></p>
+          <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Tekzow Academy, ${c.address}`)}`} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "lg" }), "mt-5 rounded-full")}>
+            <Navigation aria-hidden="true" /> Get directions <ArrowRight aria-hidden="true" />
+          </a>
+        </div>
       </div>
-      <Image src="/brand/why-1.png" alt="A Tekzow Academy classroom session" width={340} height={349} className="h-64 w-full rounded-2xl object-cover" />
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, Bookmark, BookOpen, Heart, PlayCircle } from "lucide-react";
@@ -7,6 +8,7 @@ import { EmptyState, PageLoading } from "@/components/states/states";
 import { buttonVariants } from "@/components/ui/button";
 import { CourseCard } from "@/features/courses/components/course-card";
 import { getMyBookmarks } from "@/features/learning/queries";
+import { pathArt } from "@/features/marketing/format";
 import { getCoursesByIds } from "@/features/marketing/queries";
 import { requirePortal } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -73,16 +75,20 @@ async function Bookmarks({ searchParams }: { searchParams: PageProps<"/student/b
           {tab !== "courses" && lessons.length ? (
             <section aria-label="Saved lessons">
               <h2 className="mb-4 text-lg font-bold text-brand-navy-deep">Saved Lessons</h2>
-              <ul className="grid gap-3 md:grid-cols-2">
+              <ul className="stagger grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {lessons.map((b) => (
                   <li key={b.id}>
-                    <Link href={`/student/learn/${b.courseId}/${b.lessonId}`} className="group surface hover-lift flex items-center gap-4 p-4 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
-                      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent text-brand-blue"><PlayCircle className="size-6" aria-hidden="true" /></span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold text-brand-navy-deep">{b.lessonTitle}</span>
-                        <span className="block truncate text-sm text-muted-foreground">{b.courseTitle}</span>
+                    <Link href={`/student/learn/${b.courseId}/${b.lessonId}`} className="group surface hover-lift flex h-full flex-col p-3 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+                      <span className="relative block aspect-[16/9] overflow-hidden rounded-xl">
+                        <Image src={pathArt(b.courseTitle)} alt="" fill sizes="(min-width: 1280px) 400px, 50vw" className="object-cover" />
+                        <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-[#efeafd] px-2.5 py-1 text-xs font-semibold text-[#6d4ed8]"><PlayCircle className="size-3.5" aria-hidden="true" />Lesson</span>
+                        <span className="absolute top-2.5 right-2.5 grid size-8 place-items-center rounded-full bg-white text-brand-blue"><Bookmark className="size-4 fill-current" aria-hidden="true" /></span>
                       </span>
-                      <ArrowRight className="size-4 shrink-0 text-brand-blue transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      <span className="flex flex-1 flex-col px-2 pt-4 pb-2">
+                        <span className="line-clamp-2 font-bold text-brand-navy-deep">{b.lessonTitle}</span>
+                        <span className="mt-1 truncate text-sm text-muted-foreground">{b.courseTitle}</span>
+                        <span className="mt-auto flex items-center gap-1.5 pt-4 text-sm font-semibold text-brand-blue">Open lesson <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></span>
+                      </span>
                     </Link>
                   </li>
                 ))}

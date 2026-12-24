@@ -119,7 +119,7 @@ const FOOTER_COLUMNS = [
 
 const SOCIAL_ICONS = { facebook: Facebook, instagram: Instagram, linkedin: Linkedin, youtube: Youtube, x: XLogo } as const;
 
-async function FooterSocial({ light = false }: { light?: boolean }) {
+export async function FooterSocial({ light = false }: { light?: boolean }) {
   const { social } = await getSiteSettings();
   const entries = Object.entries(social) as [keyof typeof SOCIAL_ICONS, string][];
   if (entries.length === 0) return null;

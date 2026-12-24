@@ -54,6 +54,8 @@ function SidebarNavList({ groups, collapsed = false, onNavigate, pathname }: Sid
             ) : (
               <p className="px-3 pb-1 text-[11px] font-semibold tracking-[0.08em] text-white/55 uppercase">{group.label}</p>
             )
+          ) : gi > 0 ? (
+            <div className={cn("mb-3 h-px bg-sidebar-border", collapsed ? "mx-auto w-6" : "mx-3")} aria-hidden="true" />
           ) : null}
           <ul className="grid gap-0.5">
             {group.items.map((item) => {

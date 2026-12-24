@@ -1,11 +1,17 @@
 import Link from "next/link";
-import { Bell, CreditCard, GraduationCap, LifeBuoy, Lock, User } from "lucide-react";
-import { PageBanner, PageHeader } from "@/components/layout/dashboard-parts";
+import { Bell, CreditCard, GraduationCap, LifeBuoy, Lock, LogOut, Mail, User } from "lucide-react";
+import { PageBanner, PageHeader, PromoBanner } from "@/components/layout/dashboard-parts";
+import { buttonVariants } from "@/components/ui/button";
+import { signOutAction } from "@/features/auth/actions";
+import { initialsOf } from "@/features/marketing/format";
 import { InstructorProfileForm, PasswordForm, ProfileForm } from "@/features/profile/components/profile-forms";
 import { Card } from "@/features/teaching/components/form-kit";
 import { requirePortal } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import type { Portal } from "@/lib/permissions/roles";
+import { cn } from "@/lib/utils";
+
+const ROLE_NAME: Record<Portal, string> = { student: "Student", teacher: "Instructor", admin: "Admin" };
 
 /** Profile & settings, shared by every portal. */
 export async function ProfileScreen({ portal }: { portal: Portal }) {
@@ -28,7 +34,7 @@ export async function ProfileScreen({ portal }: { portal: Portal }) {
   return (
     <>
       {portal === "student" ? (
-        <PageBanner crumb="Settings" title="Manage Your Profile &" accent="Preferences" description="Keep your details up to date and your account secure." art="/brand/art/student-laptop.webp" />
+        <PageBanner crumb="Settings" title="Manage Your Profile &" accent="Preferences" description="Keep your details up to date and your account secure." art="/brand/art/laptop-gear.webp" artKind="object" />
       ) : (
         <PageHeader title="Profile & settings" description="Your personal details, time zone and password." />
       )}
@@ -37,18 +43,36 @@ export async function ProfileScreen({ portal }: { portal: Portal }) {
           <ul className="grid gap-1">
             {menu.map((m) => (
               <li key={m.label}>
-                <Link href={m.href as never} className="group flex items-center gap-3 rounded-xl p-2.5 transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-brand-blue group-hover:bg-white"><m.icon className="size-5" aria-hidden="true" /></span>
+                <Link href={m.href as never} className={cn("group flex items-center gap-3 rounded-xl p-2.5 transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none", m.href === "#profile" ? "bg-brand-gradient text-white" : "hover:bg-accent")}>
+                  <span className={cn("grid size-10 shrink-0 place-items-center rounded-lg", m.href === "#profile" ? "bg-white/20" : "bg-accent text-brand-blue group-hover:bg-white")}><m.icon className="size-5" aria-hidden="true" /></span>
                   <span>
-                    <span className="block text-sm font-semibold text-brand-navy-deep">{m.label}</span>
-                    <span className="block text-xs text-muted-foreground">{m.text}</span>
+                    <span className={cn("block text-sm font-semibold", m.href !== "#profile" && "text-brand-navy-deep")}>{m.label}</span>
+                    <span className={cn("block text-xs", m.href === "#profile" ? "text-white" : "text-muted-foreground")}>{m.text}</span>
                   </span>
                 </Link>
               </li>
             ))}
+            <li className="mt-1 border-t pt-2">
+              <form action={signOutAction}>
+                <button type="submit" className="flex w-full items-center gap-3 rounded-xl p-2.5 text-left text-sm font-semibold text-destructive transition-colors hover:bg-destructive/5 focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-destructive/10"><LogOut className="size-5" aria-hidden="true" /></span>
+                  Log out
+                </button>
+              </form>
+            </li>
           </ul>
         </nav>
         <div className="grid min-w-0 gap-5">
+          <div className="surface flex flex-wrap items-center gap-5 p-5 sm:p-6">
+            <span className="bg-brand-gradient grid size-20 shrink-0 place-items-center rounded-full text-2xl font-bold text-white ring-4 ring-accent" aria-hidden="true">{initialsOf(p?.full_name || access.user.email)}</span>
+            <div className="min-w-0">
+              <p className="flex flex-wrap items-center gap-2 text-xl font-bold text-brand-navy-deep">
+                {p?.full_name || "Your account"}
+                <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-brand-blue-deep">{ROLE_NAME[portal]}</span>
+              </p>
+              <p className="mt-1.5 flex items-center gap-2 text-sm break-all text-muted-foreground"><Mail className="size-4 shrink-0 text-brand-blue" aria-hidden="true" />{access.user.email}</p>
+            </div>
+          </div>
           <div id="profile" className="scroll-mt-24">
             <Card title="Profile Information" description="Your name appears on certificates and to your instructors.">
               <ProfileForm fullName={p?.full_name ?? ""} phone={p?.phone ?? ""} timezone={p?.timezone ?? "Asia/Kolkata"} email={access.user.email} />
@@ -68,6 +92,9 @@ export async function ProfileScreen({ portal }: { portal: Portal }) {
           </div>
         </div>
       </div>
+      {portal === "student" ? (
+        <PromoBanner title="Your Learning Profile" text="Your name is printed on your certificates and your time zone sets live class times, so keep both up to date." action={<Link href="/student/progress" className={buttonVariants({ size: "lg" })}>View my progress</Link>} />
+      ) : null}
     </>
   );
 }

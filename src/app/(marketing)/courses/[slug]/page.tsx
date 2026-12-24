@@ -80,9 +80,10 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
     { id: "reviews", label: "Reviews", icon: Star },
   ];
 
+  const hasSide = course.outcomes.length + course.prerequisites.length + course.skills.length > 0;
+
   const purchase = (
     <div className="surface relative overflow-hidden rounded-3xl shadow-elevated">
-      <div className="p-3 pb-0"><CourseThumbnail path={course.thumbnail_path} title={course.title} category={course.category.name} priority sizes="(min-width: 1024px) 380px, 100vw" className="rounded-2xl" /></div>
       <div className="grid gap-4 p-5 sm:p-6">
         <PriceTag size="lg" priceMinor={course.pricing?.price_minor} saleMinor={course.pricing?.sale_price_minor} currency={course.pricing?.currency} />
         <Suspense fallback={<EnrollCtaFallback />}>
@@ -123,9 +124,10 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
       <CourseJsonLd course={course} />
       <TrackRecentlyViewed slug={course.slug} title={course.title} />
       <section className="relative overflow-hidden border-b bg-gradient-to-br from-[#dcecff] via-[#eef6ff] to-white">
-        <HeroShapes className="left-[45%] hidden opacity-90 lg:block" />
-        <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12 lg:px-8 lg:py-14">
-          <div>
+        <HeroShapes className="left-[38%] hidden opacity-90 xl:block" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10 lg:px-8 lg:py-12">
+          <Image src="/brand/art/student-laptop.webp" alt="" width={1200} height={800} loading="eager" sizes="470px" className="absolute right-[24rem] bottom-0 hidden w-[27rem] xl:block" />
+          <div className="relative xl:max-w-[29rem]">
             <Breadcrumbs items={[{ label: "Courses", href: "/courses" }, { label: course.category.name, href: `/courses?category=${course.category.slug}` }, { label: course.title }]} />
             <div className="mt-5 flex flex-wrap items-center gap-2">
               <LevelBadge level={course.level} />
@@ -143,20 +145,20 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
                 <span>Taught by <span className="font-medium text-foreground">{course.instructors.map((i) => i.name).join(", ")}</span></span>
               </p>
             ) : null}
-            <dl className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <dl className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4 xl:grid-cols-2">
               <Fact icon={Layers} label="Level" value={LEVEL_LABEL[course.level]} />
               <Fact icon={Video} label="Format" value={FORMAT_LABEL[course.format]} />
               <Fact icon={Clock} label="Duration" value={duration ?? "Self-paced"} />
               <Fact icon={Globe} label="Language" value={course.language} />
             </dl>
-            <Image src="/brand/art/student-laptop.webp" alt="" width={1200} height={800} loading="eager" sizes="480px" className="mt-8 -mb-14 ml-auto hidden w-[30rem] lg:block" />
           </div>
-          <div className="lg:self-start lg:pt-2">{purchase}</div>
+          <div id="enroll" className="relative scroll-mt-24">{purchase}</div>
         </div>
       </section>
 
-      <nav aria-label="On this page" className="sticky top-[4.5rem] z-30 border-b bg-white/95 backdrop-blur-md">
-        <ul className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] sm:px-6 lg:px-8">
+      <nav aria-label="On this page" className="sticky top-[4.5rem] z-30 bg-background/95 py-3 backdrop-blur-md">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <ul className="flex gap-1.5 overflow-x-auto rounded-2xl bg-[#e3f0ff] p-1.5 [scrollbar-width:none]">
           {anchors.map((a, i) => (
             <li key={a.id}>
               <a href={`#${a.id}`} className={cn("inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors", i === 0 ? "bg-brand-gradient text-white" : "text-brand-navy-deep hover:bg-accent hover:text-brand-blue")}>
@@ -165,40 +167,39 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
               </a>
             </li>
           ))}
+          <li className="ml-auto hidden md:block"><a href="#enroll" className="inline-flex h-10 items-center rounded-full bg-white px-5 text-sm font-semibold text-brand-blue-deep hover:text-brand-navy">Enroll</a></li>
         </ul>
+        </div>
       </nav>
 
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12 lg:px-8 lg:py-12">
-        <div className="grid min-w-0 gap-12">
-          <div id="overview" className="grid scroll-mt-40 gap-12">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <div id="overview" className={cn("grid scroll-mt-40 items-start gap-8", hasSide && "lg:grid-cols-[minmax(0,1fr)_400px]")}>
+          <div className="grid min-w-0 gap-6">
+            {course.description ? (
+              <Section title="Course" accent="Overview">
+                <div className="grid max-w-3xl gap-4 text-[0.9375rem] leading-relaxed text-foreground/85">
+                  {course.description.split(/\n{2,}/).map((para, i) => <p key={i} className="whitespace-pre-line">{para}</p>)}
+                </div>
+              </Section>
+            ) : null}
+            <CourseThumbnail path={course.thumbnail_path} title={course.title} category={course.category.name} priority sizes="(min-width: 1024px) 780px, 100vw" className="rounded-3xl shadow-card" />
+          </div>
+          {hasSide ? (
+            <div className="grid gap-5">
             {course.outcomes.length ? (
-              <Section title="What You'll" accent="Learn">
-                <ul className="surface grid gap-x-6 gap-y-3 p-5 sm:grid-cols-2 sm:p-6">
+              <Section panel title="What You'll" accent="Learn">
+                <ul className="grid gap-3">
                   {course.outcomes.map((o) => (
                     <li key={o} className="flex gap-3 text-sm text-foreground">
-                      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-success/10 text-success"><Check className="size-3.5" strokeWidth={2.5} aria-hidden="true" /></span>
+                      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-brand-blue text-white"><Check className="size-3.5" strokeWidth={2.5} aria-hidden="true" /></span>
                       {o}
                     </li>
                   ))}
                 </ul>
               </Section>
             ) : null}
-            {course.skills.length ? (
-              <Section title="Skills You'll" accent="Gain">
-                <ul className="flex flex-wrap gap-2">
-                  {course.skills.map((sk) => <li key={sk} className="rounded-full border bg-white px-3 py-1.5 text-sm font-medium text-foreground">{sk}</li>)}
-                </ul>
-              </Section>
-            ) : null}
-            {course.description ? (
-              <Section title="About This" accent="Course">
-                <div className="grid max-w-3xl gap-4 text-[0.9375rem] leading-relaxed text-foreground/85">
-                  {course.description.split(/\n{2,}/).map((para, i) => <p key={i} className="whitespace-pre-line">{para}</p>)}
-                </div>
-              </Section>
-            ) : null}
             {course.prerequisites.length ? (
-              <Section title="Prerequisites">
+              <Section panel title="Requirements">
                 <ul className="grid gap-2.5 text-sm text-foreground">
                   {course.prerequisites.map((p) => (
                     <li key={p} className="flex gap-3"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-brand-blue-deep" aria-hidden="true" />{p}</li>
@@ -206,8 +207,19 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
                 </ul>
               </Section>
             ) : null}
-          </div>
+            {course.skills.length ? (
+              <Section panel title="Skills You'll" accent="Gain">
+                <ul className="flex flex-wrap gap-2">
+                  {course.skills.map((sk) => <li key={sk} className="rounded-full border bg-white px-3 py-1.5 text-sm font-medium text-foreground">{sk}</li>)}
+                </ul>
+              </Section>
+            ) : null}
+            </div>
+          ) : null}
+        </div>
 
+        <div className="mt-12 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="grid min-w-0 gap-12">
           <Section id="curriculum" title="Course" accent="Curriculum" description={course.sections.length ? `${course.sections.length} ${course.sections.length === 1 ? "module" : "modules"} · ${lessonCount} ${lessonCount === 1 ? "lesson" : "lessons"}${duration ? ` · ${duration}` : ""}` : undefined}>
             {course.sections.length === 0 ? (
               <p className="surface p-5 text-sm text-muted-foreground">The syllabus will be published soon.</p>
@@ -255,23 +267,6 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
               </Accordion>
             )}
           </Section>
-
-          {course.instructors.length ? (
-            <Section id="instructor" title="Meet Your" accent={course.instructors.length > 1 ? "Instructors" : "Instructor"}>
-              <ul className="grid gap-4 sm:grid-cols-2">
-                {course.instructors.map((i) => (
-                  <li key={i.name} className="surface flex items-center gap-4 p-5">
-                    <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-blue-deep to-brand-navy text-sm font-semibold text-white" aria-hidden="true">{initials(i.name)}</span>
-                    <div>
-                      <p className="font-semibold text-foreground">{i.name}</p>
-                      <p className="text-sm text-muted-foreground">Tekzow Academy mentor</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
-
           {course.faq.length ? (
             <Section id="faq" title="Frequently Asked" accent="Questions">
               <Accordion className="surface px-5">
@@ -284,28 +279,30 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
               </Accordion>
             </Section>
           ) : null}
-
+          </div>
+          <div className="grid gap-10">
+          {course.instructors.length ? (
+            <Section id="instructor" title="Meet Your" accent={course.instructors.length > 1 ? "Instructors" : "Instructor"}>
+              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                {course.instructors.map((i) => (
+                  <li key={i.name} className="surface flex items-center gap-4 p-5">
+                    <span className="grid bg-brand-gradient size-16 shrink-0 place-items-center rounded-full text-lg font-semibold text-white" aria-hidden="true">{initials(i.name)}</span>
+                    <div>
+                      <p className="font-semibold text-foreground">{i.name}</p>
+                      <p className="text-sm text-muted-foreground">Tekzow Academy mentor</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
           <Section id="reviews" title="Student" accent="Reviews">
             <Suspense fallback={<div className="surface h-24 animate-pulse bg-muted/60" aria-hidden="true" />}>
               <CourseReviews courseId={course.id} slug={course.slug} />
             </Suspense>
           </Section>
-        </div>
-
-        <aside className="hidden lg:block" aria-label="Enrol">
-          <div className="surface sticky top-40 grid gap-4 p-5">
-            <p className="line-clamp-2 text-sm font-semibold text-foreground">{course.title}</p>
-            <PriceTag priceMinor={course.pricing?.price_minor} saleMinor={course.pricing?.sale_price_minor} currency={course.pricing?.currency} />
-            <Suspense fallback={<EnrollCtaFallback />}>
-              <EnrollCta
-                courseId={course.id}
-                slug={course.slug}
-                hasPricing={Boolean(course.pricing)}
-                isFree={(course.pricing?.sale_price_minor ?? course.pricing?.price_minor) === 0}
-              />
-            </Suspense>
           </div>
-        </aside>
+        </div>
       </div>
 
       <Suspense fallback={null}>
@@ -318,13 +315,13 @@ async function CourseDetailContent({ params }: { params: PageProps<"/courses/[sl
 
 async function RelatedCourses({ categorySlug, excludeId }: { categorySlug: string; excludeId: string }) {
   const { courses } = await searchCatalog({ q: "", category: categorySlug, sort: "newest", page: 1 });
-  const related = courses.filter((c) => c.id !== excludeId).slice(0, 3);
+  const related = courses.filter((c) => c.id !== excludeId).slice(0, 4);
   if (!related.length) return null;
   return (
     <section aria-labelledby="related-title" className="border-t bg-white py-14">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <h2 id="related-title" className="text-[1.375rem] font-bold text-brand-navy-deep">Related <span className="text-brand-blue">Courses</span></h2>
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {related.map((c) => <CourseCard key={c.id} course={c} />)}
         </div>
       </div>
@@ -348,9 +345,9 @@ function Fact({ icon: Icon, label, value }: { icon: typeof Clock; label: string;
   );
 }
 
-function Section({ id, title, accent, description, children }: { id?: string; title: string; accent?: string; description?: string; children: React.ReactNode }) {
+function Section({ id, title, accent, description, panel, children }: { id?: string; /** Light-blue card. */ panel?: boolean; title: string; accent?: string; description?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-40">
+    <section id={id} className={cn("scroll-mt-40", panel && "rounded-3xl bg-gradient-to-br from-[#dcebff] to-[#eef6ff] p-6")}>
       <div className="mb-5">
         <h2 className="text-[1.375rem] font-bold text-brand-navy-deep">{title}{accent ? <> <span className="text-brand-blue">{accent}</span></> : null}</h2>
         {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}

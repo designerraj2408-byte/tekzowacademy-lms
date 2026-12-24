@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Suspense } from "react";
 import { CalendarClock, CalendarPlus, CheckCircle2, Clock, ExternalLink, History, PlayCircle, Radio, UserCheck, UserRound, Video } from "lucide-react";
-import { PageBanner, PromoBanner, StatCard } from "@/components/layout/dashboard-parts";
+import { BannerPoints, PageBanner, PromoBanner, StatCard } from "@/components/layout/dashboard-parts";
 import { LocalTime } from "@/components/states/local-time";
 import { EmptyState, PageLoading } from "@/components/states/states";
 import { buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { pathArt } from "@/features/marketing/format";
 import { googleCalendarUrl } from "@/features/learning/calendar";
 import { ClassCalendar } from "@/features/learning/components/class-calendar";
 import { istDay } from "@/features/learning/streak";
@@ -52,9 +54,12 @@ function ClassCard({ r, now }: { r: Row; now: number }) {
   const s = status(r, now);
   const d = new Date(r.starts_at);
   return (
-    <li className="surface flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+    <li className="surface hover-lift flex flex-col gap-4 p-3.5 sm:flex-row sm:items-center sm:pr-5">
       <div className="flex min-w-0 flex-1 gap-4">
-        <span className="grid size-16 shrink-0 place-content-center self-start rounded-xl bg-accent text-center" aria-hidden="true">
+        <span className="relative hidden aspect-[4/3] w-36 shrink-0 self-center overflow-hidden rounded-xl md:block">
+          <Image src={pathArt(r.courses.title)} alt="" fill sizes="144px" className="object-cover object-[80%_center]" />
+        </span>
+        <span className="grid size-16 shrink-0 place-content-center self-start rounded-xl bg-accent text-center md:self-center" aria-hidden="true">
           <span className="text-2xl leading-none font-bold text-brand-blue">{d.toLocaleDateString("en-IN", { day: "numeric", timeZone: "Asia/Kolkata" })}</span>
           <span className="mt-1 text-xs font-medium text-brand-navy-deep">{d.toLocaleDateString("en-IN", { month: "short", timeZone: "Asia/Kolkata" })}</span>
         </span>
@@ -122,7 +127,8 @@ async function LiveClasses({ joinError }: { joinError?: string }) {
         title="Live"
         accent="Classes"
         description="Join interactive sessions with expert instructors. Learn, ask and grow in real time."
-        art="/brand/art/instructor.webp"
+        art="/brand/art/student-wave.webp"
+        aside={<BannerPoints items={["Interactive sessions", "Live Q&A", "Expert guidance", "Recordings when shared"]} />}
         stats={
           <>
             <StatCard label="Upcoming classes" value={upcoming.filter((r) => r.status === "scheduled").length} icon={CalendarClock} tone="blue" />
@@ -148,10 +154,10 @@ async function LiveClasses({ joinError }: { joinError?: string }) {
         <div className="grid items-start gap-6 xl:grid-cols-[21rem_minmax(0,1fr)]">
         <ClassCalendar today={istDay(new Date(now))} days={days} />
         <Tabs defaultValue="upcoming" className="min-w-0">
-          <TabsList className="mb-4 h-11! p-1">
-            <TabsTrigger value="upcoming">Upcoming <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">{upcoming.length}</span></TabsTrigger>
-            <TabsTrigger value="past">Past <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">{past.length}</span></TabsTrigger>
-            <TabsTrigger value="recorded">Recorded <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">{recorded.length}</span></TabsTrigger>
+          <TabsList className="mb-4 h-auto! flex-wrap justify-start gap-2 bg-transparent p-0 [&>button]:h-10 [&>button]:flex-none [&>button]:rounded-full [&>button]:border-border [&>button]:bg-card [&>button]:px-5 [&>button]:text-[#41507a] [&>button[data-active]]:border-brand-navy-deep [&>button[data-active]]:bg-brand-navy-deep [&>button[data-active]]:text-white">
+            <TabsTrigger value="upcoming">Upcoming <span className="ml-1.5 text-xs tabular-nums opacity-70">({upcoming.length})</span></TabsTrigger>
+            <TabsTrigger value="past">Past <span className="ml-1.5 text-xs tabular-nums opacity-70">({past.length})</span></TabsTrigger>
+            <TabsTrigger value="recorded">Recorded <span className="ml-1.5 text-xs tabular-nums opacity-70">({recorded.length})</span></TabsTrigger>
           </TabsList>
           <TabsContent value="upcoming">
             {upcoming.length === 0 ? (

@@ -68,13 +68,30 @@ export function FeatureTile({ icon: Icon, title, body }: { icon: LucideIcon; tit
 /** Icon + title + text in one row, for strips under a hero. */
 export function FeatureStrip({ items, className }: { items: { icon: LucideIcon; title: string; body: string }[]; className?: string }) {
   return (
-    <ul className={cn("surface grid gap-x-6 gap-y-5 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4", className)}>
+    <ul className={cn("surface grid gap-y-5 p-5 shadow-elevated sm:grid-cols-2 sm:p-6 lg:grid-cols-4 lg:divide-x", className)}>
       {items.map((f) => (
-        <li key={f.title} className="flex items-center gap-3.5">
+        <li key={f.title} className="flex items-center gap-3.5 lg:px-5 lg:first:pl-0 lg:last:pr-0">
           <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent text-brand-blue"><f.icon className="size-6" strokeWidth={1.75} aria-hidden="true" /></span>
           <div>
             <p className="text-sm font-semibold text-brand-navy-deep">{f.title}</p>
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{f.body}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Icon columns separated by thin lines, without card frames. */
+export function IconColumns({ items, className }: { items: { icon: LucideIcon; title: string; body: string }[]; className?: string }) {
+  return (
+    <ul className={cn("grid gap-x-0 gap-y-7 sm:grid-cols-4 sm:divide-x", className)}>
+      {items.map((f) => (
+        <li key={f.title} className="flex items-start gap-4 sm:block sm:px-4 sm:text-center sm:first:pl-0 sm:last:pr-0">
+          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-accent text-brand-blue sm:mx-auto"><f.icon className="size-7" strokeWidth={1.75} aria-hidden="true" /></span>
+          <div>
+            <p className="font-semibold text-brand-navy-deep sm:mt-3.5 sm:text-sm">{f.title}</p>
+            <p className="mt-1 text-[0.8125rem] leading-relaxed text-muted-foreground">{f.body}</p>
           </div>
         </li>
       ))}

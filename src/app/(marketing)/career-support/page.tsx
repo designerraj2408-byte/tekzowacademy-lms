@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Briefcase, Compass, FileCheck2, Hammer, MessagesSquare, Presentation, Sparkles } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHero } from "@/features/marketing/components/page-hero";
+import { CtaBanner } from "@/features/marketing/components/section-parts";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -39,15 +39,8 @@ export default function CareerSupportPage() {
             </li>
           ))}
         </ul>
-        <div className="mt-12 grid items-center gap-8 overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-brand-navy to-brand-navy-deep p-8 text-white sm:p-10 md:grid-cols-[1.4fr_1fr]">
-          <div>
-            <h2 className="text-2xl font-bold">Not sure where to start?</h2>
-            <p className="mt-2 text-white/70">Tell us your background and goals. We&apos;ll suggest a course and a path that fits.</p>
-            <Link href="/contact?subject=Career%20counselling" className={cn(buttonVariants({ size: "lg" }), "mt-6 bg-brand-gradient text-white hover:brightness-110")}>Book career counselling</Link>
-          </div>
-          <Image src="/brand/cta.png" alt="" width={360} height={420} className="mx-auto hidden h-56 w-auto object-contain md:block" />
-        </div>
       </div>
+      <CtaBanner title="Not Sure Where" accent="to Start?" description="Tell us your background and goals. We'll suggest a course and a path that fits." primary={{ href: "/contact?subject=Career%20counselling", label: "Book career counselling" }} />
     </>
   );
 }

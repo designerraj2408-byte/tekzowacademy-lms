@@ -52,12 +52,6 @@ export const PORTAL_NAV: Record<Portal, { title: string; groups: NavGroup[] }> =
         items: [
           { label: "Dashboard", href: "/student/dashboard", icon: LayoutDashboard },
           { label: "My Courses", href: "/student/courses", icon: BookOpen },
-          { label: "Explore Courses", href: "/courses", icon: Compass },
-        ],
-      },
-      {
-        label: "Learn",
-        items: [
           { label: "Live Classes", href: "/student/live-classes", icon: Video },
           { label: "Assignments", href: "/student/assignments", icon: ClipboardList },
           { label: "Quizzes", href: "/student/quizzes", icon: FileQuestion },
@@ -66,15 +60,15 @@ export const PORTAL_NAV: Record<Portal, { title: string; groups: NavGroup[] }> =
           { label: "Learning Progress", href: "/student/progress", icon: TrendingUp },
           { label: "Bookmarks", href: "/student/bookmarks", icon: Bookmark },
           { label: "Wishlist", href: "/student/wishlist", icon: Heart },
+          { label: "Explore Courses", href: "/courses", icon: Compass },
         ],
       },
       {
-        label: "Account",
         items: [
           { label: "Notifications", href: "/student/notifications", icon: Bell },
-          { label: "Orders & invoices", href: "/student/plans", icon: CreditCard },
-          { label: "Help & support", href: "/student/support", icon: LifeBuoy },
-          { label: "Profile & settings", href: "/student/profile", icon: User },
+          { label: "Orders & Invoices", href: "/student/plans", icon: CreditCard },
+          { label: "Support", href: "/student/support", icon: LifeBuoy },
+          { label: "Settings", href: "/student/profile", icon: Settings },
         ],
       },
     ],

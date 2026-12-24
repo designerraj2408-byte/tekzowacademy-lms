@@ -6,10 +6,10 @@ import { cn } from "@/lib/utils";
 export function HeroShapes({ className }: { className?: string }) {
   return (
     <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0", className)}>
-      <div className="absolute inset-y-0 right-[6%] w-[26%] -skew-x-[18deg] bg-gradient-to-b from-[#0090ff] to-[#0a5cf5]" />
-      <div className="absolute inset-y-0 right-[34%] w-[13%] -skew-x-[18deg] bg-gradient-to-b from-[#bfe0ff] to-[#7dbcff]/60" />
-      <div className="absolute top-0 right-[49%] h-[62%] w-[5%] -skew-x-[18deg] bg-white/80" />
-      <div className="absolute right-[-6%] bottom-0 h-[70%] w-[16%] -skew-x-[18deg] bg-brand-navy-deep" />
+      <div className="absolute inset-y-0 right-[6%] w-[26%] -skew-x-[18deg] rounded-[2.5rem] bg-gradient-to-b from-[#0090ff] to-[#0a5cf5]" />
+      <div className="absolute inset-y-0 right-[34%] w-[13%] -skew-x-[18deg] rounded-[2.5rem] bg-gradient-to-b from-[#bfe0ff] to-[#7dbcff]/60" />
+      <div className="absolute top-0 right-[49%] h-[62%] w-[5%] -skew-x-[18deg] rounded-3xl bg-white/80" />
+      <div className="absolute right-[-6%] bottom-0 h-[70%] w-[16%] -skew-x-[18deg] rounded-[2.5rem] bg-brand-navy-deep" />
       <div className="absolute top-8 right-[60%] size-20 bg-[radial-gradient(circle,#0a6cff_1.5px,transparent_1.6px)] [background-size:12px_12px] opacity-30" />
     </div>
   );
@@ -26,6 +26,8 @@ export function PageHero({
   description,
   children,
   cutout,
+  photo,
+  aside,
   crumbs,
   extra,
   className,
@@ -38,6 +40,10 @@ export function PageHero({
   children?: React.ReactNode;
   /** Transparent image with its real pixel size. */
   cutout?: { src: string; width: number; height: number; alt?: string };
+  /** Full-bleed photo on the right that fades into the light background. */
+  photo?: string;
+  /** Small floating card beside the cut-out, on wide screens. */
+  aside?: React.ReactNode;
   crumbs?: Crumb[];
   /** Row under the buttons, e.g. small feature points. */
   extra?: React.ReactNode;
@@ -45,11 +51,14 @@ export function PageHero({
 }) {
   return (
     <section className={cn("relative isolate overflow-hidden border-b bg-gradient-to-br from-[#dcecff] via-[#eef6ff] to-white", className)}>
+      {photo ? (
+        <Image src={photo} alt="" width={1400} height={933} priority sizes="(min-width: 1024px) 62vw, 100vw" className="absolute inset-y-0 right-0 -z-10 h-full w-full object-cover opacity-25 [mask-image:linear-gradient(to_right,transparent,black_38%)] lg:w-[62%] lg:opacity-100" />
+      ) : null}
       <div className="mx-auto grid max-w-7xl items-center gap-x-8 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:px-8">
         <div className="animate-in-up relative z-10 py-10 sm:py-14 lg:py-16">
           {crumbs ? <Breadcrumbs items={crumbs} className="mb-5" /> : null}
           {eyebrow ? <p className="inline-flex rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-blue-deep shadow-card">{eyebrow}</p> : null}
-          <h1 className={cn("text-[2.125rem] leading-[1.12] font-bold tracking-tight text-brand-navy-deep sm:text-[2.75rem]", eyebrow && "mt-5")}>
+          <h1 className={cn("text-[2.125rem] leading-[1.12] font-bold tracking-tight text-brand-navy-deep sm:text-[3.125rem]", eyebrow && "mt-5")}>
             {title}
             {accent ? <> <span className="text-brand-blue">{accent}</span></> : null}
           </h1>
@@ -67,8 +76,9 @@ export function PageHero({
               height={cutout.height}
               priority
               sizes="600px"
-              className="absolute inset-x-0 bottom-0 mx-auto max-h-[96%] w-full object-contain object-bottom"
+              className={cn("absolute bottom-0 max-h-[96%] object-contain object-bottom", aside ? "left-[-8%] w-[76%]" : "inset-x-0 mx-auto w-full")}
             />
+            {aside ? <div className="absolute top-1/2 right-0 w-56 -translate-y-1/2 rotate-3">{aside}</div> : null}
           </div>
         ) : null}
       </div>

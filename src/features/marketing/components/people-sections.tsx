@@ -20,22 +20,24 @@ export async function InstructorsSection({ title = "Learn From", accent = "Indus
             const photo = publicStorageUrl("avatars", i.avatar_path);
             return (
               <li key={i.id}>
-                <Link href={`/instructors/${i.id}`} className="group surface hover-lift flex h-full items-center gap-4 overflow-hidden bg-gradient-to-br from-white to-[#e6f1ff] p-5">
-                  {photo ? (
-                    <Image src={photo} alt="" width={112} height={112} className="size-20 shrink-0 rounded-2xl object-cover" />
-                  ) : (
-                    <span className="bg-brand-gradient grid size-20 shrink-0 place-items-center rounded-2xl text-xl font-bold text-white">{initialsOf(i.full_name)}</span>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <h3 className="truncate font-bold text-brand-navy-deep">{i.full_name}</h3>
-                    <p className="truncate text-sm font-medium text-brand-blue-deep">{i.headline || "Instructor"}</p>
-                    {i.expertise.length ? <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{i.expertise.slice(0, 3).join(", ")}</p> : null}
-                    <p className="mt-1.5 text-xs text-muted-foreground">
-                      {i.course_count} {i.course_count === 1 ? "course" : "courses"}
-                      {i.years_experience ? ` · ${i.years_experience}+ years` : ""}
-                    </p>
-                  </div>
-                  <ArrowDot className="self-end" />
+                <Link href={`/instructors/${i.id}`} className="group surface hover-lift flex h-full flex-col overflow-hidden focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+                  <span className="relative grid h-44 place-items-center overflow-hidden bg-gradient-to-br from-[#e3f0ff] to-[#b9d9ff]">
+                    <span aria-hidden="true" className="absolute inset-y-0 right-[8%] w-1/4 -skew-x-[18deg] bg-white/40" />
+                    {photo ? (
+                      <Image src={photo} alt="" fill sizes="(min-width: 1024px) 300px, 50vw" className="object-cover object-top" />
+                    ) : (
+                      <span className="bg-brand-gradient relative grid size-24 place-items-center rounded-full text-3xl font-bold text-white ring-4 ring-white">{initialsOf(i.full_name)}</span>
+                    )}
+                    {i.years_experience ? <span className="absolute right-3 bottom-3 rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand-blue-deep">{i.years_experience}+ years</span> : null}
+                  </span>
+                  <span className="flex flex-1 items-end gap-3 p-4">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-bold text-brand-navy-deep">{i.full_name}</span>
+                      <span className="block truncate text-sm font-medium text-brand-blue-deep">{i.headline || "Instructor"}</span>
+                      <span className="mt-1 line-clamp-1 text-xs text-muted-foreground">{i.expertise.length ? i.expertise.slice(0, 3).join(", ") : `${i.course_count} ${i.course_count === 1 ? "course" : "courses"}`}</span>
+                    </span>
+                    <ArrowDot />
+                  </span>
                 </Link>
               </li>
             );
