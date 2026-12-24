@@ -31,18 +31,7 @@ export async function getPlatformCounts() {
   return data?.[0] ?? { courses: 0, instructors: 0, learners: 0, learning_hours: 0 };
 }
 
-/** Number of published courses per category slug. */
-export async function getCategoryCourseCounts(): Promise<Record<string, number>> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag(COURSE_TAGS.catalog);
-  const { data } = await createPublicClient().from("course_catalog").select("category_slug");
-  const counts: Record<string, number> = {};
-  for (const r of data ?? []) counts[r.category_slug] = (counts[r.category_slug] ?? 0) + 1;
-  return counts;
-}
-
-/** Most recent published courses for the home page (filtered client-side). */
+/** Most recent published courses for the home page. */
 export async function getFeaturedCourses(limit = 12): Promise<CatalogCourse[]> {
   "use cache";
   cacheLife("minutes");

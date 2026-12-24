@@ -82,37 +82,47 @@ export function FeatureStrip({ items, className }: { items: { icon: LucideIcon; 
   );
 }
 
-/** Bright gradient call-to-action with the 3D cap artwork. */
+/** Deep-blue call-to-action with 3D artwork and cyan waves. */
 export function CtaBanner({
   title,
+  accent,
   description,
   primary,
   secondary,
+  art = { src: "/brand/art/cap-books.webp", width: 720, height: 480 },
   className,
 }: {
   title: string;
+  /** Last part of the title, in light cyan on its own line. */
+  accent?: string;
   description: string;
   primary: { href: string; label: string };
   secondary?: { href: string; label: string };
+  art?: { src: string; width: number; height: number };
   className?: string;
 }) {
   return (
     <section className={cn("px-4 pb-16 sm:px-6 lg:px-8", className)}>
-      <div className="bg-brand-gradient relative isolate mx-auto max-w-7xl overflow-hidden rounded-3xl px-6 py-9 text-white sm:px-10 md:pl-72">
-        <div aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 w-1/3 -skew-x-[18deg] bg-white/10" />
-        <div aria-hidden="true" className="absolute inset-y-0 right-[-10%] -z-10 w-1/4 -skew-x-[18deg] bg-brand-navy-deep/25" />
-        <Image src="/brand/art/cap-books.webp" alt="" width={720} height={480} className="absolute bottom-0 left-4 hidden h-[108%] w-64 object-contain object-bottom md:block" />
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <div className="relative isolate mx-auto max-w-7xl rounded-3xl bg-gradient-to-r from-[#0a74f0] via-[#0650b8] to-[#053a94] px-6 py-8 text-white sm:px-10 md:pl-80 lg:pr-16">
+        <svg aria-hidden="true" viewBox="0 0 420 160" preserveAspectRatio="none" className="absolute right-0 bottom-0 -z-10 h-2/5 w-52 rounded-br-3xl sm:h-full sm:w-[26rem] sm:rounded-r-3xl">
+          <path d="M60 160 C 170 118 210 172 290 128 C 350 92 350 30 410 0 H420 V160 Z" fill="#00b2ff" />
+          <path d="M210 160 C 300 148 330 118 360 80 C 380 56 400 44 420 40 V160 Z" fill="#0a7bff" />
+        </svg>
+        <Image src={art.src} alt="" width={art.width} height={art.height} className="absolute bottom-0 left-5 hidden h-[118%] w-68 object-contain object-bottom md:block" />
+        <div className="flex flex-col gap-6 md:border-l md:border-white/30 md:pl-9 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
-            <h2 className="text-2xl leading-tight font-bold sm:text-[1.75rem]">{title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-white/85 sm:text-[0.9375rem]">{description}</p>
+            <h2 className="text-2xl leading-tight font-bold sm:text-[1.875rem]">
+              {title}
+              {accent ? <> <span className="text-[#8fdcff] sm:block">{accent}</span></> : null}
+            </h2>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-white/90 sm:text-[0.9375rem]">{description}</p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-            <Link href={primary.href as never} className={cn(buttonVariants({ size: "lg" }), "shine bg-white bg-none text-brand-blue-deep shadow-none hover:bg-white/90")}>
-              {primary.label} <ArrowRight aria-hidden="true" />
+            <Link href={primary.href as never} className={cn(buttonVariants({ size: "lg" }), "shine h-12 rounded-full bg-white bg-none px-7 text-brand-navy-deep shadow-none hover:bg-white/90")}>
+              {primary.label} <ArrowRight className="text-brand-blue" aria-hidden="true" />
             </Link>
             {secondary ? (
-              <Link href={secondary.href as never} className={cn(buttonVariants({ size: "lg", variant: "outline" }), "border-white/60 bg-transparent text-white shadow-none hover:border-white hover:bg-white/10 hover:text-white")}>
+              <Link href={secondary.href as never} className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-12 rounded-full border-white/70 bg-[#053a94]/60 px-6 text-white shadow-none hover:border-white hover:bg-[#053a94] hover:text-white")}>
                 {secondary.label}
               </Link>
             ) : null}

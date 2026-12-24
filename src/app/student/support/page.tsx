@@ -39,7 +39,7 @@ async function Support() {
         {[
           { icon: Ticket, title: "Raise a Ticket", text: "Get help with a specific issue", href: "#new-ticket", tone: "bg-accent text-brand-blue" },
           { icon: MessageCircle, title: "WhatsApp", text: "Chat with our team", href: `https://wa.me/${c.whatsapp}`, tone: "bg-success/10 text-success" },
-          { icon: CircleHelp, title: "FAQs", text: "Find answers to common questions", href: "/#faq", tone: "bg-violet-50 text-violet-600" },
+          { icon: CircleHelp, title: "FAQs", text: "Find answers to common questions", href: "/help#faq", tone: "bg-violet-50 text-violet-600" },
           { icon: BookOpen, title: "Help Guides", text: "Step-by-step help articles", href: "/help", tone: "bg-amber-50 text-amber-600" },
         ].map((x) => (
           <li key={x.title}>

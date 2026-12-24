@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, BookOpen, CreditCard, LifeBuoy, MonitorPlay, Phone, UserRound, Video } from "lucide-react";
+import { ArrowRight, BadgeCheck, BookOpen, CircleHelp, CreditCard, LifeBuoy, MonitorPlay, Phone, UserRound, Video } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHero } from "@/features/marketing/components/page-hero";
@@ -13,6 +13,20 @@ export const metadata: Metadata = {
 };
 
 const TOPICS = [
+  {
+    id: "faq", icon: CircleHelp, title: "Frequently asked questions", items: [
+      { q: "How do I enrol in a course?", a: "Open any course, choose Enrol now, and sign in or create a free account. Free courses start immediately; paid courses go through secure checkout first." },
+      { q: "Are courses available online?", a: "Yes. Every course is available online through your student dashboard on desktop, tablet and mobile." },
+      { q: "Do you provide live classes?", a: "Live and hybrid courses include scheduled sessions with your instructor. Upcoming classes appear on your dashboard with a Join button that opens 15 minutes before the start." },
+      { q: "Can I access recorded classes?", a: "Recorded lessons are available anytime during your access period, and instructors can share recordings of live sessions after they end." },
+      { q: "Are courses suitable for beginners?", a: "Many are. Each course shows its level — Beginner, Intermediate or Advanced — and any prerequisites before you enrol." },
+      { q: "Will I receive a certificate?", a: "Yes. When you complete every required lesson you can claim a certificate with a unique ID that anyone can verify on our website." },
+      { q: "Can I interact with instructors?", a: "Yes. Ask questions in each lesson's discussion, during live classes, and get feedback on your assignments." },
+      { q: "Are assignments and projects included?", a: "Courses include assignments, quizzes and practical projects that your instructors review and grade." },
+      { q: "Can I access courses on mobile?", a: "Yes. The platform works in any modern mobile browser, and you can install it on your phone like an app." },
+      { q: "How do I contact student support?", a: "Raise a ticket from Help & Support in your dashboard, use the contact form, or call +91 63628 50853." },
+    ],
+  },
   {
     icon: UserRound, title: "Account & login", items: [
       { q: "I didn't get the confirmation email", a: "Check spam or promotions. You can request a new link by signing up again with the same email, or contact support." },
@@ -57,7 +71,7 @@ export default function HelpPage() {
       </PageHero>
       <div className="mx-auto grid max-w-5xl gap-6 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         {TOPICS.map((t) => (
-          <section key={t.title} className="surface p-6">
+          <section key={t.title} id={"id" in t ? t.id : undefined} className="surface scroll-mt-24 p-6">
             <h2 className="flex items-center gap-3 text-lg font-semibold text-foreground">
               <span className="grid size-10 place-items-center rounded-xl bg-accent text-brand-blue"><t.icon className="size-5" aria-hidden="true" /></span>
               {t.title}

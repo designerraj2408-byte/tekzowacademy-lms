@@ -78,7 +78,7 @@ export default function ContactPage() {
           </ul>
         </Container>
       </section>
-      <CtaBanner className="pt-14" title="Not Sure Where to Start?" description="Browse the courses, or read the answers most students look for." primary={{ href: "/courses", label: "Explore courses" }} secondary={{ href: "/#faq", label: "Read FAQs" }} />
+      <CtaBanner className="pt-14" title="Not Sure Where to Start?" description="Browse the courses, or read the answers most students look for." primary={{ href: "/courses", label: "Explore courses" }} secondary={{ href: "/help#faq", label: "Read FAQs" }} />
     </>
   );
 }

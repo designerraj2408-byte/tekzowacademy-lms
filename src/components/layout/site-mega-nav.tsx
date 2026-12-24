@@ -24,15 +24,14 @@ export const SITE_NAV = [
   { label: "Live Classes", href: "/live-classes" },
   { label: "Learning Paths", href: "/learning-paths" },
   { label: "About Us", href: "/about" },
-  { label: "Career Support", href: "/career-support" },
   { label: "Contact", href: "/contact" },
 ] as const;
 
 const linkCls = (active: boolean) =>
   cn(
-    "relative inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none",
+    "relative inline-flex items-center gap-1 rounded-lg px-2 py-2 text-[0.8125rem] font-medium xl:px-3 xl:text-sm whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none",
     active ? "text-brand-blue" : "text-brand-navy-deep hover:text-brand-blue",
-    active && "after:absolute after:inset-x-3 after:-bottom-[17px] after:h-0.5 after:rounded-full after:bg-brand-blue",
+    active && "after:absolute after:inset-x-1 after:-bottom-[17px] after:h-0.5 after:rounded-full after:bg-brand-blue",
   );
 
 export function SiteMegaNav({ categories }: { categories: NavCategory[] }) {

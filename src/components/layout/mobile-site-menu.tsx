@@ -15,7 +15,7 @@ export function MobileSiteMenu({ categories }: { categories: NavCategory[] }) {
   const close = () => setOpen(false);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger render={<Button variant="ghost" size="icon" className="-mr-1 xl:hidden" aria-label="Open menu" />}>
+      <SheetTrigger render={<Button variant="ghost" size="icon" className="-mr-1 lg:hidden" aria-label="Open menu" />}>
         <Menu aria-hidden="true" />
       </SheetTrigger>
       <SheetContent side="right" className="flex w-[20rem] flex-col gap-0 p-0">
@@ -25,7 +25,7 @@ export function MobileSiteMenu({ categories }: { categories: NavCategory[] }) {
         </div>
         <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-4">
           <ul className="grid gap-0.5">
-            {SITE_NAV.map((item) => {
+            {[...SITE_NAV, { label: "Career Support", href: "/career-support" } as const].map((item) => {
               if ("menu" in item) {
                 const sub: { label: string; href: string }[] = [...COURSE_MENU.slice(0, 5), ...categories.map((c) => ({ label: c.name, href: `/courses?category=${c.slug}` }))];
                 const isOpen = expanded === item.menu;
